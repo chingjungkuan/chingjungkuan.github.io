@@ -3,6 +3,18 @@
 // 768px 以上是四周留白的大框（看得到桌機版），手機是滿版（真正的手機寬度）
 // 手機按返回鍵或往回滑，會關掉預覽、回到 AI 工作流 Modal
 document.addEventListener('DOMContentLoaded', () => {
+  // 鎖住背景捲動。捲軸消失會讓可用寬度變寬，畫面往右跳，
+  // 所以補一塊和捲軸等寬的 padding（樣式見 style.css 的 .scroll-locked）
+  const lockScroll = () => {
+    if (document.body.classList.contains('scroll-locked')) return; // 已經鎖著就別重算，這時量到的會是 0
+    document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
+    document.body.classList.add('scroll-locked');
+  };
+  const unlockScroll = () => {
+    document.body.classList.remove('scroll-locked');
+    document.documentElement.style.removeProperty('--sbw');
+  };
+
   const preview = document.getElementById('practice-preview');
   if (!preview) return;
 
@@ -63,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     track('practice_preview_open', currentView());
     preview.classList.add('active');
     preview.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     // 多留一筆瀏覽紀錄：按返回時只會關掉預覽，不會離開首頁
     history.pushState({ practicePreview: true }, '');
   }
@@ -77,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 底下的 AI 工作流 Modal 還開著，背景維持不能捲動
     const htmlModal = document.getElementById('html-modal');
     const stillOpen = htmlModal && htmlModal.classList.contains('active');
-    document.body.style.overflow = stillOpen ? 'hidden' : 'auto';
+    if (stillOpen) lockScroll(); else unlockScroll();
   }
 
   // 按 ×、Esc 或點外面關閉：退回上一筆瀏覽紀錄，由 popstate 關掉預覽，紀錄才不會越積越多

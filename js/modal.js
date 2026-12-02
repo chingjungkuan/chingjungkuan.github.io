@@ -1,4 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // 鎖住背景捲動。捲軸消失會讓可用寬度變寬，畫面往右跳，
+  // 所以補一塊和捲軸等寬的 padding（樣式見 style.css 的 .scroll-locked）
+  const lockScroll = () => {
+    if (document.body.classList.contains('scroll-locked')) return; // 已經鎖著就別重算，這時量到的會是 0
+    document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
+    document.body.classList.add('scroll-locked');
+  };
+  const unlockScroll = () => {
+    document.body.classList.remove('scroll-locked');
+    document.documentElement.style.removeProperty('--sbw');
+  };
+
   // 使用事件代理，監聽全文件的點擊事件
   document.addEventListener('click', (e) => {
 
@@ -16,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (titleEl) titleEl.textContent = trigger.getAttribute('data-modal-title') || '';
       document.getElementById('html-modal-body').innerHTML = template.innerHTML;
       htmlModal.classList.add('active');
-      document.body.style.overflow = 'hidden';
+      lockScroll();
       return;
     }
 
@@ -57,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       
       modal.style.display = "flex";
-      document.body.style.overflow = 'hidden'; // 禁止背景捲動
+      lockScroll(); // 禁止背景捲動
     }
 
     // 2. 處理關閉邏輯：html-modal
@@ -65,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (htmlModal && htmlModal.classList.contains('active')) {
       if (e.target.classList.contains('html-modal-close') || e.target === htmlModal) {
         htmlModal.classList.remove('active');
-        document.body.style.overflow = 'auto';
+        unlockScroll();
       }
     }
 
@@ -74,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modal && modal.style.display === "flex") {
       if (e.target.classList.contains('close-btn') || e.target === modal) {
         modal.style.display = "none";
-        document.body.style.overflow = 'auto';
+        unlockScroll();
       }
     }
   });
@@ -85,13 +97,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const htmlModal = document.getElementById('html-modal');
       if (htmlModal && htmlModal.classList.contains('active')) {
         htmlModal.classList.remove('active');
-        document.body.style.overflow = 'auto';
+        unlockScroll();
         return;
       }
       const modal = document.getElementById("commonModal");
       if (modal && modal.style.display === "flex") {
         modal.style.display = "none";
-        document.body.style.overflow = 'auto';
+        unlockScroll();
       }
     }
   });

@@ -17,6 +17,24 @@ body {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* 打開 modal 時鎖住背景捲動。
+   只設 overflow: hidden 的話捲軸會消失，可用寬度多出約 15px，整個畫面往右跳一下。
+   這裡補上一塊和捲軸等寬的 padding，背景就留在原位，modal 自然疊上去。
+   --sbw 由 JS 在鎖定前量好寫進 html，解鎖時移除。 */
+body.scroll-locked {
+    overflow: hidden;
+    padding-right: var(--sbw, 0px);
+}
+
+/* 固定定位的元素貼著視窗右緣，不受 body 的 padding 影響，要各自補 */
+body.scroll-locked .navbar {
+    padding-right: var(--sbw, 0px);
+}
+
+body.scroll-locked #scrollToTopBtn {
+    margin-right: var(--sbw, 0px);
+}
+
 :root {
     --brand-red: #ff4d00;
     --brand-peach: #fceae0;

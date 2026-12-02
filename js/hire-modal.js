@@ -1,5 +1,17 @@
 (function () {
   const modal = document.getElementById('hire-modal');
+  // 鎖住背景捲動。捲軸消失會讓可用寬度變寬，畫面往右跳，
+  // 所以補一塊和捲軸等寬的 padding（樣式見 style.css 的 .scroll-locked）
+  const lockScroll = () => {
+    if (document.body.classList.contains('scroll-locked')) return; // 已經鎖著就別重算，這時量到的會是 0
+    document.documentElement.style.setProperty('--sbw', (window.innerWidth - document.documentElement.clientWidth) + 'px');
+    document.body.classList.add('scroll-locked');
+  };
+  const unlockScroll = () => {
+    document.body.classList.remove('scroll-locked');
+    document.documentElement.style.removeProperty('--sbw');
+  };
+
   if (!modal) return;
 
   const overlay = modal.querySelector('.hire-modal-overlay');
@@ -16,13 +28,13 @@
 
   function openModal() {
     modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    lockScroll();
     track('hire_modal_open');
   }
 
   function closeModal() {
     modal.classList.remove('active');
-    document.body.style.overflow = '';
+    unlockScroll();
   }
 
   openBtns.forEach(btn => btn.addEventListener('click', function (e) {
