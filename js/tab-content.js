@@ -30,12 +30,22 @@ document.addEventListener('DOMContentLoaded', function() {
     if (content) content.scrollTop = 0;
   }
 
+  // GA：首頁 AI 工作流 Modal 換分頁時記錄看了哪個分頁（其他頁面的 Tab 不記）
+  function trackTab(container, index) {
+    if (!container.classList.contains('ai-workflow-tabs') || typeof gtag !== 'function') return;
+    const option = container.querySelector(`.tab-dropdown option[value="${index}"]`);
+    const tabName = option ? option.textContent.trim() : String(index);
+    gtag('event', 'ai_workflow_tab_switch', { tab_name: tabName });
+  }
+
   // 使用事件代理，讓動態插入的內容（例如 Modal 內的 Tab）也能正常運作
   document.addEventListener('click', function(e) {
     const tab = e.target.closest('.tab-btn');
     if (!tab) return;
     const container = tab.closest('.project-sections-container');
     if (!container) return;
+    // 點目前已經打開的分頁不算換分頁
+    if (!tab.classList.contains('active')) trackTab(container, tab.getAttribute('data-index'));
     switchTab(container, tab.getAttribute('data-index'));
   });
 
@@ -43,6 +53,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (!e.target.classList.contains('tab-dropdown')) return;
     const container = e.target.closest('.project-sections-container');
     if (!container) return;
+    trackTab(container, e.target.value);
     switchTab(container, e.target.value);
   });
 });

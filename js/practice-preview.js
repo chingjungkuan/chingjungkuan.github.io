@@ -16,6 +16,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let guideSrc = '';
   let guideLoaded = '';
 
+  // GA：practice_name 用網址裡的資料夾名稱（例：/practice/firmstep/ → firmstep），view 是 page 或 guide
+  function track(eventName, view) {
+    if (typeof gtag !== 'function') return;
+    const practiceName = pageSrc.split('/').filter(Boolean).pop() || '';
+    gtag('event', eventName, { practice_name: practiceName, view });
+  }
+  function currentView() {
+    return guideFrame.hidden ? 'page' : 'guide';
+  }
+
   // 重新整理時如果停在預覽留下的那一筆瀏覽紀錄，先清掉，避免之後按返回跳錯頁
   if (history.state && history.state.practicePreview) history.replaceState(null, '');
 
@@ -50,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 還沒做設計規範的練習，不顯示切換
     switcher.hidden = !guideSrc;
     showView(view === 'guide' && guideSrc ? 'guide' : 'page');
+    track('practice_preview_open', currentView());
     preview.classList.add('active');
     preview.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -96,7 +107,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!preview.classList.contains('active')) return;
     const switchBtn = e.target.closest('.practice-preview-switch button');
     if (switchBtn) {
-      showView(switchBtn.dataset.view);
+      // 點目前已經在看的那一邊不算切換
+      if (switchBtn.dataset.view !== currentView()) {
+        showView(switchBtn.dataset.view);
+        track('practice_preview_switch', switchBtn.dataset.view);
+      }
+      return;
+    }
+    // 「開新分頁」照常開連結，只多記一筆事件
+    if (e.target.closest('#practice-preview-open')) {
+      track('practice_open_new_tab', currentView());
       return;
     }
     if (e.target === preview || e.target.closest('.practice-preview-close')) requestClose();
