@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霧線 Fogline｜台灣高山烏龍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   ========================================================== */
+:root {
+  --paper: #F2F1EC;              /* 背景：微暖紙白 */
+  --paper-2: #E8E6DF;            /* 次背景：卡片底 */
+  --ink: #121212;                /* 主文字：近黑 */
+  --mute: #6B6A64;               /* 次要文字 */
+  --line: rgba(18, 18, 18, .16); /* 細分隔線 */
+  --accent: #FF4A1C;             /* 強調色：地圖上的高度標記橘紅 */
+
+  --font: "Inter", "Noto Sans TC", system-ui, sans-serif;
+
+  --margin: 40px;                /* 頁面左右邊界 */
+  --gutter: 24px;                /* 欄與欄的間距 */
+  --max: 1440px;                 /* 內容最大寬度；大字的 clamp() 上限也設在 1440 寬時的大小，1440 以上畫面不再放大 */
+  --section-space: 128px;        /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.num { font-feature-settings: "tnum"; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+.label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+/* ---------- 按鈕 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+  height: 52px; padding: 0 22px;
+  font-size: 15px; font-weight: 600;
+  border: 1.5px solid var(--ink);
+  transition: background .2s, color .2s, border-color .2s;
+  white-space: nowrap;
+}
+.btn i { font-style: normal; transition: transform .2s; }
+.btn:hover i { transform: translateX(4px); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.btn-small { height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* ---------- 導覽列 ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.nav .grid { height: 64px; align-items: center; }
+.logo { grid-column: 1 / 4; display: flex; align-items: center; gap: 10px; }
+.logo b { font-size: 20px; font-weight: 900; letter-spacing: .04em; }
+.logo small { font-size: 11px; font-weight: 600; letter-spacing: .24em; }
+.menu { grid-column: 4 / 11; display: flex; gap: 32px; font-size: 14px; font-weight: 500; }
+.menu span { color: var(--mute); font-size: 11px; margin-right: 6px; }
+.menu a:hover { color: var(--accent); }
+.cart { grid-column: 11 / 13; justify-self: end; font-size: 14px; font-weight: 600; }
+.cart em { font-style: normal; display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: 6px; background: var(--ink); color: var(--paper); font-size: 12px; }
+
+/* ---------- Hero ---------- */
+.hero { padding-top: 40px; }
+.hero-meta { padding-bottom: 40px; }
+.hero-meta .m1 { grid-column: 1 / 4; }
+.hero-meta .m2 { grid-column: 4 / 7; }
+.hero-meta .m3 { grid-column: 10 / 13; text-align: right; color: var(--ink); }
+.hero-meta .m3::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--accent); vertical-align: 1px; }
+
+.hero-main { align-items: end; }
+.hero h1 {
+  grid-column: 1 / 9;
+  font-size: clamp(64px, 10.4vw, 150px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -.02em;
+}
+.hero h1 .dot { color: var(--accent); }
+.hero-side { grid-column: 9 / 13; padding-bottom: 12px; }
+
+/* Hero 茶葉插圖：幾何線條 + 背後的「圓 + 霧線」呼應 logo */
+.hero-main { position: relative; }
+.hero h1 { grid-row: 1; }
+.hero-leaf { grid-column: 6 / 9; grid-row: 1; align-self: start; margin-top: 8px; }
+.hero-leaf svg { display: block; width: 100%; max-width: 320px; height: auto; overflow: visible; }
+.hero-leaf .construct { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: .35; }
+.hero-leaf .fogline { stroke: var(--accent); stroke-width: 3; }
+.hero-leaf .stem { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.hero-leaf .leaf { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round; }
+.hero-leaf .rib { stroke: var(--ink); stroke-width: 1; opacity: .5; }
+.hero-leaf .bud { fill: var(--accent); }
+.hero-leaf figcaption { margin-top: 10px; }
+.hero-range { font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1; margin-bottom: 20px; }
+.hero-range span { color: var(--accent); margin: 0 4px; }
+.hero-range em { font-style: normal; font-size: 18px; margin-left: 4px; }
+.hero-side p.lead { color: #333; margin-bottom: 28px; max-width: 34em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* 山脈剖面圖 */
+.profile { margin-top: 72px; border-top: 1px solid var(--ink); padding-top: 14px; }
+.profile figcaption { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.profile-scroll { overflow-x: auto; }
+.profile svg { display: block; width: 100%; height: auto; color: var(--ink); overflow: visible; }
+.profile .area { fill: var(--ink); opacity: .045; }
+.profile .ridge {
+  fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+  animation: draw 2.2s cubic-bezier(.6, 0, .2, 1) .2s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.profile .gridline { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 4; opacity: .35; }
+.profile .baseline { stroke: var(--ink); stroke-width: 1; }
+.profile .axis { font: 500 12px var(--font); fill: var(--mute); letter-spacing: .04em; }
+.profile .fog-label { font: 600 12px var(--font); fill: var(--ink); letter-spacing: .08em; }
+.profile .leader { stroke: var(--accent); stroke-width: 1.2; }
+.profile .pin { fill: var(--accent); }
+.profile .pin-ring { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .5; }
+.profile .tag-name { font: 700 15px var(--font); fill: var(--ink); }
+.profile .tag-alt { font: 500 13px var(--font); fill: var(--ink); }
+.profile .tag-range { font: 500 12px var(--font); fill: var(--mute); }
+.profile .range { stroke: var(--accent); stroke-width: 10; opacity: .28; }
+.legend { display: flex; align-items: center; gap: 8px; }
+.legend i { display: inline-block; background: var(--accent); }
+.legend .lg-range { width: 6px; height: 14px; opacity: .35; }
+.legend .lg-dot { width: 8px; height: 8px; border-radius: 50%; margin-left: 16px; }
+
+/* ---------- 區塊共用 ---------- */
+.section { padding: var(--section-space) 0; border-top: 1px solid var(--ink); }
+.section:first-of-type { border-top: 0; }
+.sec-head { margin-bottom: 64px; align-items: start; }
+.sec-no {
+  grid-column: 1 / 3;
+  font-size: 72px; font-weight: 800; line-height: .85; letter-spacing: -.04em;
+  color: var(--accent);
+}
+.sec-head h2 {
+  grid-column: 3 / 9;
+  font-size: clamp(32px, 3.8vw, 54px);
+  font-weight: 700; line-height: 1.2; letter-spacing: -.01em;
+}
+.sec-desc { grid-column: 10 / 13; color: #333; padding-top: 8px; }
+
+/* ---------- 01 山頭氣 ---------- */
+.why { row-gap: 48px; }
+.why-col { grid-column: span 4; display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 14px; }
+.why-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 32px; }
+.why-icon { width: 48px; height: 48px; color: var(--ink); margin-bottom: 20px; }
+.why-cause { font-size: 28px; font-weight: 700; line-height: 1.25; margin-bottom: 4px; }
+.why-steps { list-style: none; margin-bottom: 32px; }
+.why-steps li { font-size: 15px; color: #333; }
+.why-steps li::before { content: "↓"; display: block; color: var(--accent); font-weight: 600; line-height: 1.8; }
+.why-result { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
+.why-result .label { display: block; margin-bottom: 2px; }
+.why-result b { font-size: 20px; font-weight: 700; line-height: 1.4; }
+
+/* ---------- 02 海拔風味表 ---------- */
+.spec-head { padding-bottom: 12px; border-bottom: 1px solid var(--ink); }
+.spec-row {
+  padding: 32px 0; border-bottom: 1px solid var(--line);
+  align-items: center; transition: background .2s;
+}
+.spec-row:hover { background: var(--paper-2); }
+.spec-row:hover .spec-alt { color: var(--accent); }
+.c-alt { grid-column: 1 / 3; }
+.c-name { grid-column: 3 / 5; }
+.c-taste { grid-column: 5 / 8; }
+.c-meter { grid-column: 8 / 11; }
+.c-for { grid-column: 11 / 13; }
+.spec-alt { font-size: 48px; font-weight: 700; letter-spacing: -.04em; line-height: 1; transition: color .2s; }
+.spec-alt small, .card-alt small { font-size: 16px; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
+.spec-name { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.spec-name small { display: block; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.spec-name .range { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--mute); }
+.spec-note { margin-top: 20px; font-size: 12px; color: var(--mute); }
+.lv { display: block; width: fit-content; margin-bottom: 6px; padding: 0 6px; border: 1px solid var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .08em; line-height: 18px; color: var(--ink); }
+.c-taste { font-size: 17px; font-weight: 500; }
+.c-for { font-size: 14px; color: #333; }
+.meters { display: grid; gap: 8px; max-width: 280px; }
+.meter { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 12px; font-size: 12px; color: var(--mute); }
+.meter i {
+  height: 8px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--v) * 20%), rgba(18, 18, 18, .12) 0);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 3px), transparent 0 20%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 3px), transparent 0 20%);
+}
+
+/* ---------- 03 茶款 ---------- */
+.cards { row-gap: 56px; }
+.card { grid-column: span 4; border-top: 2px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; }
+.card-top { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.badge { background: var(--accent); color: var(--ink); padding: 0 8px; }
+.topo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--paper-2); margin-bottom: 24px; }
+.topo ellipse { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .55; }
+.topo .dot { fill: var(--accent); }
+.card-alt { font-size: 56px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin-bottom: 12px; }
+.card h3 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.card-en { font-size: 13px; color: var(--mute); margin-bottom: 16px; }
+.card-meta { list-style: none; display: flex; gap: 0; font-size: 13px; color: #333; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.card-meta li { flex: 1; padding: 10px 0; }
+.card-meta li + li { border-left: 1px solid var(--line); padding-left: 12px; }
+.card-buy { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.price { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.price small { font-size: 13px; font-weight: 500; color: var(--mute); }
+
+/* ---------- 04 試飲組 ---------- */
+.sampler { background: var(--accent); color: var(--ink); padding: var(--section-space) 0; }
+.sampler .label { color: var(--ink); }
+.sampler-big { grid-column: 1 / 7; display: flex; flex-direction: column; justify-content: space-between; }
+.sampler-x {
+  font-size: clamp(104px, 15vw, 216px);
+  font-weight: 800; letter-spacing: -.05em; line-height: .85;
+}
+.sampler-x span { font-weight: 400; margin: 0 .04em; }
+.sampler-x small { font-size: .3em; letter-spacing: 0; margin-left: .06em; }
+.sampler-body { grid-column: 7 / 13; }
+.sampler h2 { font-size: clamp(28px, 3vw, 42px); font-weight: 700; line-height: 1.3; margin-bottom: 40px; }
+.sampler-list { list-style: none; border-top: 1.5px solid var(--ink); margin-bottom: 36px; }
+.sampler-list li { display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(18, 18, 18, .3); font-size: 17px; font-weight: 500; }
+.sampler-list span { width: 28px; font-size: 12px; font-weight: 700; }
+.sampler-list em { margin-left: auto; font-style: normal; font-size: 14px; }
+.sampler-buy { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.sampler .price { font-size: 36px; }
+.sampler .price small { display: block; color: var(--ink); font-size: 13px; letter-spacing: 0; }
+.btn-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); height: 56px; padding: 0 28px; }
+.btn-ink:hover { background: var(--paper); color: var(--ink); }
+
+/* ---------- 05 關於 ---------- */
+.about-quote {
+  grid-column: 3 / 11;
+  font-size: clamp(28px, 3.2vw, 46px);
+  font-weight: 700; line-height: 1.35; letter-spacing: -.01em;
+  margin-bottom: 56px;
+}
+.about-quote mark { background: none; color: var(--accent); }
+.about-p1 { grid-column: 3 / 7; color: #333; }
+.about-p2 { grid-column: 7 / 11; color: #333; }
+.stats { grid-column: 3 / 13; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 72px; border-top: 1px solid var(--ink); }
+.stat { padding: 20px 24px 0 0; }
+.stat + .stat { border-left: 1px solid var(--line); padding-left: 24px; }
+.stat b { display: block; font-size: 40px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin-bottom: 6px; }
+.stat b small { font-size: 16px; margin-left: 2px; }
+.stat span { font-size: 14px; color: var(--mute); }
+
+/* ---------- Footer ---------- */
+.footer { background: var(--ink); color: var(--paper); padding-top: 88px; }
+.footer .label { color: #9A9890; margin-bottom: 14px; }
+.foot-news { grid-column: 1 / 6; }
+.foot-news p:not(.label) { color: #CFCDC6; margin-bottom: 20px; }
+.foot-news form { display: flex; max-width: 420px; border-bottom: 1.5px solid var(--paper); }
+.foot-news input { flex: 1; min-width: 0; background: none; border: 0; color: var(--paper); font: inherit; padding: 12px 0; outline: none; }
+.foot-news input::placeholder { color: #77756E; }
+.foot-news button { font-weight: 600; padding: 0 4px; }
+.foot-news button:hover { color: var(--accent); }
+.foot-col { display: flex; flex-direction: column; gap: 8px; font-size: 15px; }
+.foot-col a:hover { color: var(--accent); }
+.foot-col:nth-of-type(1) { grid-column: 7 / 9; }
+.foot-col:nth-of-type(2) { grid-column: 9 / 11; }
+.foot-col:nth-of-type(3) { grid-column: 11 / 13; }
+.wordmark {
+  font-size: min(21.2vw, 302px);
+  font-weight: 800; letter-spacing: -.055em; line-height: .78;
+  margin: 96px 0 0 -.04em;
+  white-space: nowrap;
+}
+.foot-bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px 0 32px; font-size: 12px; color: #9A9890; border-top: 1px solid #333; margin-top: 32px; }
+
+/* ---------- 格線疊圖（按 G 開關） ---------- */
+.grid-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 50; display: none; }
+.grid-overlay .grid { height: 100%; }
+.grid-overlay span { background: rgba(255, 74, 28, .08); border-left: 1px solid rgba(255, 74, 28, .3); border-right: 1px solid rgba(255, 74, 28, .3); }
+body.show-grid .grid-overlay { display: block; }
+.grid-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 60;
+  background: var(--ink); color: var(--paper);
+  font-size: 12px; font-weight: 600; letter-spacing: .04em;
+  padding: 8px 12px;
+}
+body.show-grid .grid-toggle { background: var(--accent); color: var(--ink); }
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 96px; }
+  .menu { gap: 20px; }
+  .menu span { display: none; }
+  .hero h1 { grid-column: 1 / -1; }
+  .hero-side { grid-column: 1 / 9; margin-top: 40px; }
+  .hero-leaf { grid-column: 1 / -1; position: absolute; top: 0; right: 0; width: 34%; max-width: 320px; margin: 0; }
+  .sec-head h2 { grid-column: 3 / 13; }
+  .sec-desc { grid-column: 3 / 11; padding-top: 20px; }
+  .c-alt { grid-column: 1 / 4; }
+  .c-name { grid-column: 4 / 7; }
+  .c-taste { grid-column: 7 / 13; }
+  .c-meter { grid-column: 4 / 9; margin-top: 20px; }
+  .c-for { grid-column: 9 / 13; margin-top: 20px; }
+  .spec-head { display: none; }
+  .card { grid-column: span 6; }
+  .card:last-child { grid-column: 1 / 7; }
+}
+
+/* ---------- 窄平板：選單收起 ---------- */
+@media (max-width: 960px) {
+  .menu { display: none; }
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 760px) {
+  :root { --margin: 16px; --gutter: 12px; --section-space: 72px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .grid-overlay span:nth-child(n + 5) { display: none; }
+
+  .menu { display: none; }
+  .logo { grid-column: 1 / 3 !important; }
+  .cart { grid-column: 3 / 5 !important; }
+
+  .hero { padding-top: 24px; }
+  .hero-meta { padding-bottom: 28px; row-gap: 4px; }
+  .hero-meta .m2 { display: none; }
+  .hero-meta .m3 { text-align: left; }
+  .hero h1 { font-size: clamp(56px, 18vw, 84px); }
+  .hero-side { margin-top: 28px; }
+  .hero-range { font-size: 32px; }
+  .hero-leaf figcaption { display: none; }
+  .cta-row .btn { flex: 1 1 100%; }
+  .profile { margin-top: 48px; }
+  .profile figcaption { flex-direction: column; gap: 2px; }
+  .profile-scroll { margin: 0 calc(var(--margin) * -1); padding: 0 var(--margin) 8px; }
+  .profile svg { min-width: 720px; }
+
+  .sec-head { margin-bottom: 40px; }
+  .sec-no { font-size: 48px; margin-bottom: 16px; }
+  .sec-desc { padding-top: 16px; }
+
+  .spec-row { padding: 24px 0; row-gap: 6px; }
+  .spec-alt { font-size: 40px; }
+  .c-meter, .c-for { margin-top: 12px; }
+
+  .cards { row-gap: 48px; }
+  .card-alt { font-size: 48px; }
+
+  .sampler-x { margin: 16px 0 40px; }
+  .sampler-buy .btn { flex: 1 1 100%; }
+
+  .about-quote { margin-bottom: 32px; }
+  .about-p2 { margin-top: 16px; }
+  .stats { grid-template-columns: 1fr; margin-top: 48px; }
+  .stat + .stat { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .stat { padding: 16px 0; }
+
+  .footer { padding-top: 64px; }
+  .foot-col { margin-top: 36px; }
+  .wordmark { margin-top: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile .ridge { animation: none; stroke-dashoffset: 0; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap grid">
+    <a class="logo" href="#" aria-label="霧線 Fogline 首頁">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="0" y1="14" x2="24" y2="14" stroke="var(--accent)" stroke-width="3"/>
+      </svg>
+      <b>霧線</b><small>FOGLINE</small>
+    </a>
+    <nav class="menu" aria-label="主選單">
+      <a href="#why"><span>01</span>山頭氣</a>
+      <a href="#flavor"><span>02</span>海拔風味</a>
+      <a href="#teas"><span>03</span>茶款</a>
+      <a href="#sampler"><span>04</span>試飲組</a>
+      <a href="#about"><span>05</span>關於霧線</a>
+    </nav>
+    <a class="cart" href="#">購物車<em data-cart>0</em></a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ 01 Hero ============ -->
+<section class="hero">
+  <div class="wrap">
+    <div class="grid hero-meta">
+      <p class="label m1">Taiwan High Mountain Oolong</p>
+      <p class="label m2">N 24.2° ／ E 121.3°</p>
+      <p class="label m3">2026 冬茶 現正到貨</p>
+    </div>
+
+    <div class="grid hero-main">
+      <h1>海拔，<br>是一種<br>味道<span class="dot">。</span></h1>
+      <figure class="hero-leaf">
+          <svg viewBox="0 0 320 220" role="img" aria-label="幾何線條繪製的茶枝：一個芽與兩片葉">
+            <circle class="construct" cx="170" cy="110" r="100"/>
+            <line class="fogline" x1="0" y1="118" x2="320" y2="118"/>
+            <path class="stem" d="M40 214 C110 170, 190 110, 252 34"/>
+            <path class="leaf" d="M203 88 Q175 29 112 18 Q140 77 203 88 Z"/>
+            <path class="leaf" d="M112 165 Q167 203 232 190 Q177 152 112 165 Z"/>
+            <line class="rib" x1="203" y1="88" x2="112" y2="18"/>
+            <line class="rib" x1="112" y1="165" x2="232" y2="190"/>
+            <path class="bud" d="M252 34 C258 16, 276 6, 294 4 C290 22, 274 36, 252 34 Z"/>
+          </svg>
+          <figcaption class="label">Fig. 0 — 茶樹 Camellia sinensis</figcaption>
+      </figure>
+      <div class="hero-side">
+        <p class="hero-range num">1,600<span>—</span>2,500<em>m</em></p>
+        <p class="lead">我們只做海拔 1,600 公尺以上、長在霧林帶裡的烏龍。氣溫低、雲霧多，喝起來更甘醇、更不苦澀。</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#sampler">入門試飲組 NT$ 390 <i>→</i></a>
+          <a class="btn btn-ghost" href="#flavor">先看風味差異</a>
+        </div>
+      </div>
+    </div>
+
+    <figure class="profile">
+      <figcaption>
+        <span class="label">Fig. 1 — 三款茶的產地海拔</span>
+        <span class="label legend"><i class="lg-range"></i>產區海拔範圍<i class="lg-dot"></i>我們的茶園</span>
+      </figcaption>
+      <div class="profile-scroll">
+        <svg viewBox="0 0 1200 430" role="img" aria-labelledby="profTitle">
+          <title id="profTitle">山脈剖面圖：杉林溪海拔約 1,600 公尺、茶園在 1,600 公尺；梨山產區 1,800 到 2,500 公尺、茶園在 2,000 公尺；大禹嶺產區 2,100 到 2,700 公尺、茶園在 2,500 公尺；霧林帶位於海拔 1,200 到 2,500 公尺</title>
+          <defs>
+            <pattern id="fog" width="6" height="6" patternUnits="userSpaceOnUse">
+              <line x1="0" y1="3" x2="6" y2="3" stroke="currentColor" stroke-width="1" opacity=".22"/>
+            </pattern>
+          </defs>
+
+          <!-- 海拔刻度 -->
+          <line class="gridline" x1="0" y1="35"  x2="1200" y2="35"/>
+          <line class="gridline" x1="0" y1="140" x2="1200" y2="140"/>
+          <line class="gridline" x1="0" y1="245" x2="1200" y2="245"/>
+          <text class="axis" x="0" y="28">3,000 m</text>
+          <text class="axis" x="0" y="133">2,000 m</text>
+          <text class="axis" x="0" y="238">1,000 m</text>
+
+          <!-- 雲霧帶：品牌名由來 -->
+          <rect x="0" y="87.5" width="1200" height="136.5" fill="url(#fog)"/>
+          <text class="fog-label" x="0" y="80">FOG BELT ／ 霧林帶 1,200–2,500 m</text>
+
+          <!-- 山脈 -->
+          <path class="area" d="M0,334 L80,318.5 L160,295.4 L230,266 L300,234.5 L360,203 L420,182 L470,190.4 L530,163.1 L610,140 L660,150.5 L730,113.8 L800,87.5 L880,50.8 L960,98 L1040,171.5 L1120,245 L1200,287 L1200,350 L0,350 Z"/>
+          <path class="ridge" pathLength="1" d="M0,334 L80,318.5 L160,295.4 L230,266 L300,234.5 L360,203 L420,182 L470,190.4 L530,163.1 L610,140 L660,150.5 L730,113.8 L800,87.5 L880,50.8 L960,98 L1040,171.5 L1120,245 L1200,287"/>
+          <line class="baseline" x1="0" y1="350" x2="1200" y2="350"/>
+
+          <!-- 三款茶的位置 -->
+          <g>
+            <line class="leader" x1="420" y1="182" x2="420" y2="358"/>
+            <circle class="pin-ring" cx="420" cy="182" r="11"/>
+            <circle class="pin" cx="420" cy="182" r="5"/>
+            <text class="tag-name" x="428" y="380">01 杉林溪</text>
+            <text class="tag-alt num" x="428" y="400">茶園 1,600 m ・ 清香</text>
+            <text class="tag-range num" x="428" y="418">產區約 1,600 m</text>
+          </g>
+          <g>
+            <line class="leader" x1="610" y1="140" x2="610" y2="358"/>
+            <line class="range" x1="610" y1="87.5" x2="610" y2="161"/>
+            <circle class="pin-ring" cx="610" cy="140" r="11"/>
+            <circle class="pin" cx="610" cy="140" r="5"/>
+            <text class="tag-name" x="618" y="380">02 梨山</text>
+            <text class="tag-alt num" x="618" y="400">茶園 2,000 m ・ 果香</text>
+            <text class="tag-range num" x="618" y="418">產區 1,800–2,500 m</text>
+          </g>
+          <g>
+            <line class="leader" x1="800" y1="87.5" x2="800" y2="358"/>
+            <line class="range" x1="800" y1="66.5" x2="800" y2="129.5"/>
+            <circle class="pin-ring" cx="800" cy="87.5" r="11"/>
+            <circle class="pin" cx="800" cy="87.5" r="5"/>
+            <text class="tag-name" x="808" y="380">03 大禹嶺</text>
+            <text class="tag-alt num" x="808" y="400">茶園 2,500 m ・ 山林氣</text>
+            <text class="tag-range num" x="808" y="418">產區 2,100–2,700 m</text>
+          </g>
+        </svg>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 01 山頭氣 ============ -->
+<section id="why" class="section" style="margin-top: var(--section-space);">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="sec-no num">01</p>
+      <h2>海拔，<br>怎麼變成味道？</h2>
+      <p class="sec-desc">海拔 1,000 公尺以上的茶園產的烏龍，才叫高山茶。茶人把高山帶來的風味差異叫做「山頭氣」，主要來自這三件事。</p>
+    </div>
+
+    <div class="grid why">
+      <article class="why-col">
+        <div class="why-top"><span class="label">Factor 01</span></div>
+        <svg class="why-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="19" y="4" width="10" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="24" cy="38" r="7" fill="var(--accent)"/>
+        </svg>
+        <h3 class="why-cause">氣溫低</h3>
+        <ol class="why-steps"><li>茶胺酸等甘味成分變多</li></ol>
+        <p class="why-result"><span class="label">你喝到的</span><b>滋味甘醇</b></p>
+      </article>
+
+      <article class="why-col">
+        <div class="why-top"><span class="label">Factor 02</span><span class="label badge">霧線的由來</span></div>
+        <svg class="why-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <line x1="4" y1="14" x2="36" y2="14" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="12" y1="24" x2="44" y2="24" stroke="var(--accent)" stroke-width="3"/>
+          <line x1="4" y1="34" x2="40" y2="34" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <h3 class="why-cause">雲霧多</h3>
+        <ol class="why-steps"><li>平均日照時間變短</li><li>兒茶素等苦澀成分變少</li></ol>
+        <p class="why-result"><span class="label">你喝到的</span><b>入口不苦不澀</b></p>
+      </article>
+
+      <article class="why-col">
+        <div class="why-top"><span class="label">Factor 03</span></div>
+        <svg class="why-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M24 8 A16 16 0 0 1 24 40 Z" fill="var(--accent)"/>
+        </svg>
+        <h3 class="why-cause">日夜溫差大</h3>
+        <ol class="why-steps"><li>芽葉保持柔嫩</li><li>葉肉厚、果膠質含量高</li></ol>
+        <p class="why-result"><span class="label">你喝到的</span><b>滋味滑軟、耐沖泡</b></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 海拔風味表 ============ -->
+<section id="flavor" class="section">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="sec-no num">02</p>
+      <h2>每往上爬一段，<br>杯子裡就換一種風景。</h2>
+      <p class="sec-desc">同樣叫高山茶，產區和茶園高度不同，喝起來就差很多。建議從最好入口的開始，一階一階往上爬。</p>
+    </div>
+
+    <div class="grid spec-head label">
+      <span class="c-alt">茶園海拔</span>
+      <span class="c-name">產區</span>
+      <span class="c-taste">風味關鍵字</span>
+      <span class="c-meter">風味量表</span>
+      <span class="c-for">適合誰</span>
+    </div>
+
+    <div class="grid spec-row">
+      <p class="c-alt spec-alt num">1,600<small>m</small></p>
+      <p class="c-name spec-name">杉林溪<small>Shanlinxi</small><span class="range num">產區約 1,600 m</span></p>
+      <p class="c-taste">竹香、蘭花香、滑順清甜</p>
+      <div class="c-meter meters">
+        <div class="meter"><span>香氣濃度</span><i style="--v:2"></i></div>
+        <div class="meter"><span>茶湯厚度</span><i style="--v:3"></i></div>
+        <div class="meter"><span>稀有度</span><i style="--v:2"></i></div>
+      </div>
+      <p class="c-for"><span class="lv">入門</span>想喝清香型，第一次接觸原葉茶</p>
+    </div>
+
+    <div class="grid spec-row">
+      <p class="c-alt spec-alt num">2,000<small>m</small></p>
+      <p class="c-name spec-name">梨山<small>Lishan</small><span class="range num">產區 1,800–2,500 m</span></p>
+      <p class="c-taste">果香、花香、醇厚甘甜</p>
+      <div class="c-meter meters">
+        <div class="meter"><span>香氣濃度</span><i style="--v:5"></i></div>
+        <div class="meter"><span>茶湯厚度</span><i style="--v:4"></i></div>
+        <div class="meter"><span>稀有度</span><i style="--v:3"></i></div>
+      </div>
+      <p class="c-for"><span class="lv">進階</span>喜歡果香，想喝有層次的</p>
+    </div>
+
+    <div class="grid spec-row">
+      <p class="c-alt spec-alt num">2,500<small>m</small></p>
+      <p class="c-name spec-name">大禹嶺<small>Dayuling</small><span class="range num">產區 2,100–2,700 m</span></p>
+      <p class="c-taste">清花香、山林氣息、尾韻乾淨</p>
+      <div class="c-meter meters">
+        <div class="meter"><span>香氣濃度</span><i style="--v:3"></i></div>
+        <div class="meter"><span>茶湯厚度</span><i style="--v:4"></i></div>
+        <div class="meter"><span>稀有度</span><i style="--v:5"></i></div>
+      </div>
+      <p class="c-for"><span class="lv">資深</span>喝過高山茶，想收藏最高海拔</p>
+    </div>
+    <p class="spec-note">風味關鍵字與量表是霧線自家杯測的描述，用來比較三款茶，不代表整個產區。</p>
+  </div>
+</section>
+
+<!-- ============ 03 茶款 ============ -->
+<section id="teas" class="section">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="sec-no num">03</p>
+      <h2>三種海拔，<br>三種性格。</h2>
+      <p class="sec-desc">每款 75 g，都是 2026 年採收的冬茶，屬於清香型的高山烏龍，香氣以花香、甜香為主。封裝後兩週內出貨。</p>
+    </div>
+
+    <div class="grid cards">
+      <article class="card">
+        <div class="card-top"><span class="label">No. 01</span><span class="label">清香型</span></div>
+        <svg class="topo" viewBox="0 0 320 240" data-rings="5" role="img" aria-label="5 圈等高線，代表海拔 1,600 公尺"></svg>
+        <p class="card-alt num">1,600<small>m</small></p>
+        <h3>杉林溪烏龍</h3>
+        <p class="card-en">Shanlinxi Oolong — Floral</p>
+        <ul class="card-meta"><li>75 g</li><li>2026 冬茶</li><li>輕焙火</li></ul>
+        <div class="card-buy">
+          <p class="price num">NT$ 680</p>
+          <button class="btn btn-ghost btn-small" data-add>加入購物車</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="label">No. 02</span><span class="label badge">最多人選</span></div>
+        <svg class="topo" viewBox="0 0 320 240" data-rings="7" role="img" aria-label="7 圈等高線，代表海拔 2,000 公尺"></svg>
+        <p class="card-alt num">2,000<small>m</small></p>
+        <h3>梨山烏龍</h3>
+        <p class="card-en">Lishan Oolong — Fruity</p>
+        <ul class="card-meta"><li>75 g</li><li>2026 冬茶</li><li>輕焙火</li></ul>
+        <div class="card-buy">
+          <p class="price num">NT$ 880</p>
+          <button class="btn btn-ghost btn-small" data-add>加入購物車</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top"><span class="label">No. 03</span><span class="label">山林型</span></div>
+        <svg class="topo" viewBox="0 0 320 240" data-rings="9" role="img" aria-label="9 圈等高線，代表海拔 2,500 公尺"></svg>
+        <p class="card-alt num">2,500<small>m</small></p>
+        <h3>大禹嶺烏龍</h3>
+        <p class="card-en">Dayuling Oolong — Alpine</p>
+        <ul class="card-meta"><li>75 g</li><li>2026 冬茶</li><li>輕焙火</li></ul>
+        <div class="card-buy">
+          <p class="price num">NT$ 1,280</p>
+          <button class="btn btn-ghost btn-small" data-add>加入購物車</button>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 試飲組 ============ -->
+<section id="sampler" class="sampler">
+  <div class="wrap grid">
+    <div class="sampler-big">
+      <p class="label">04 — 入門試飲組</p>
+      <p class="sampler-x num">3<span>×</span>10<small>g</small></p>
+    </div>
+    <div class="sampler-body">
+      <h2>不知道從哪支開始？<br>三種海拔一次喝，找到你的高度。</h2>
+      <ul class="sampler-list">
+        <li><span>01</span>杉林溪 1,600 m<em>10 g</em></li>
+        <li><span>02</span>梨山 2,000 m<em>10 g</em></li>
+        <li><span>03</span>大禹嶺 2,500 m<em>10 g</em></li>
+        <li><span>+</span>海拔風味卡與沖泡指南<em>1 份</em></li>
+      </ul>
+      <div class="sampler-buy">
+        <p class="price num">NT$ 390<small>免運，金額可折抵首次購買正貨</small></p>
+        <a class="btn btn-ink" href="#">訂購試飲組 <i>→</i></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 關於 ============ -->
+<section id="about" class="section">
+  <div class="wrap grid">
+    <p class="sec-no num">05</p>
+    <p class="about-quote">海拔 1,200 到 2,500 公尺，是台灣終年雲霧繚繞的霧林帶。<br><mark>霧線裡</mark>，就是我們找茶的地方。</p>
+    <p class="about-p1">霧線是兩個在台北上班的人開始的。我們發現身邊朋友每天喝手搖，卻覺得原葉茶「很難懂」：茶名像地名、價格看不出差別，也不知道該怎麼泡。</p>
+    <p class="about-p2">所以我們決定只用一個數字介紹茶：海拔。不講玄學，只告訴你這支茶長在多高的地方、喝起來是什麼味道，剩下的交給你的舌頭。</p>
+    <div class="stats">
+      <div class="stat"><b class="num">1,600<small>m+</small></b><span>只收高海拔茶園</span></div>
+      <div class="stat"><b class="num">4<small>位</small></b><span>長期合作的茶農</span></div>
+      <div class="stat"><b class="num">2<small>季</small></b><span>一年只出春茶與冬茶</span></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="grid">
+      <div class="foot-news">
+        <p class="label">訂閱節氣茶訊</p>
+        <p>每月一封，告訴你這個節氣適合喝哪個海拔。</p>
+        <form onsubmit="return false">
+          <input type="email" placeholder="you@email.com" aria-label="Email">
+          <button type="submit">訂閱 →</button>
+        </form>
+      </div>
+      <nav class="foot-col" aria-label="逛逛">
+        <p class="label">逛逛</p>
+        <a href="#teas">全部茶款</a><a href="#sampler">入門試飲組</a><a href="#">節慶禮盒</a>
+      </nav>
+      <nav class="foot-col" aria-label="幫助">
+        <p class="label">幫助</p>
+        <a href="#">沖泡指南</a><a href="#">運送與退換</a><a href="#">聯絡我們</a>
+      </nav>
+      <nav class="foot-col" aria-label="追蹤">
+        <p class="label">追蹤</p>
+        <a href="#">Instagram</a><a href="#">Threads</a><a href="#">LINE 官方帳號</a>
+      </nav>
+    </div>
+    <p class="wordmark" aria-hidden="true">FOGLINE</p>
+    <div class="foot-bottom">
+      <span>© 2026 霧線 Fogline</span>
+      <span>本頁為 UI 設計練習，品牌與內容皆為虛構</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線疊圖 -->
+<div class="grid-overlay" aria-hidden="true">
+  <div class="wrap grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<button class="grid-toggle" type="button">格線 G</button>
+
+<script>
+// 產品卡等高線：圈數越多 = 海拔越高
+document.querySelectorAll('.topo').forEach(function (svg) {
+  var n = +svg.dataset.rings, cx = 160, cy = 122, s = '';
+  for (var i = n; i >= 1; i--) {
+    s += '<ellipse cx="' + (cx + i * 2.2) + '" cy="' + (cy - i * 1.4) + '" rx="' + (14 + i * 13) + '" ry="' + (9 + i * 9) + '" transform="rotate(-12 ' + cx + ' ' + cy + ')"/>';
+  }
+  s += '<circle class="dot" cx="' + cx + '" cy="' + cy + '" r="5"/>';
+  svg.innerHTML = s;
+});
+
+// 加入購物車：數字 +1、按鈕短暫回饋
+var count = 0, cartEl = document.querySelector('[data-cart]');
+document.querySelectorAll('[data-add]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    count++; cartEl.textContent = count;
+    var text = btn.textContent;
+    btn.textContent = '已加入 ✓'; btn.disabled = true;
+    setTimeout(function () { btn.textContent = text; btn.disabled = false; }, 1200);
+  });
+});
+
+// 格線開關：點按鈕或按 G
+function toggleGrid() { document.body.classList.toggle('show-grid'); }
+document.querySelector('.grid-toggle').addEventListener('click', toggleGrid);
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>

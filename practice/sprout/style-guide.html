@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>萌牙 Sprout｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Huninn&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   萌牙 Sprout 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --bg: #FFF3E6;
+  --bg-deep: #FBE6D2;
+  --surface: #FFFBF6;
+  --ink: #2E2A47;
+  --mute: #5F5A78;
+  --line: rgba(46, 42, 71, .12);
+  --coral: #FF9573;
+  --coral-deep: #F47B57;
+  --mint: #A6E0CC;
+  --mint-deep: #4FAE8E;
+  --butter: #FFDD80;
+  --sky: #AFD6F6;
+  --lilac: #D4C3F7;
+  --lilac-soft: #EEE6FF;
+
+  /* 黏土陰影：外陰影＋下方暗部＋上方高光，全站只用這 3 種 */
+  --clay-lg: 0 26px 40px -20px rgba(122, 74, 42, .40), inset 0 -10px 18px rgba(46, 42, 71, .09), inset 0 10px 18px rgba(255, 255, 255, .85);
+  --clay-sm: 0 12px 20px -10px rgba(122, 74, 42, .42), inset 0 -5px 10px rgba(46, 42, 71, .12), inset 0 5px 10px rgba(255, 255, 255, .8);
+  --clay-press: inset 0 6px 12px rgba(46, 42, 71, .14), inset 0 -4px 8px rgba(255, 255, 255, .9);
+
+  --font: "Fredoka", "Huninn", "Noto Sans TC", system-ui, sans-serif;
+  --r-xl: 32px;
+  --r-lg: 24px;
+  --r-md: 20px;
+  --r-pill: 999px;
+
+  /* 套進共用的規範頁骨架：不用邊框，只用黏土陰影分層 */
+  --g-bg: var(--bg);
+  --g-surface: var(--surface);
+  --g-ink: var(--ink);
+  --g-mute: var(--mute);
+  --g-line: 1px solid var(--line);
+  --g-line-soft: 1px solid var(--line);
+  --g-font: var(--font);
+  --g-font-label: "Fredoka", var(--font);
+  --g-card-border: 0 solid transparent;
+  --g-card-radius: var(--r-lg);
+  --g-card-shadow: var(--clay-sm);
+}
+@media (min-width: 761px) {
+  :root { --r-xl: 48px; --r-lg: 32px; --g-gutter: 20px; }
+}
+
+/* 圓體只有一種粗細，靠字級拉層級，不用假粗體 */
+body { font-size: 17px; line-height: 1.75; font-synthesis-weight: none; }
+h1, h2, h3, h4 { font-weight: 400; }
+.g-card { padding: 28px; }
+.g-swatch { padding: 0; }
+.g-swatch-chip { box-shadow: inset 0 -6px 12px rgba(46, 42, 71, .12), inset 0 6px 12px rgba(255, 255, 255, .55); }
+.g-shape-box { background: var(--surface); }
+.g-cols div { background: rgba(255, 149, 115, .12); border-inline: 1px solid rgba(255, 149, 115, .6); border-radius: 6px; }
+.g-head h1 { line-height: 1.3; }
+.hl { display: inline-block; padding: 0 .2em; margin: 0 .04em; border-radius: .32em; background: var(--butter); box-shadow: var(--clay-sm); line-height: 1.25; }
+.g-no { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 18px; box-shadow: var(--clay-sm); font-family: "Fredoka", sans-serif; font-size: 20px; font-weight: 600; }
+.g-principles .g-card:nth-child(1) .g-no { background: var(--mint); }
+.g-principles .g-card:nth-child(2) .g-no { background: var(--coral); }
+.g-principles .g-card:nth-child(3) .g-no { background: var(--sky); }
+.g-principles h3 { margin-top: 18px; font-size: 22px; }
+.g-x { flex: none; width: 36px; height: 36px; display: grid; place-content: center; border-radius: 50%; background: var(--bg); box-shadow: var(--clay-press); color: var(--coral-deep); font-family: "Fredoka", sans-serif; font-size: 16px; font-weight: 600; line-height: 1; }
+.g-donts b { display: block; font-weight: 400; font-size: 18px; }
+.g-donts span { font-size: 15px; color: var(--mute); }
+.s-stage { border-radius: 46% 54% 50% 50% / 52% 44% 56% 48% !important; background: radial-gradient(120% 90% at 30% 20%, #C6EDDF 0%, var(--mint) 60%, #93D6BF 100%) !important; box-shadow: var(--clay-lg); }
+
+/* 凸起與凹下對照 */
+.s-pair-cap { margin-top: 14px; font-size: 15px; color: var(--mute); }
+.s-pair-cap b { font-weight: 400; color: var(--ink); }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-size: clamp(36px, 5.4vw, 77px); line-height: 1.2; letter-spacing: .01em; }
+.s-h2 { font-size: clamp(28px, 3.6vw, 51px); line-height: 1.3; }
+.s-fact { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.15; }
+.s-fact span, .fact b span { font-family: "Fredoka", sans-serif; font-weight: 600; }
+.s-kid { font-size: clamp(21px, 1.7vw, 24px); line-height: 1.35; }
+.s-lead { font-size: 19px; color: var(--mute); }
+.s-body { font-size: 17px; line-height: 1.75; }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.ico { display: block; width: 100%; height: auto; overflow: visible; }
+.fine { font-size: 13px; line-height: 1.7; color: var(--mute); }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--clay-sm); font-size: 14px; line-height: 1.4; }
+.eyebrow i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint-deep); }
+.eyebrow.for-kid { background: var(--butter); }
+.eyebrow.for-kid i { background: var(--coral-deep); }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; }
+.chips li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--bg); box-shadow: var(--clay-press); font-size: 15px; line-height: 1.4; }
+.chips li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mint-deep); }
+.status { display: inline-block; padding: 3px 12px; border-radius: var(--r-pill); font-size: 13px; line-height: 1.5; background: #E9E4EC; }
+.status.ok { background: var(--mint); }
+.status.soon { background: var(--butter); }
+.status.tip { background: var(--lilac); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border: 0; border-radius: var(--r-pill); font: inherit; font-size: 17px; font-weight: 600; white-space: nowrap; cursor: pointer; color: var(--ink); box-shadow: var(--clay-sm); transition: transform .2s, box-shadow .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); box-shadow: var(--clay-press); }
+.btn-coral { background: var(--coral); }
+.btn-coral:hover { background: var(--coral-deep); }
+.btn-soft { background: var(--surface); }
+.btn-sm { height: 44px; padding: 0 20px; font-size: 15px; }
+.btn .arrow { font-family: "Fredoka", sans-serif; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+.s-visit { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; width: 100%; padding: 28px; border-radius: var(--r-lg); background: radial-gradient(110% 120% at 0% 0%, #FFD2BF 0%, #FFBFA6 55%, #FFB094 100%); box-shadow: var(--clay-lg); }
+.s-visit p { color: rgba(46, 42, 71, .8); }
+.s-visit .btn-coral { background: var(--ink); color: #fff; }
+.s-visit .btn-coral:hover { background: #1F1C33; }
+
+.kid-board { padding: 20px; border-radius: var(--r-xl); background: var(--lilac-soft); box-shadow: var(--clay-lg); }
+.steps { display: grid; gap: 18px; list-style: none; }
+.step { position: relative; display: flex; flex-direction: column; padding: 26px 22px 28px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.step-n { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--butter); box-shadow: var(--clay-sm); font-family: "Fredoka", sans-serif; font-size: 18px; font-weight: 600; }
+.step .ico { width: 104px; margin: 4px 0 18px; }
+.step h3 { font-size: clamp(21px, 1.7vw, 24px); line-height: 1.35; margin-bottom: 8px; }
+.step p { font-size: 17px; line-height: 1.7; color: var(--mute); }
+.pause { display: flex; align-items: center; gap: 20px; margin-top: 24px; padding: 22px 24px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.pause-btn { flex: none; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFB79E, var(--coral) 60%, #F27E5B); box-shadow: var(--clay-lg); font-size: 20px; }
+.pause p { font-size: clamp(20px, 2.2vw, 31px); line-height: 1.45; }
+.pause small { display: block; font-size: 15px; color: var(--mute); margin-top: 4px; }
+
+.care-card { display: flex; flex-direction: column; padding: 34px 32px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.care-n { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 24px; border-radius: 18px; background: var(--coral); box-shadow: var(--clay-sm); font-family: "Fredoka", sans-serif; font-size: 20px; font-weight: 600; }
+.care-card h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.4; margin-bottom: 12px; }
+.care-card p { color: var(--mute); }
+.fact { padding: 28px 30px; border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--clay-press); }
+.fact b { display: block; font-size: clamp(34px, 3.4vw, 48px); font-weight: 400; line-height: 1.15; margin-bottom: 8px; }
+.fact p { color: var(--mute); }
+
+@media (min-width: 761px) {
+  .kid-board { padding: 40px; }
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pause { gap: 28px; padding: 26px 32px; margin-top: 36px; }
+  .pause-btn { width: 96px; height: 96px; font-size: 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 黏土圖示（跟網頁同一組濾鏡與漸層） ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="clay" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dy="-6" result="o1"/>
+      <feGaussianBlur in="o1" stdDeviation="4" result="b1"/>
+      <feComposite in="SourceAlpha" in2="b1" operator="out" result="e1"/>
+      <feFlood flood-color="#2E2A47" flood-opacity=".16"/>
+      <feComposite in2="e1" operator="in" result="dark"/>
+      <feOffset in="SourceAlpha" dy="5" result="o2"/>
+      <feGaussianBlur in="o2" stdDeviation="3" result="b2"/>
+      <feComposite in="SourceAlpha" in2="b2" operator="out" result="e2"/>
+      <feFlood flood-color="#FFFFFF" flood-opacity=".75"/>
+      <feComposite in2="e2" operator="in" result="light"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b3"/>
+      <feOffset in="b3" dy="8" result="o3"/>
+      <feFlood flood-color="#7A4A2A" flood-opacity=".22"/>
+      <feComposite in2="o3" operator="in" result="drop"/>
+      <feMerge><feMergeNode in="drop"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    </filter>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE6FB"/><stop offset="1" stop-color="#98C8F0"/></linearGradient>
+    <linearGradient id="g-coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB49B"/><stop offset="1" stop-color="#FF8761"/></linearGradient>
+    <linearGradient id="g-lilac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6DAFC"/><stop offset="1" stop-color="#C0ABF0"/></linearGradient>
+    <linearGradient id="g-butter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBAE"/><stop offset="1" stop-color="#FFD25E"/></linearGradient>
+    <linearGradient id="g-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8EEE0"/><stop offset="1" stop-color="#86D1B6"/></linearGradient>
+    <linearGradient id="g-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE8F1"/></linearGradient>
+  </defs>
+  <symbol id="i-chair" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <rect x="30" y="98" width="62" height="14" rx="7" fill="url(#g-lilac)"/>
+      <rect x="53" y="74" width="16" height="30" rx="7" fill="url(#g-lilac)"/>
+      <g transform="rotate(-24 34 70)">
+        <rect x="22" y="20" width="22" height="56" rx="11" fill="url(#g-sky)"/>
+        <rect x="18" y="6" width="30" height="16" rx="8" fill="url(#g-coral)"/>
+      </g>
+      <rect x="26" y="60" width="66" height="20" rx="10" fill="url(#g-sky)"/>
+      <rect x="82" y="62" width="32" height="18" rx="9" fill="url(#g-sky)" transform="rotate(30 86 71)"/>
+    </g>
+  </symbol>
+  <symbol id="i-lamp" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <path d="M104 8 C104 34 92 42 70 46" fill="none" stroke="url(#g-lilac)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M34 70 C34 48 50 38 64 38 C78 38 94 48 94 70 Z" fill="url(#g-butter)"/>
+    </g>
+    <ellipse cx="64" cy="74" rx="22" ry="7" fill="#FFF7D6"/>
+    <g stroke="#FFD25E" stroke-width="6" stroke-linecap="round" opacity=".9">
+      <path d="M42 92 L34 104"/><path d="M64 96 L64 110"/><path d="M86 92 L94 104"/>
+    </g>
+  </symbol>
+  <symbol id="i-mirror" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <rect x="57" y="52" width="15" height="62" rx="7.5" fill="url(#g-lilac)" transform="rotate(-38 64 83)"/>
+      <circle cx="46" cy="44" r="32" fill="url(#g-white)"/>
+    </g>
+    <circle cx="46" cy="44" r="22" fill="url(#g-sky)"/>
+    <ellipse cx="38" cy="35" rx="8" ry="5" fill="#fff" opacity=".85" transform="rotate(-30 38 35)"/>
+  </symbol>
+</svg>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="eyebrow"><i></i>Style Guide</span></div>
+    <h1>萌牙 Sprout<br><span class="hl">設計規範</span></h1>
+    <p class="g-head-intro">Claymorphism 黏土風：外陰影加內高光做出立體感，統一成 3 種陰影；粉彩色配圓體字，同時守住文字對比。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>Claymorphism 黏土風</span><span><b>產業｜</b>兒童牙科診所</span><span><b>字型｜</b>Huninn・Fredoka</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>01 Principles</span>
+      <h2>設計原則</h2>
+      <p>這個風格靠這三件事撐起來。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="g-no">01</span>
+          <h3>黏土感只靠 3 種陰影</h3>
+          <p>大、小、按下。所有立體元件都從這 3 種裡挑，不另外調。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no">02</span>
+          <h3>凸起能按，凹下是資訊</h3>
+          <p>按鈕和卡片用凸起陰影；輸入框、事實數字、門診資訊用按下陰影。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no">03</span>
+          <h3>一個品牌、兩種語氣</h3>
+          <p>寫給家長的講規定和做法；寫給孩子的句子短、字大，一張卡只講一件事。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>02 Color</span>
+      <h2>色彩</h2>
+      <p>粉彩色負責可愛，深靛色負責看得清楚：正文一律用深靛，粉彩只當底色。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFF3E6"></div><div class="g-swatch-info"><b>奶油杏</b><code>#FFF3E6</code><span>頁面背景、凹下元件底</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FF9573"></div><div class="g-swatch-info"><b>珊瑚</b><code>#FF9573</code><span>主按鈕、舉手按鈕、預約區</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#A6E0CC"></div><div class="g-swatch-info"><b>薄荷</b><code>#A6E0CC</code><span>「可以申請」狀態、Hero 舞台</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFDD80"></div><div class="g-swatch-info"><b>奶油黃</b><code>#FFDD80</code><span>重點字底、孩子區標籤、編號</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#2E2A47"></div><div class="g-swatch-info"><b>深靛</b><code>#2E2A47</code><span>正文、Footer</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">輔助色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#AFD6F6"></div><div class="g-swatch-info"><b>天空藍</b><code>#AFD6F6</code><span>圖示、陪伴卡編號</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#D4C3F7"></div><div class="g-swatch-info"><b>淡紫</b><code>#D4C3F7</code><span>「官方建議」狀態、圖示</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#EEE6FF"></div><div class="g-swatch-info"><b>淺紫</b><code>#EEE6FF</code><span>給孩子看的區塊底</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFFBF6"></div><div class="g-swatch-info"><b>卡片白</b><code>#FFFBF6</code><span>卡片、按鈕底</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#5F5A78"></div><div class="g-swatch-info"><b>次要灰</b><code>#5F5A78</code><span>次要文字、資料來源</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>03 Type</span>
+      <h2>字型</h2>
+      <p>中文圓體只有一種粗細，所以標題不加粗，靠字級拉層級。大字上限對齊 1440px 寬的畫面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Huninn（粉圓）</p>
+          <p class="g-font-sample">萌牙</p>
+          <p class="g-font-use">中文・只有 400 一種粗細</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Fredoka</p>
+          <p class="g-font-sample" style="font-family:Fredoka,sans-serif;font-weight:600">0–12</p>
+          <p class="g-font-use">英文與數字・500／600</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>400・77px・行高 1.2</span><span>Hero 主標，重點字加奶油黃底</span></div>
+          <p class="g-type-sample s-display">可以從<span class="hl">好奇</span>開始</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>400・51px・行高 1.3</span><span>區塊標題</span></div>
+          <p class="g-type-sample s-h2">看牙那天，<br>會發生什麼事？</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Fact Number</b><span>400・48px，數字 Fredoka 600</span><span>官方建議的大數字</span></div>
+          <p class="g-type-sample s-fact">每 <span>3–6</span> 個月</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Kid Title</b><span>400・24px・行高 1.35</span><span>孩子區卡片標題</span></div>
+          <p class="g-type-sample s-kid">坐上會動的椅子</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Lead</b><span>400・19px・行高 1.75</span><span>Hero 副標</span></div>
+          <p class="g-type-sample s-lead">第一次來不急著治療，先讓孩子坐坐會動的椅子、照照小鏡子。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Body</b><span>400・17px・行高 1.75</span><span>一般內文，孩子卡也是 17px</span></div>
+          <p class="g-type-sample s-body">椅子會慢慢往後躺，你可以看看天花板上的圖。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Status</b><span>400・13px</span><span>補助查詢的狀態標籤</span></div>
+          <p class="g-type-sample"><span class="status ok">可以申請</span> <span class="status soon">還沒到</span> <span class="status tip">官方建議</span> <span class="status">已過補助年齡</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Fine</b><span>400・13px</span><span>資料來源、估算說明</span></div>
+          <p class="g-type-sample fine">出自注意事項附錄的家長通知書</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>04 Grid &amp; Shape</span>
+      <h2>格線與形狀</h2>
+      <p>不用邊框，只用陰影分層。外陰影用暖棕色、不用純黑，黏土才不會髒。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">格線</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <dl class="g-specs">
+            <div><dt>欄數</dt><dd>桌機與平板 12 欄・手機 4 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・16px</dd></div>
+            <div><dt>欄間距</dt><dd>20px・手機 12px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>120・96・72px</dd></div>
+            <div><dt>斷點</dt><dd>1080・960・760px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">圓角</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border-radius:48px;box-shadow:var(--clay-sm)">48</div><p class="g-shape-cap"><b>Radius XL</b>大面板、Footer</p></div>
+          <div><div class="g-shape-box" style="border-radius:32px;box-shadow:var(--clay-sm)">32</div><p class="g-shape-cap"><b>Radius L</b>卡片、常見問題</p></div>
+          <div><div class="g-shape-box" style="border-radius:20px;box-shadow:var(--clay-sm)">20</div><p class="g-shape-cap"><b>Radius M</b>輸入框、小卡、門診資訊</p></div>
+          <div><div class="g-shape-box" style="border-radius:999px;box-shadow:var(--clay-sm)">Pill</div><p class="g-shape-cap"><b>Radius Pill</b>按鈕、導覽列、標籤</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">黏土陰影（全站只有這 3 種）</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border-radius:32px;box-shadow:var(--clay-lg)">L</div><p class="g-shape-cap"><b>Clay L</b>大面板、Hero 舞台、舉手按鈕</p></div>
+          <div><div class="g-shape-box" style="border-radius:32px;box-shadow:var(--clay-sm)">S</div><p class="g-shape-cap"><b>Clay S</b>按鈕、卡片、導覽列、標籤</p></div>
+          <div><div class="g-shape-box" style="border-radius:32px;background:var(--bg);box-shadow:var(--clay-press)">Press</div><p class="g-shape-cap"><b>Clay Press</b>輸入框、事實卡、按鈕按下</p></div>
+          <div><div class="g-shape-box s-stage" aria-hidden="true"></div><p class="g-shape-cap"><b>黏土團</b>Hero 舞台的不規則圓角</p></div>
+        </div>
+        <p class="g-note">每種陰影都是三層疊起來的：外面一層暖棕色的影子、下方一層暗部、上方一層白色高光。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>05 Components</span>
+      <h2>元件</h2>
+      <p>挑出最能代表這個風格的幾個。按鈕可以直接按按看。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">按鈕</p>
+        <div class="g-demo">
+          <button class="btn btn-coral" type="button">預約初診</button>
+          <button class="btn btn-soft" type="button">查孩子的補助項目 <span class="arrow">↓</span></button>
+          <button class="btn btn-coral btn-sm" type="button">預約初診</button>
+          <div class="s-visit">
+            <p>預約區的珊瑚色面板上，主按鈕改成深靛色</p>
+            <button class="btn btn-coral" type="button">線上預約初診</button>
+          </div>
+        </div>
+        <p class="g-note">滑過往上浮 2px；按下去往下沉 1px、換成凹下的陰影，像把黏土按扁。</p>
+      </div>
+      <div>
+        <p class="g-sub">標籤</p>
+        <div class="g-demo">
+          <span class="eyebrow"><i></i>我們怎麼陪</span>
+          <span class="eyebrow for-kid"><i></i>給孩子看</span>
+        </div>
+        <ul class="chips" style="margin-top:20px">
+          <li>6–12 歲免費窩溝封填</li>
+          <li>家長全程陪同</li>
+        </ul>
+        <p class="g-note">凸起的是區塊標籤，給孩子看的區塊改成奶油黃底；凹下的小標籤放補助重點和診所承諾。</p>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">凸起：陪伴卡</p>
+          <article class="care-card">
+            <span class="care-n">02</span>
+            <h3>不說不會痛，約好舉手就停</h3>
+            <p>我們不跟孩子保證不會痛，而是約好舉手就停。孩子知道自己能喊停，反而比較敢試。</p>
+          </article>
+          <p class="s-pair-cap"><b>凸起</b>代表「可以按、可以看」。</p>
+        </div>
+        <div>
+          <p class="g-sub">凹下：事實卡</p>
+          <div class="fact"><b>每 <span>3–6</span> 個月</b><p>帶幼兒做一次口腔檢查，早點發現、早點處理。</p></div>
+          <p class="s-pair-cap"><b>凹下</b>代表「這是資訊，不能按」。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">給孩子看的卡片</p>
+        <div class="kid-board">
+          <ol class="steps">
+            <li class="step">
+              <span class="step-n">1</span>
+              <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-chair"/></svg>
+              <h3>坐上會動的椅子</h3>
+              <p>椅子會慢慢往後躺，你可以看看天花板上的圖。</p>
+            </li>
+            <li class="step">
+              <span class="step-n">2</span>
+              <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-lamp"/></svg>
+              <h3>頭上有一盞燈</h3>
+              <p>燈很亮，是為了看清楚。刺眼的話可以戴小墨鏡。</p>
+            </li>
+            <li class="step">
+              <span class="step-n">3</span>
+              <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-mirror"/></svg>
+              <h3>小鏡子數牙齒</h3>
+              <p>醫師會用圓圓的小鏡子，一顆一顆數你的牙齒。</p>
+            </li>
+          </ol>
+          <div class="pause">
+            <span class="pause-btn" aria-hidden="true">舉手</span>
+            <p>想休息的時候，舉起手，醫師就會停下來。<small>這是我們跟每個孩子的約定。</small></p>
+          </div>
+        </div>
+        <p class="g-note">一張卡只講一件事，一句不超過 25 個字。圖示畫的是看牙那天真的會看到的東西，全部套同一組黏土濾鏡。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow"><i></i>06 Don'ts</span>
+      <h2>不做的事</h2>
+      <p>風格最容易跑掉的地方，先講清楚不做什麼。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不畫牙齒，也不畫擬人化的牙齒</b><span>改畫看牙那天會看到的診療椅、燈、口鏡、牙刷和貼紙。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用恐嚇的畫面</b><span>蛀牙照片、細菌、哭臉都不放。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不另外調陰影</b><span>立體感只從大、小、按下 3 種陰影裡挑。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不跟孩子說「不會痛」</b><span>改說「舉手就停」；牙齒狀況一律寫「由醫師判斷」。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 9 章，還記錄了 15 個元件的尺寸、互動狀態、手機版規則，以及動態和文案規則。</div>
+</footer>
+
+</body>
+</html>

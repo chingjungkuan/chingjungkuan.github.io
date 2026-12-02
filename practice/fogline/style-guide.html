@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>霧線 Fogline｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   霧線 Fogline 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --paper: #F2F1EC;
+  --paper-2: #E8E6DF;
+  --ink: #121212;
+  --mute: #6B6A64;
+  --line: rgba(18, 18, 18, .16);
+  --accent: #FF4A1C;
+  --font: "Inter", "Noto Sans TC", system-ui, sans-serif;
+
+  /* 套進共用的規範頁骨架：直角、細線、沒有陰影 */
+  --g-bg: var(--paper);
+  --g-surface: transparent;
+  --g-ink: var(--ink);
+  --g-mute: var(--mute);
+  --g-line: 1px solid var(--ink);
+  --g-line-soft: 1px solid var(--line);
+  --g-font: var(--font);
+  --g-font-label: var(--font);
+}
+
+/* 瑞士風格不用框起來的卡片，改用 2px 頂線分區 */
+.g-card { border: 0; border-top: 2px solid var(--ink); border-radius: 0; box-shadow: none; padding: 14px 0 0; }
+.g-swatch-chip { border: 1px solid var(--line); }
+.g-swatch-info { padding: 12px 0 0; }
+.g-swatch-info code { font-feature-settings: "tnum"; }
+
+h1, h2, h3 { font-weight: 700; letter-spacing: -.01em; }
+.num { font-feature-settings: "tnum"; }
+.label { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.g-head h1 { font-weight: 900; letter-spacing: -.02em; }
+.dot { color: var(--accent); }
+.g-no { font-size: 40px; font-weight: 800; line-height: .85; letter-spacing: -.04em; color: var(--accent); }
+.g-font-sample { letter-spacing: -.03em; }
+.g-cols div { background: rgba(255, 74, 28, .08); border-inline: 1px solid rgba(255, 74, 28, .3); }
+.g-x { flex: none; width: 24px; height: 24px; display: grid; place-content: center; color: var(--accent); font-weight: 700; line-height: 1; border: 1.5px solid var(--accent); }
+.g-donts b { display: block; font-weight: 700; }
+.g-donts span { font-size: 15px; color: #333; }
+
+/* 區塊固定的不對稱結構：編號 1–2 欄、標題 3–8 欄、說明 10–12 欄 */
+.f-struct { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font-size: 12px; font-weight: 600; }
+.f-struct span { padding: 6px 8px; border-top: 2px solid var(--ink); }
+.f-struct .s-no { grid-column: 1 / 3; color: var(--accent); border-color: var(--accent); }
+.f-struct .s-title { grid-column: 3 / 9; }
+.f-struct .s-desc { grid-column: 10 / 13; color: var(--mute); border-color: var(--mute); }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-size: clamp(56px, 10.4vw, 150px); font-weight: 900; line-height: 1.02; letter-spacing: -.02em; }
+.s-sampler { font-size: clamp(88px, 15vw, 216px); font-weight: 800; line-height: .85; letter-spacing: -.05em; }
+.s-sampler span { font-weight: 400; margin: 0 .04em; }
+.s-sampler small { font-size: .3em; letter-spacing: 0; margin-left: .06em; }
+.s-secno { font-size: 72px; font-weight: 800; line-height: .85; letter-spacing: -.04em; color: var(--accent); }
+.s-h2 { font-size: clamp(30px, 3.8vw, 54px); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.s-alt { font-size: 56px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.s-alt small { font-size: 16px; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
+.s-h3 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.s-body { font-size: 16px; line-height: 1.7; color: #333; }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
+  height: 52px; padding: 0 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: none; color: var(--ink); border: 1.5px solid var(--ink);
+  transition: background .2s, color .2s, border-color .2s; white-space: nowrap;
+}
+.btn i { font-style: normal; transition: transform .2s; }
+.btn:hover i { transform: translateX(4px); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.btn-small { height: 40px; padding: 0 16px; font-size: 14px; }
+.btn-ink { background: var(--ink); color: var(--paper); border-color: var(--ink); height: 56px; padding: 0 28px; }
+.btn-ink:hover { background: var(--paper); color: var(--ink); }
+.f-accent { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; width: 100%; padding: 28px; background: var(--accent); }
+.f-accent .label { color: var(--ink); }
+
+.badge { background: var(--accent); color: var(--ink); padding: 0 8px; }
+.lv { display: block; width: fit-content; padding: 0 6px; border: 1px solid var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .08em; line-height: 18px; color: var(--ink); }
+
+.meters { display: grid; gap: 8px; width: 100%; max-width: 280px; }
+.meter { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 12px; font-size: 12px; color: var(--mute); }
+.meter i {
+  height: 8px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--v) * 20%), rgba(18, 18, 18, .12) 0);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 3px), transparent 0 20%);
+          mask: repeating-linear-gradient(90deg, #000 0 calc(20% - 3px), transparent 0 20%);
+}
+
+.card { border-top: 2px solid var(--ink); padding-top: 14px; display: flex; flex-direction: column; }
+.card-top { display: flex; justify-content: space-between; margin-bottom: 14px; }
+.topo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: var(--paper-2); margin-bottom: 24px; }
+.topo ellipse { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .55; }
+.topo .dot { fill: var(--accent); }
+.card-alt { font-size: 56px; font-weight: 700; letter-spacing: -.04em; line-height: 1; margin-bottom: 12px; }
+.card-alt small { font-size: 16px; font-weight: 600; letter-spacing: 0; margin-left: 4px; }
+.card h3 { font-size: 22px; line-height: 1.3; }
+.card-en { font-size: 13px; color: var(--mute); margin-bottom: 16px; }
+.card-meta { list-style: none; display: flex; font-size: 13px; color: #333; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.card-meta li { flex: 1; padding: 10px 0; }
+.card-meta li + li { border-left: 1px solid var(--line); padding-left: 12px; }
+.card-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.price { font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+
+.why-col { display: flex; flex-direction: column; border-top: 2px solid var(--ink); padding-top: 14px; }
+.why-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 32px; }
+.why-icon { width: 48px; height: 48px; color: var(--ink); margin-bottom: 20px; }
+.why-cause { font-size: 28px; line-height: 1.25; margin-bottom: 4px; }
+.why-steps { list-style: none; margin-bottom: 32px; }
+.why-steps li { font-size: 15px; color: #333; }
+.why-steps li::before { content: "↓"; display: block; color: var(--accent); font-weight: 600; line-height: 1.8; }
+.why-result { padding-top: 14px; border-top: 1px solid var(--line); }
+.why-result .label { display: block; margin-bottom: 2px; }
+.why-result b { font-size: 20px; font-weight: 700; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="label">Style Guide</span></div>
+    <h1>霧線 Fogline<br>設計規範<span class="dot">。</span></h1>
+    <p class="g-head-intro">瑞士國際主義：嚴謹的 12 欄網格、無襯線大字、不對稱排版。沒有照片，靠排版、等高線和幾何線條說故事。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>瑞士國際主義 International Typographic Style</span><span><b>產業｜</b>高山茶電商</span><span><b>字型｜</b>Inter・Noto Sans TC</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">01 — Principles</span>
+      <h2>設計原則</h2>
+      <p>這個風格靠這三件事撐起來。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="g-no num">01</span>
+          <h3>網格嚴謹、排版不對稱</h3>
+          <p>每個區塊都是同一套結構：編號在 1–2 欄、標題從第 3 欄開始、說明放在 10–12 欄。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">02</span>
+          <h3>只有一個強調色</h3>
+          <p>橘紅只點綴編號、箭頭和標記點，全頁唯一的大色塊留給「試飲組」。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">03</span>
+          <h3>直角、細線、數字當主角</h3>
+          <p>用 1px 和 2px 黑線分區，不用圓角和陰影。海拔、價格都用大字、緊字距。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">02 — Color</span>
+      <h2>色彩</h2>
+      <p>整頁幾乎只有黑白，橘紅來自地圖上的高度標記，只做小面積點綴。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#F2F1EC"></div><div class="g-swatch-info"><b>紙白</b><code>#F2F1EC</code><span>頁面背景</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#E8E6DF"></div><div class="g-swatch-info"><b>次背景</b><code>#E8E6DF</code><span>茶款卡圖區、表格列滑過</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#121212"></div><div class="g-swatch-info"><b>近黑</b><code>#121212</code><span>標題、所有線條、主按鈕、Footer</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FF4A1C"></div><div class="g-swatch-info"><b>橘紅</b><code>#FF4A1C</code><span>區塊編號、箭頭、標記點、試飲組色塊</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">中性色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#333333"></div><div class="g-swatch-info"><b>內文灰</b><code>#333333</code><span>說明段落，比標題淡一階</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#6B6A64"></div><div class="g-swatch-info"><b>次要灰</b><code>#6B6A64</code><span>欄位標題、註記</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(18,18,18,.16)"></div><div class="g-swatch-info"><b>細線</b><code>#121212 16%</code><span>表格列、資訊欄分隔</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">03 — Type</span>
+      <h2>字型</h2>
+      <p>全站只用一組字型，靠字重和字級拉出層次。會隨螢幕縮放的大字，上限對齊 1440px 寬的畫面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Inter</p>
+          <p class="g-font-sample num" style="font-weight:800">2,500m</p>
+          <p class="g-font-use">數字與英文・400／500／600／700／800</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Noto Sans TC</p>
+          <p class="g-font-sample" style="font-weight:900">霧線</p>
+          <p class="g-font-use">中文・400／500／700／900</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>900・150px・行高 1.02</span><span>Hero 主標</span></div>
+          <p class="g-type-sample s-display">是一種<br>味道<span class="dot">。</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Sampler Number</b><span>800・216px・字距 -0.05em</span><span>試飲組巨型數字</span></div>
+          <p class="g-type-sample s-sampler num">3<span>×</span>10<small>g</small></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Section No.</b><span>800・72px・橘紅</span><span>區塊編號</span></div>
+          <p class="g-type-sample s-secno num">01</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>700・54px・行高 1.2</span><span>區塊標題</span></div>
+          <p class="g-type-sample s-h2">三種海拔，三種性格。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Altitude</b><span>700・56px・字距 -0.04em</span><span>茶款卡海拔</span></div>
+          <p class="g-type-sample s-alt num">1,600<small>m</small></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>700・22px・行高 1.3</span><span>茶款名稱</span></div>
+          <p class="g-type-sample s-h3">杉林溪烏龍</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Body</b><span>400・16px・行高 1.7</span><span>一般內文</span></div>
+          <p class="g-type-sample s-body">我們只做海拔 1,600 公尺以上、長在霧林帶裡的烏龍。氣溫低、雲霧多，喝起來更甘醇、更不苦澀。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Label</b><span>500・12px・字距 0.08em・全大寫</span><span>區塊標籤、欄位標題</span></div>
+          <p class="g-type-sample label">Factor 01</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">04 — Grid &amp; Line</span>
+      <h2>格線與線條</h2>
+      <p>不用圓角、陰影和漸層，分區全靠線條的粗細。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">格線</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="f-struct"><span class="s-no">編號</span><span class="s-title">標題</span><span class="s-desc">說明</span></div>
+          <dl class="g-specs">
+            <div><dt>欄數</dt><dd>桌機 12 欄・手機 4 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・16px</dd></div>
+            <div><dt>欄間距</dt><dd>24px・手機 12px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>128・96・72px</dd></div>
+            <div><dt>斷點</dt><dd>1080・960・760px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">線條</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border-top:2px solid #121212">2px</div><p class="g-shape-cap"><b>Rule Strong</b>卡片頂線、欄位頂線</p></div>
+          <div><div class="g-shape-box" style="border-top:1px solid #121212">1px</div><p class="g-shape-cap"><b>Rule Normal</b>導覽列、區塊分隔、表頭</p></div>
+          <div><div class="g-shape-box" style="border-top:1px solid rgba(18,18,18,.16)">1px 16%</div><p class="g-shape-cap"><b>Rule Light</b>表格列、資訊欄分隔</p></div>
+          <div><div class="g-shape-box" style="border-top:1px dashed rgba(18,18,18,.5)">2 / 4</div><p class="g-shape-cap"><b>輔助虛線</b>剖面圖格線、構造線</p></div>
+        </div>
+        <p class="g-note">全站圓角都是 0，唯一的例外是地圖上的圓形標記點。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">05 — Components</span>
+      <h2>元件</h2>
+      <p>挑出最能代表這個風格的幾個。按鈕可以直接點點看。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">按鈕</p>
+        <div class="g-demo">
+          <button class="btn btn-primary" type="button">入門試飲組 NT$ 390 <i>→</i></button>
+          <button class="btn btn-ghost" type="button">先看風味差異</button>
+          <button class="btn btn-ghost btn-small" type="button">加入購物車</button>
+          <div class="f-accent">
+            <span class="label">橘紅色塊上的按鈕</span>
+            <button class="btn btn-ink" type="button">訂購試飲組 <i>→</i></button>
+          </div>
+        </div>
+        <p class="g-note">滑過時主按鈕變橘紅、Ghost 變黑底，箭頭往右移 4px。橘紅色塊上改用黑色按鈕。</p>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">風味量表</p>
+          <div class="meters">
+            <div class="meter"><span>香氣濃度</span><i style="--v:5"></i></div>
+            <div class="meter"><span>茶湯厚度</span><i style="--v:4"></i></div>
+            <div class="meter"><span>稀有度</span><i style="--v:3"></i></div>
+          </div>
+          <p class="g-note">5 段橫條，填滿的段是橘紅、沒填的是 12% 黑。</p>
+        </div>
+        <div>
+          <p class="g-sub">等級標籤與 Badge</p>
+          <div class="g-demo">
+            <span class="lv">入門</span><span class="lv">進階</span><span class="lv">資深</span>
+            <span class="label badge">最多人選</span>
+          </div>
+          <p class="g-note">等級用 1px 黑框；Badge 是少數用到橘紅底的地方。</p>
+        </div>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">茶款卡</p>
+          <article class="card">
+            <div class="card-top"><span class="label">No. 02</span><span class="label badge">最多人選</span></div>
+            <svg class="topo" viewBox="0 0 320 240" data-rings="7" role="img" aria-label="7 圈等高線，代表海拔 2,000 公尺"></svg>
+            <p class="card-alt num">2,000<small>m</small></p>
+            <h3>梨山烏龍</h3>
+            <p class="card-en">Lishan Oolong — Fruity</p>
+            <ul class="card-meta"><li>75 g</li><li>2026 冬茶</li><li>輕焙火</li></ul>
+            <div class="card-buy">
+              <p class="price num">NT$ 880</p>
+              <button class="btn btn-ghost btn-small" type="button">加入購物車</button>
+            </div>
+          </article>
+          <p class="g-note">等高線圈數代表海拔：5、7、9 圈對應低到高。</p>
+        </div>
+        <div>
+          <p class="g-sub">山頭氣欄位</p>
+          <article class="why-col">
+            <div class="why-top"><span class="label">Factor 02</span><span class="label badge">霧線的由來</span></div>
+            <svg class="why-icon" viewBox="0 0 48 48" aria-hidden="true">
+              <line x1="4" y1="14" x2="36" y2="14" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="12" y1="24" x2="44" y2="24" stroke="var(--accent)" stroke-width="3"/>
+              <line x1="4" y1="34" x2="40" y2="34" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+            <h3 class="why-cause">雲霧多</h3>
+            <ol class="why-steps"><li>平均日照時間變短</li><li>兒茶素等苦澀成分變少</li></ol>
+            <p class="why-result"><span class="label">你喝到的</span><b>入口不苦不澀</b></p>
+          </article>
+          <p class="g-note">成因到結果用橘紅箭頭串起來，圖示是 1.5px 線條加一點橘紅。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">06 — Don'ts</span>
+      <h2>不做的事</h2>
+      <p>風格最容易跑掉的地方，先講清楚不做什麼。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用照片</b><span>茶葉、茶園、山景照片都不放，改用等高線、剖面圖和幾何線條。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用圓角、陰影、漸層</b><span>分區只用 1px 和 2px 黑線，量表的色階是唯一例外。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>橘紅不做大面積</b><span>只點綴編號、箭頭和標記點，大色塊全頁只有試飲組一個。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不加第二套字型</b><span>全站只用 Inter 加 Noto Sans TC，層次靠字重和字級。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 10 章，還記錄了 15 個元件的尺寸、互動狀態、手機版規則，以及動態和文案規則。</div>
+</footer>
+
+<script>
+// 茶款卡等高線：圈數越多 = 海拔越高（跟網頁同一段程式）
+document.querySelectorAll('.topo').forEach(function (svg) {
+  var n = +svg.dataset.rings, cx = 160, cy = 122, s = '';
+  for (var i = n; i >= 1; i--) {
+    s += '<ellipse cx="' + (cx + i * 2.2) + '" cy="' + (cy - i * 1.4) + '" rx="' + (14 + i * 13) + '" ry="' + (9 + i * 9) + '" transform="rotate(-12 ' + cx + ' ' + cy + ')"/>';
+  }
+  s += '<circle class="dot" cx="' + cx + '" cy="' + cy + '" r="5"/>';
+  svg.innerHTML = s;
+});
+</script>
+
+</body>
+</html>

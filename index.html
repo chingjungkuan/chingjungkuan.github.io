@@ -434,7 +434,26 @@
 				<h3 id="html-modal-title" class="html-modal-title"></h3>
 				<button class="html-modal-close" aria-label="關閉">×</button>
 			</div>
-			<div id="html-modal-body"></div>
+			<div id="html-modal-body" class="html-modal-body"></div>
+		</div>
+	</div>
+
+	<!-- 風格練習大預覽 Modal（疊在 AI Workflow Modal 上面，只在 768px 以上開啟） -->
+	<div id="practice-preview" class="practice-preview" aria-hidden="true">
+		<div class="practice-preview-box" role="dialog" aria-modal="true" aria-labelledby="practice-preview-title">
+			<div class="practice-preview-bar">
+				<h3 id="practice-preview-title" class="practice-preview-title"></h3>
+				<div class="practice-preview-actions">
+					<div class="practice-preview-switch" role="group" aria-label="切換預覽內容" hidden>
+						<button type="button" data-view="page" aria-pressed="true">網頁</button>
+						<button type="button" data-view="guide" aria-pressed="false">設計規範</button>
+					</div>
+					<a id="practice-preview-open" class="practice-preview-link" href="#" target="_blank" rel="noopener">開新分頁 ↗</a>
+					<button class="practice-preview-close" aria-label="關閉">×</button>
+				</div>
+			</div>
+			<iframe id="practice-preview-frame" class="practice-preview-frame" title="風格練習預覽"></iframe>
+			<iframe id="practice-preview-guide" class="practice-preview-frame" title="設計規範" hidden></iframe>
 		</div>
 	</div>
 
@@ -448,6 +467,7 @@
 				<option value="3">快速原型</option>
 				<option value="4">埋點規格</option>
 				<option value="5">規格文件協作</option>
+				<option value="6">風格練習</option>
 			</select>
 		</div>
 
@@ -457,6 +477,7 @@
 			<button class="tab-btn" data-index="3">快速原型</button>
 			<button class="tab-btn" data-index="4">埋點規格</button>
 			<button class="tab-btn" data-index="5">規格文件協作</button>
+			<button class="tab-btn" data-index="6">風格練習</button>
 		</div>
 
 		<div class="tab-content-container">
@@ -573,6 +594,96 @@
 					</div>
 				</div>
 			</div>
+			<div class="tab-panel" id="ai-workflow-panel-6">
+				<div class="item item-bg-grey">
+					<div class="content-header">
+						<span class="vertical-decorator"></span>
+						<h5>首頁風格練習 × AI 協作</h5>
+					</div>
+					<div class="flex-v-24 para">
+						<div class="flex-v-4">
+							<p><b>工具｜</b>Claude Code、Figma</p>
+							<p><b>分工｜</b>我定義風格、檢查成品・AI 查證產業資料、產出 HTML</p>
+						</div>
+						<p>透過「特定風格 × 隨機產業」的組合，驗證 AI 快速探索視覺方向的可行性。我先拆解並定義該風格的視覺規範，由 AI 產出可互動的 HTML 原型，再逐一檢核配色、字型、版面節奏與手機版 RWD 的一致性。AI 能瞬間生成畫面，但風格能否精準落地，取決於前期的規則定義與後期的細節把關。</p>
+						<div class="flex-v-8">
+							<b class="para-16">作品</b>
+							<div class="html-modal-grid">
+								<div class="practice-item">
+									<a class="practice-card" href="/practice/fogline/" target="_blank" rel="noopener" data-practice-title="霧線 Fogline｜瑞士國際主義" data-practice-guide="/practice/fogline/style-guide.html">
+										<img src="/images/practice/fogline.jpg" alt="霧線 Fogline 首頁截圖" loading="lazy" width="1080" height="608">
+										<span class="practice-card-body">
+											<span class="practice-card-tag">瑞士國際主義</span>
+											<span class="practice-card-title">霧線 Fogline</span>
+											<span class="practice-card-meta">高山茶電商</span>
+											<span class="practice-card-desc"><b>風格重點｜</b>嚴謹網格、無襯線大字、不對稱排版，橘紅是全頁唯一的強調色</span>
+										</span>
+									</a>
+									<a class="practice-card-guide" href="/practice/fogline/style-guide.html" target="_blank" rel="noopener">設計規範 →</a>
+								</div>
+								<div class="practice-item">
+									<a class="practice-card" href="/practice/manman/" target="_blank" rel="noopener" data-practice-title="慢慢 Manman｜Risograph 復古印刷" data-practice-guide="/practice/manman/style-guide.html">
+										<img src="/images/practice/manman.jpg" alt="慢慢 Manman 首頁截圖" loading="lazy" width="1080" height="608">
+										<span class="practice-card-body">
+											<span class="practice-card-tag">Risograph 復古印刷</span>
+											<span class="practice-card-title">慢慢 Manman</span>
+											<span class="practice-card-meta">高齡貓居家觀察</span>
+											<span class="practice-card-desc"><b>風格重點｜</b>粉紅、藍兩個專色疊出第三色，加上套印錯位、半色調網點和紙張顆粒</span>
+										</span>
+									</a>
+									<a class="practice-card-guide" href="/practice/manman/style-guide.html" target="_blank" rel="noopener">設計規範 →</a>
+								</div>
+								<div class="practice-item">
+									<a class="practice-card" href="/practice/firmstep/" target="_blank" rel="noopener" data-practice-title="站穩 Firmstep｜新粗獷主義" data-practice-guide="/practice/firmstep/style-guide.html">
+										<img src="/images/practice/firmstep.jpg" alt="站穩 Firmstep 首頁截圖" loading="lazy" width="1080" height="608">
+										<span class="practice-card-body">
+											<span class="practice-card-tag">新粗獷主義 Neo-brutalism</span>
+											<span class="practice-card-title">站穩 Firmstep</span>
+											<span class="practice-card-meta">社區肌力與平衡課</span>
+											<span class="practice-card-desc"><b>風格重點｜</b>粗黑邊框、不模糊的硬陰影、四色平塗、超大字和微微歪斜的貼紙</span>
+										</span>
+									</a>
+									<a class="practice-card-guide" href="/practice/firmstep/style-guide.html" target="_blank" rel="noopener">設計規範 →</a>
+								</div>
+								<div class="practice-item">
+									<a class="practice-card" href="/practice/levelo/" target="_blank" rel="noopener" data-practice-title="均收 Levelo｜Bento Grid" data-practice-guide="/practice/levelo/style-guide.html">
+										<img src="/images/practice/levelo.jpg" alt="均收 Levelo 首頁截圖" loading="lazy" width="1080" height="608">
+										<span class="practice-card-body">
+											<span class="practice-card-tag">Bento Grid</span>
+											<span class="practice-card-title">均收 Levelo</span>
+											<span class="practice-card-meta">自由接案者收入管理</span>
+											<span class="practice-card-desc"><b>風格重點｜</b>大小不一的圓角格、淺色底只配一個萊姆綠，每一格回答一個接案者會問的問題</span>
+										</span>
+									</a>
+									<a class="practice-card-guide" href="/practice/levelo/style-guide.html" target="_blank" rel="noopener">設計規範 →</a>
+								</div>
+								<div class="practice-item">
+									<a class="practice-card" href="/practice/sprout/" target="_blank" rel="noopener" data-practice-title="萌牙 Sprout｜Claymorphism 黏土風" data-practice-guide="/practice/sprout/style-guide.html">
+										<img src="/images/practice/sprout.jpg" alt="萌牙 Sprout 首頁截圖" loading="lazy" width="1080" height="608">
+										<span class="practice-card-body">
+											<span class="practice-card-tag">Claymorphism 黏土風</span>
+											<span class="practice-card-title">萌牙 Sprout</span>
+											<span class="practice-card-meta">兒童牙科診所</span>
+											<span class="practice-card-desc"><b>風格重點｜</b>外陰影加內高光的立體感統一成 3 種陰影、粉彩色和圓體字，同時守住文字對比</span>
+										</span>
+									</a>
+									<a class="practice-card-guide" href="/practice/sprout/style-guide.html" target="_blank" rel="noopener">設計規範 →</a>
+								</div>
+								<a class="practice-card" href="/practice/kotoryugaku/" target="_blank" rel="noopener" data-practice-title="古留學雜誌 KotoRyugaku｜復古雜誌">
+									<img src="/images/practice/kotoryugaku.jpg" alt="古留學雜誌 KotoRyugaku 首頁截圖" loading="lazy" width="1080" height="608">
+									<span class="practice-card-body">
+										<span class="practice-card-tag">復古雜誌 Vintage Editorial</span>
+										<span class="practice-card-title">古留學雜誌 KotoRyugaku</span>
+										<span class="practice-card-meta">高端留學顧問・我畫設計稿、AI 切版</span>
+										<span class="practice-card-desc"><b>風格重點｜</b>襯線大標配手寫字、羊皮紙底和古金色，用雜誌的排版節奏帶出質感</span>
+									</span>
+								</a>
+							</div>
+						</div>
+						<p>持續更新中。</p>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
 	</template>
@@ -587,6 +698,7 @@
 	<script src="/js/faq.js"></script>
 	<script src="/js/modal.js"></script>
 	<script src="/js/tab-content.js"></script>
+	<script src="/js/practice-preview.js"></script>
 	<script src="/js/scroll-restore.js"></script>
 	<script src="/js/cursor.js"></script>
 	<script defer src="/js/transparent-header.js"></script>

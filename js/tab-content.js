@@ -24,6 +24,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- 4. 同步目前這個 container 內的下拉選單 ---
     if (dropdown) dropdown.value = index;
+
+    // --- 5. 內容區可以捲動時（例如 Modal 內），換分頁回到最上面 ---
+    const content = container.querySelector('.tab-content-container');
+    if (content) content.scrollTop = 0;
   }
 
   // 使用事件代理，讓動態插入的內容（例如 Modal 內的 Tab）也能正常運作

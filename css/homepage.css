@@ -939,3 +939,305 @@ Component (通用組件與塗鴉線條)
         background-position: 0% 50%;
     }
 }
+
+/* ==========================================================================
+風格練習（AI 工作流 Modal 第 6 個分頁的卡片 + 大預覽 Modal）
+   ========================================================================== */
+.practice-card {
+    display: flex;
+    flex-direction: column;
+    background-color: #fff;
+    border: 1px solid #E4DEDA;
+    border-radius: 8px;
+    overflow: hidden;
+    color: #191919;
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.practice-card:hover {
+    color: #191919;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.practice-card:focus-visible {
+    outline: 2px solid #185ADB;
+    outline-offset: 2px;
+}
+
+.practice-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    border-bottom: 1px solid #E4DEDA;
+}
+
+.practice-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+}
+
+.practice-card-tag {
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: #E8EFFC;
+    color: #185ADB;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 150%;
+}
+
+.practice-card-title {
+    margin-top: 4px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 150%;
+}
+
+.practice-card-meta {
+    color: #757575;
+    font-size: 14px;
+    line-height: 150%;
+}
+
+.practice-card-desc {
+    margin-top: 8px;
+    color: #414141;
+    font-size: 14px;
+    line-height: 150%;
+}
+
+/* 有設計規範的練習：卡片底部多一個「設計規範」小連結
+   連結不能放在卡片連結裡面，所以外面包一層，連結疊在卡片底部；滑過時整組一起上浮 */
+.practice-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+}
+
+.practice-item:hover {
+    transform: translateY(-2px);
+}
+
+.practice-item .practice-card {
+    flex: 1;
+}
+
+.practice-item .practice-card:hover {
+    transform: none;
+}
+
+.practice-item:hover .practice-card {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.practice-item .practice-card-body {
+    padding-bottom: 52px;
+}
+
+.practice-card-guide {
+    position: absolute;
+    left: 17px;
+    bottom: 16px;
+    color: #185ADB;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 150%;
+    text-decoration: none;
+}
+
+.practice-card-guide:hover {
+    color: #185ADB;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.practice-card-guide:focus-visible {
+    outline: 2px solid #185ADB;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* 大預覽：疊在 AI 工作流 Modal（z-index 9999）上面
+   手機滿版、不留邊，網頁就是真正的手機寬度；768px 以上改成四周留白的大框 */
+.practice-preview {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+.practice-preview.active {
+    display: flex;
+}
+
+.practice-preview-box {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1440px;
+    height: 100%;
+    background-color: #fff;
+    overflow: hidden;
+}
+
+/* 手機工具列：切換靠左，開新分頁和關閉靠右，不放標題 */
+.practice-preview-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 8px 12px;
+    border-bottom: 1px solid #E4DEDA;
+}
+
+.practice-preview-title {
+    display: none;
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 150%;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 沒有設計規範可以切換的練習，手機也顯示標題 */
+.practice-preview-bar:has(.practice-preview-switch[hidden]) .practice-preview-title {
+    display: block;
+}
+
+.practice-preview-actions {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.practice-preview-bar:has(.practice-preview-switch[hidden]) .practice-preview-actions {
+    flex: none;
+}
+
+/* 手機上按鈕高度 40px，手指比較好點 */
+.practice-preview-link {
+    padding: 9px 12px;
+    border: 1px solid #DDD;
+    border-radius: 4px;
+    color: #191919;
+    font-size: 14px;
+    line-height: 20px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.practice-preview-link:hover {
+    border-color: #185ADB;
+    color: #185ADB;
+}
+
+/* 網頁／設計規範切換：在同一個預覽框裡來回對照，不再多開一層 Modal */
+.practice-preview-switch {
+    display: flex;
+    margin-right: auto;
+    padding: 2px;
+    border: 1px solid #DDD;
+    border-radius: 6px;
+    background-color: #F5F5F5;
+}
+
+.practice-preview-switch button {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: #757575;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.practice-preview-switch button:hover {
+    color: #191919;
+}
+
+.practice-preview-switch button[aria-pressed="true"] {
+    background-color: #fff;
+    color: #191919;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.practice-preview .practice-preview-close {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+}
+
+.practice-preview-frame {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    background-color: #F5F5F5;
+}
+
+.practice-preview-switch[hidden],
+.practice-preview-frame[hidden] {
+    display: none;
+}
+
+/* 768px 以上：四周留白的大框，工具列左邊放標題，按鈕高度 30px */
+@media (min-width: 768px) {
+    .practice-preview {
+        padding: 24px;
+    }
+
+    .practice-preview-box {
+        border-radius: 12px;
+    }
+
+    .practice-preview-bar {
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 16px 12px 24px;
+    }
+
+    .practice-preview-title {
+        display: block;
+    }
+
+    .practice-preview-actions {
+        flex: none;
+    }
+
+    .practice-preview-link {
+        padding: 4px 12px;
+    }
+
+    .practice-preview-switch {
+        margin-right: 8px;
+    }
+
+    .practice-preview-switch button {
+        padding: 2px 12px;
+    }
+
+    .practice-preview .practice-preview-close {
+        width: auto;
+        height: auto;
+        padding: 4px 8px;
+    }
+}

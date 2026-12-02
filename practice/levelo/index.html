@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>均收 Levelo｜把接案收入變成固定月薪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   ========================================================== */
+:root {
+  --bg: #ECEAE4;                 /* 頁面底色：暖灰 */
+  --tile: #FFFFFF;               /* 一般 Bento 格底色 */
+  --sand: #F5F2EB;               /* 格內的淺底（問題標籤、示意 UI） */
+  --ink: #16161A;                /* 主文字、深色格 */
+  --bar: #3D3D44;                /* 深色格內的長條 */
+  --mute: #66645F;               /* 次要文字 */
+  --line: rgba(22, 22, 26, .10); /* 細分隔線 */
+  --lime: #D5F05A;               /* 強調色：萊姆綠（主按鈕、重點格） */
+  --lime-deep: #BFDB3E;          /* 強調色 hover */
+  --lilac: #E3DDFF;              /* 輔助色：淡紫格 */
+  --violet: #7F6CF2;             /* 輔助色：稅金預留色塊 */
+
+  --font: "Plus Jakarta Sans", "Noto Sans TC", system-ui, sans-serif;
+
+  --r-lg: 28px;                  /* Bento 格圓角 */
+  --r-md: 18px;                  /* 格內卡片圓角 */
+  --r-sm: 12px;                  /* 小元件圓角 */
+  --r-pill: 999px;               /* 按鈕、標籤 */
+
+  --margin: 40px;                /* 頁面左右邊界 */
+  --gutter: 14px;                /* 欄間距＝Bento 格與格的間距 */
+  --max: 1440px;                 /* 內容最大寬度；大字 clamp() 上限都設在 1440 寬時的大小 */
+  --section-space: 112px;        /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+.num { font-feature-settings: "tnum"; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid, .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+
+/* ---------- Bento 格 ---------- */
+.tile { position: relative; display: flex; flex-direction: column; background: var(--tile); border-radius: var(--r-lg); padding: 28px; overflow: hidden; }
+.tile-dark { background: var(--ink); color: #F2F1EE; }
+.tile-lime { background: var(--lime); }
+.tile-lilac { background: var(--lilac); }
+
+/* 問題標籤：每一格都回答一個接案者真的會問的問題 */
+/* 圓角用 --r-md：單行時看起來跟膠囊一樣，窄格子換行時變成圓角矩形，Q 圓章對齊第一行，兩行字數平均 */
+.q { align-self: flex-start; display: inline-flex; align-items: flex-start; gap: 8px; padding: 6px 12px 6px 6px; margin-bottom: 18px; border-radius: var(--r-md); background: var(--sand); color: var(--mute); font-size: 16px; font-weight: 500; line-height: 1.4; text-wrap: balance; }
+.q::before { content: "Q"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--lime); font-size: 11px; font-weight: 800; }
+.tile-dark .q { background: rgba(255, 255, 255, .08); color: #BDBCC2; }
+.tile-dark .q::before { background: var(--lime); color: var(--ink); }
+.tile-lime .q, .tile-lilac .q { background: rgba(22, 22, 26, .07); color: rgba(22, 22, 26, .72); }
+
+.label { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.tag { display: inline-block; padding: 1px 8px; border: 1px dashed currentColor; border-radius: var(--r-pill); font-size: 11px; color: var(--mute); opacity: .9; }
+.fine { font-size: 12px; line-height: 1.7; color: var(--mute); }
+
+/* ---------- 按鈕 ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 26px; border-radius: var(--r-pill); font-size: 15px; font-weight: 700; white-space: nowrap; transition: background .2s, color .2s, transform .2s; }
+.btn:active { transform: scale(.98); }
+.btn-lime { background: var(--lime); color: var(--ink); }
+.btn-lime:hover { background: var(--lime-deep); }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { background: #000; }
+.btn-soft { background: var(--sand); }
+.btn-soft:hover { background: #E8E3D8; }
+.btn-sm { height: 40px; padding: 0 18px; font-size: 14px; }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 30; padding: 12px 0; background: rgba(236, 234, 228, .88); backdrop-filter: blur(10px); }
+.nav-in { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 10px 0 20px; background: var(--tile); border-radius: var(--r-pill); }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo b { font-size: 19px; font-weight: 900; letter-spacing: .04em; }
+.logo small { font-size: 13px; font-weight: 700; color: var(--mute); }
+.logo-mark { display: flex; align-items: flex-end; gap: 3px; height: 22px; padding: 3px; border-radius: 7px; background: var(--ink); }
+.logo-mark i { width: 4px; height: 14px; border-radius: 2px; background: var(--lime); }
+.menu { display: flex; gap: 32px; font-size: 14px; font-weight: 600; }
+.menu a { color: var(--mute); transition: color .2s; }
+.menu a:hover { color: var(--ink); }
+.nav-cta { display: flex; align-items: center; gap: 14px; }
+.login { font-size: 14px; font-weight: 600; }
+.menu-toggle { display: none; height: 40px; padding: 0 16px; border-radius: var(--r-pill); background: var(--sand); font-size: 14px; font-weight: 600; }
+
+/* ---------- Hero Bento ---------- */
+.hero { padding-top: 8px; }
+.tile-hero { grid-column: 1 / 8; grid-row: 1 / 3; padding: 40px; justify-content: space-between; }
+.tile-hero h1 { font-size: clamp(34px, 4.2vw, 60px); font-weight: 900; line-height: 1.16; letter-spacing: -.01em; margin-bottom: 22px; }
+.tile-hero h1 mark { background: var(--lime); padding: 0 .14em; border-radius: 10px; }
+.nw { white-space: nowrap; }
+.lead { font-size: 17px; color: var(--mute); max-width: 31em; margin-bottom: 32px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.tile-smooth { grid-column: 8 / 13; grid-row: 1 / 2; }
+.smooth-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.tile-dark .label { color: #9F9EA5; }
+.big { font-size: clamp(30px, 3.4vw, 48px); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+.tile-smooth .big { color: var(--lime); }
+.bars { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 132px; }
+.bars i { flex: 1; height: max(4px, calc(var(--h) * 1%)); border-radius: 6px 6px 2px 2px; background: var(--bar); transform-origin: bottom; animation: grow .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--n) * 40ms); }
+@keyframes grow { from { transform: scaleY(0); } }
+.avg-line { position: absolute; left: -6px; right: -6px; bottom: 43.3%; height: 2px; background: var(--lime); }
+.avg-line span { position: absolute; right: 0; bottom: 6px; padding: 2px 8px; border-radius: var(--r-pill); background: var(--lime); color: var(--ink); font-size: 11px; font-weight: 800; }
+.bars-x { display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #8E8D94; }
+.tile-smooth .fine { color: #8E8D94; margin-top: 10px; }
+
+.tile-tax { grid-column: 8 / 11; grid-row: 2 / 3; }
+.tile-tax .big { font-size: clamp(26px, 2.6vw, 37px); margin-bottom: 8px; }
+.tile-tax p.desc { font-size: 14px; color: rgba(22, 22, 26, .75); margin-bottom: 18px; }
+.docs { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; }
+.docs-bar { flex: 1; height: 8px; border-radius: var(--r-pill); background: rgba(22, 22, 26, .14); overflow: hidden; }
+.docs-bar i { display: block; height: 100%; width: 100%; background: var(--ink); border-radius: inherit; }
+
+.tile-split { grid-column: 11 / 13; grid-row: 2 / 3; padding: 24px 22px; }
+.stack { display: flex; height: 14px; border-radius: var(--r-pill); overflow: hidden; gap: 2px; margin-bottom: 14px; }
+.stack i { display: block; height: 100%; transition: flex-basis .35s cubic-bezier(.2, .8, .2, 1); }
+.split-legend { list-style: none; display: grid; gap: 6px; font-size: 13px; margin-bottom: 14px; }
+.split-legend li { display: flex; align-items: center; gap: 8px; }
+.split-legend b { margin-left: auto; font-weight: 800; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.c-salary { background: var(--ink); }
+.c-tax { background: var(--violet); }
+.c-reserve { background: #fff; }
+.tile-split .tag { margin-top: auto; align-self: flex-start; }
+
+.tile-calc { grid-column: 1 / 8; grid-row: 3 / 4; }
+.calc { display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: start; margin-bottom: 20px; }
+.amt-box { display: flex; align-items: baseline; gap: 10px; padding: 8px 0 10px; margin: 8px 0 14px; border-bottom: 2px solid var(--ink); transition: background .2s; }
+.amt-box span { font-size: 18px; font-weight: 700; color: var(--mute); }
+.amt-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font-size: clamp(30px, 2.9vw, 41px); font-weight: 800; letter-spacing: -.02em; font-feature-settings: "tnum"; }
+.amt-box:focus-within { border-color: var(--lime-deep); box-shadow: 0 2px 0 var(--lime-deep); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 34px; padding: 0 14px; border-radius: var(--r-pill); background: var(--sand); font-size: 13px; font-weight: 600; transition: background .2s, color .2s; }
+.chip:hover, .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.calc-out .stack { height: 18px; margin: 10px 0 18px; }
+.s-net { background: var(--lime); }
+.s-tax { background: var(--ink); }
+.s-nhi { background: var(--violet); }
+.calc-out dl div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+.calc-out dt { display: flex; align-items: center; gap: 8px; color: var(--mute); }
+.calc-out dd { font-weight: 700; font-feature-settings: "tnum"; }
+.calc-out .net { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.calc-out .net dt { color: var(--ink); font-weight: 700; }
+.calc-out .net dd { font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.tile-calc .fine { margin-top: auto; }
+
+.tile-who { grid-column: 8 / 13; grid-row: 3 / 4; }
+.tile-who h3, .tile-step h3, .tile-faq h3 { font-size: 20px; font-weight: 700; line-height: 1.45; margin-bottom: 14px; }
+.roles { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.roles li { padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--r-pill); font-size: 14px; font-weight: 500; }
+.not-for { margin-top: auto; padding: 14px 16px; border-radius: var(--r-md); background: var(--sand); font-size: 13px; color: var(--mute); }
+.not-for b { color: var(--ink); }
+
+/* ---------- 區塊共用 ---------- */
+.section { padding-top: var(--section-space); }
+/* 標題左邊對齊第一張格、說明左邊對齊第三張格（第 9 欄），兩者底部對齊 */
+.sec-head { align-items: end; margin-bottom: 28px; }
+.sec-head .label { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.sec-head .label::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime-deep); }
+.sec-head h2 { grid-column: 1 / 8; font-size: clamp(28px, 3vw, 43px); font-weight: 900; line-height: 1.25; letter-spacing: -.01em; }
+.sec-head h2 + p { grid-column: 9 / 13; font-size: 15px; color: var(--mute); padding-bottom: 6px; }
+
+/* ---------- 運作方式 ---------- */
+.tile-step { grid-column: span 4; container-type: inline-size; }
+/* Q 標籤在左、編號在右，兩者頂部對齊 */
+.step-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.step-top .q { margin-bottom: 0; }
+/* 格內寬度放不下最長的 Q 標籤＋編號時，三格一起改成編號在上、Q 標籤在下 */
+@container (max-width: 320px) {
+  .step-top { flex-direction: column-reverse; gap: 18px; }
+}
+.step-no { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--lime); font-size: 15px; font-weight: 800; }
+.tile-step p.desc { font-size: 15px; color: var(--mute); margin-bottom: 22px; }
+.mock { margin-top: auto; padding: 16px; border-radius: var(--r-md); background: var(--sand); font-size: 13px; }
+.mock-list { list-style: none; display: grid; gap: 8px; }
+.mock-list li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--tile); }
+.mock-list b { font-weight: 700; font-feature-settings: "tnum"; }
+.mock-list small { grid-column: 1 / -1; font-size: 11px; color: var(--mute); }
+.mock-pots { display: grid; gap: 8px; }
+.pot { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: var(--r-sm); background: var(--tile); }
+.pot span { display: flex; align-items: center; gap: 8px; }
+.pot b { font-feature-settings: "tnum"; }
+.notice { padding: 14px; border-radius: var(--r-sm); background: var(--ink); color: #F2F1EE; }
+.notice .label { color: #9F9EA5; font-size: 11px; }
+.notice p { font-size: 14px; margin-top: 4px; }
+.notice b { display: block; font-size: 26px; font-weight: 800; color: var(--lime); letter-spacing: -.02em; font-feature-settings: "tnum"; }
+.notice small { display: block; margin-top: 6px; font-size: 12px; color: #9F9EA5; }
+
+/* ---------- 方案 ---------- */
+.tile-plan { grid-column: span 4; }
+.tile-plan.pro { box-shadow: inset 0 0 0 2px var(--ink); }
+.plan-name { font-size: 15px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.price { font-size: clamp(34px, 3.4vw, 48px); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin-bottom: 18px; }
+.price small { font-size: 15px; font-weight: 600; color: var(--mute); letter-spacing: 0; margin-left: 4px; }
+.features { list-style: none; display: grid; gap: 10px; font-size: 15px; margin-bottom: 26px; }
+.features li { display: flex; gap: 10px; align-items: flex-start; }
+.features li::before { content: ""; flex: none; width: 18px; height: 18px; margin-top: 3px; border-radius: 50%; background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.2l2.6 2.6L13 6.4' fill='none' stroke='%2316161A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.tile-plan .btn { margin-top: auto; align-self: flex-start; }
+.tile-trust h3 { font-size: 24px; font-weight: 800; line-height: 1.4; margin-bottom: 14px; }
+.tile-trust p { font-size: 15px; color: #BDBCC2; }
+.trust-list { list-style: none; display: grid; gap: 10px; margin-top: auto; padding-top: 24px; font-size: 14px; }
+.trust-list li { display: flex; gap: 10px; align-items: center; }
+.trust-list li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lime); }
+
+/* ---------- 常見問題 ---------- */
+.tile-faq { grid-column: span 6; }
+.tile-faq p { font-size: 15px; color: var(--mute); }
+.tile-faq .fine { margin-top: 12px; }
+
+/* ---------- 最後 CTA ---------- */
+.tile-final { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; padding: 48px; }
+.tile-final h2 { font-size: clamp(28px, 3vw, 43px); font-weight: 900; line-height: 1.25; letter-spacing: -.01em; }
+.tile-final .q { margin-bottom: 14px; }
+
+/* ---------- Footer ---------- */
+.footer { padding: var(--gutter) 0 var(--gutter); margin-top: var(--gutter); }
+.foot { padding: 44px 40px 28px; border-radius: var(--r-lg); background: var(--ink); color: #E9E8E4; }
+.foot-top { row-gap: 28px; }
+.foot-brand { grid-column: 1 / 6; }
+.foot-brand .logo small { color: #8E8D94; }
+.foot-brand p { margin-top: 14px; font-size: 14px; color: #A9A8AE; max-width: 24em; }
+.foot-col { display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #A9A8AE; }
+.foot-col:nth-of-type(1) { grid-column: 7 / 9; }
+.foot-col:nth-of-type(2) { grid-column: 9 / 11; }
+.foot-col:nth-of-type(3) { grid-column: 11 / 13; }
+.foot-col .label { color: #E9E8E4; margin-bottom: 4px; }
+.foot-col a:hover { color: var(--lime); }
+.foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .1); font-size: 12px; color: #8E8D94; }
+
+/* ---------- 格線疊圖（按 G 開關） ---------- */
+.grid-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 50; display: none; }
+.grid-overlay .grid { height: 100%; }
+.grid-overlay span { background: rgba(191, 219, 62, .14); border-left: 1px solid rgba(140, 165, 20, .4); border-right: 1px solid rgba(140, 165, 20, .4); }
+body.show-grid .grid-overlay { display: block; }
+.grid-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 8px 14px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+body.show-grid .grid-toggle { background: var(--lime); color: var(--ink); }
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 88px; }
+  .tile-hero, .tile-smooth, .tile-tax, .tile-split, .tile-calc, .tile-who { grid-row: auto; }
+  .tile-hero { grid-column: 1 / -1; }
+  .tile-smooth { grid-column: 1 / 8; }
+  .tile-tax { grid-column: 8 / 13; }
+  .tile-split { grid-column: 1 / 5; }
+  .tile-calc { grid-column: 5 / 13; }
+  .tile-who { grid-column: 1 / -1; }
+  .calc { grid-template-columns: 1fr; gap: 12px; }
+  .sec-head h2 + p { grid-column: 8 / 13; }
+  .tile-step { grid-column: 1 / -1; }
+  .tile-plan { grid-column: span 6; }
+  .tile-trust { grid-column: 1 / -1; }
+  .menu { gap: 22px; }
+}
+
+/* ---------- 窄平板：選單收起 ---------- */
+@media (max-width: 960px) {
+  .nav-in { position: relative; }
+  .menu-toggle { display: inline-block; }
+  .login { display: none; }
+  .menu { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 20px; border-radius: var(--r-lg); background: var(--tile); box-shadow: 0 12px 32px rgba(0, 0, 0, .08); }
+  .menu a { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .menu a:last-child { border-bottom: 0; }
+  .nav.open .menu { display: flex; }
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 760px) {
+  :root { --margin: 16px; --gutter: 10px; --section-space: 64px; }
+  .grid, .bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-overlay span:nth-child(n + 5) { display: none; }
+  .tile { padding: 22px; border-radius: 22px; }
+  .nav { padding: 10px 0; }
+  .nav-in { height: 52px; padding-left: 16px; }
+  .nav-cta .btn { display: none; }
+  .menu { top: 60px; }
+  .tile-hero { padding: 28px 22px; }
+  .tile-hero h1 { font-size: clamp(26px, 8vw, 34px); }
+  .tile-hero, .tile-smooth, .tile-tax, .tile-split, .tile-calc, .tile-who, .tile-plan, .tile-trust, .tile-faq, .tile-step { grid-column: 1 / -1; }
+  .cta-row .btn { flex: 1 1 100%; }
+  .lead { font-size: 16px; }
+  .sec-head h2, .sec-head h2 + p { grid-column: 1 / -1; }
+  .sec-head h2 + p { padding-top: 8px; }
+  .tile-final { flex-direction: column; align-items: flex-start; padding: 28px 22px; }
+  .tile-final .btn { width: 100%; }
+  .foot { padding: 32px 22px 22px; border-radius: 22px; }
+  .foot-brand { grid-column: 1 / -1; }
+  .foot-col:nth-of-type(n) { grid-column: span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .bars i { animation: none; }
+  .stack i { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="logo" href="#" aria-label="均收 Levelo 首頁"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><b>均收</b><small>Levelo</small></a>
+      <nav class="menu" id="menu" aria-label="主選單">
+        <a href="#how">運作方式</a>
+        <a href="#calc">實拿試算</a>
+        <a href="#plans">方案</a>
+        <a href="#faq">常見問題</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="login" href="#">登入</a>
+        <a class="btn btn-lime btn-sm" href="#plans">免費開始</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">選單</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ Hero Bento ============ -->
+<section class="hero">
+  <div class="wrap bento">
+
+    <article class="tile tile-hero">
+      <div>
+        <p class="q">這個月 18 萬、下個月 0 元，日子怎麼過？</p>
+        <h1>接案收入忽高忽低，<br>每個月照樣領<span class="nw"><mark>固定月薪</mark>。</span></h1>
+        <p class="lead">均收先幫你扣掉稅金和保費，再把每筆案子的收入，平均成每個月可以安心花的金額。錢一直放在你自己的帳戶，我們只負責算清楚。</p>
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-lime" href="#plans">免費建立我的月薪計畫 <span aria-hidden="true">→</span></a>
+        <a class="btn btn-soft" href="#calc">先試算一筆案子</a>
+      </div>
+    </article>
+
+    <article class="tile tile-dark tile-smooth" aria-label="收入平均示意">
+      <p class="q">我每個月到底能花多少？</p>
+      <div class="smooth-top">
+        <span class="label">平均後每月可花</span>
+        <p class="big num">NT$ 52,000</p>
+      </div>
+      <div class="bars" aria-hidden="true">
+        <i style="--h:100;--n:0"></i><i style="--h:0;--n:1"></i><i style="--h:29;--n:2"></i><i style="--h:67;--n:3"></i><i style="--h:12.5;--n:4"></i><i style="--h:50;--n:5"></i><i style="--h:0;--n:6"></i><i style="--h:79;--n:7"></i><i style="--h:33;--n:8"></i><i style="--h:58;--n:9"></i><i style="--h:8;--n:10"></i><i style="--h:82.5;--n:11"></i>
+        <span class="avg-line"><span>每月 5.2 萬</span></span>
+      </div>
+      <div class="bars-x"><span>1 月</span><span>每月實拿收入</span><span>12 月</span></div>
+      <p class="fine">示意：一年實拿 62.4 萬，平均成每月 5.2 萬</p>
+    </article>
+
+    <article class="tile tile-lime tile-tax">
+      <p class="q">5 月報稅要準備什麼？</p>
+      <p class="big num">5/1 – 5/31</p>
+      <p class="desc">綜合所得稅申報期間（遇假日順延）。全年的扣繳憑單，均收先幫你歸檔好。</p>
+      <div class="docs"><span class="docs-bar"><i></i></span><span class="num">8／8 張已整理</span></div>
+    </article>
+
+    <article class="tile tile-lilac tile-split">
+      <p class="q">稅金該留多少？</p>
+      <div class="stack" aria-hidden="true"><i class="c-salary" style="flex-basis:60%"></i><i class="c-tax" style="flex-basis:15%"></i><i class="c-reserve" style="flex-basis:25%"></i></div>
+      <ul class="split-legend">
+        <li><span class="dot c-salary"></span>月薪<b class="num">60%</b></li>
+        <li><span class="dot c-tax"></span>稅金預留<b class="num">15%</b></li>
+        <li><span class="dot c-reserve"></span>緊急預備<b class="num">25%</b></li>
+      </ul>
+      <span class="tag">品牌預設比例，可調整</span>
+    </article>
+
+    <article class="tile tile-calc" id="calc">
+      <p class="q">客戶匯款怎麼少了一截？</p>
+      <div class="calc">
+        <div class="calc-in">
+          <label class="label" for="amt">這筆案子的報酬</label>
+          <div class="amt-box"><span>NT$</span><input id="amt" type="number" inputmode="numeric" min="0" max="100000000" step="1000" value="50000"></div>
+          <div class="chips" role="group" aria-label="常見金額">
+            <button class="chip" type="button" data-v="15000" aria-pressed="false">1.5 萬</button>
+            <button class="chip" type="button" data-v="30000" aria-pressed="false">3 萬</button>
+            <button class="chip" type="button" data-v="50000" aria-pressed="true">5 萬</button>
+            <button class="chip" type="button" data-v="80000" aria-pressed="false">8 萬</button>
+          </div>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <div class="stack" aria-hidden="true"><i class="s-net" id="s-net"></i><i class="s-tax" id="s-tax"></i><i class="s-nhi" id="s-nhi"></i></div>
+          <dl>
+            <div><dt><span class="dot s-tax"></span>預扣所得稅 10%</dt><dd id="o-tax">−5,000</dd></div>
+            <div><dt><span class="dot s-nhi"></span>二代健保補充保費 2.11%</dt><dd id="o-nhi">−1,055</dd></div>
+            <div class="net"><dt><span class="dot s-net"></span>實際入帳</dt><dd id="o-net">NT$ 43,945</dd></div>
+          </dl>
+        </div>
+      </div>
+      <p class="fine">試算條件：付款方是公司等扣繳義務人、你是境內居住者、所得為執行業務報酬。每次應扣稅額不超過 2,000 元可免扣；補充保費在單次給付達 2 萬元時扣取，部分身分可申請免扣。試算僅供參考，實際以國稅局與健保署規定為準。</p>
+    </article>
+
+    <article class="tile tile-who">
+      <p class="q">我這種收入適合用嗎？</p>
+      <h3>只要收入是一筆一筆、時間不固定地進來，就適合。</h3>
+      <ul class="roles">
+        <li>設計師</li><li>工程師</li><li>攝影師</li><li>插畫家</li><li>講師</li><li>譯者</li><li>剪輯師</li><li>文字工作者</li>
+      </ul>
+      <p class="not-for"><b>可能不需要：</b>每月領固定薪水、只是偶爾接一兩個案子的人，用一般記帳 App 就夠了。</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- ============ 運作方式 ============ -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="label">How it works</p>
+      <h2>三個步驟，<br>把案子變成月薪。</h2>
+      <p>不用學會記帳，也不用懂稅法。每筆收入進來時記一下，剩下的交給均收。</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile tile-step">
+        <div class="step-top">
+          <p class="q">收入散在好幾個帳戶，好亂。</p>
+          <span class="step-no num">01</span>
+        </div>
+        <h3>記下每一筆入帳</h3>
+        <p class="desc">手動輸入，或上傳銀行明細。均收會標出哪一筆被預扣了稅金和補充保費。</p>
+        <div class="mock">
+          <ul class="mock-list">
+            <li><span>品牌識別設計</span><b>NT$ 45,000</b><small>已預扣所得稅 4,500 與補充保費 950</small></li>
+            <li><span>網站前端開發</span><b>NT$ 18,000</b><small>未達預扣門檻，5 月結算時再一起算</small></li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tile tile-step">
+        <div class="step-top">
+          <p class="q">到底要存多少才夠？</p>
+          <span class="step-no num">02</span>
+        </div>
+        <h3>自動拆成三格</h3>
+        <p class="desc">實拿收入分成月薪、稅金預留、緊急預備。沒被預扣的收入或結算時可能補繳的稅，先放進稅金格。</p>
+        <div class="mock mock-pots">
+          <div class="pot"><span><i class="dot c-salary"></i>月薪</span><b>NT$ 34,530</b></div>
+          <div class="pot"><span><i class="dot c-tax"></i>稅金預留</span><b>NT$ 8,632</b></div>
+          <div class="pot"><span><i class="dot c-reserve" style="box-shadow: inset 0 0 0 1px var(--line)"></i>緊急預備</span><b>NT$ 14,388</b></div>
+          <p class="fine">上一步兩筆案子實拿 57,550，依 60／15／25 拆分</p>
+        </div>
+      </article>
+
+      <article class="tile tile-step">
+        <div class="step-top">
+          <p class="q">這個月可以花多少？</p>
+          <span class="step-no num">03</span>
+        </div>
+        <h3>每月 1 號告訴你</h3>
+        <p class="desc">根據過去的收入和預備格的餘額，算出這個月可以安心花的金額。收入好的月份多存，淡季就從預備格補。</p>
+        <div class="mock">
+          <div class="notice">
+            <p class="label">均收・12 月 1 日</p>
+            <p>這個月可以安心花</p>
+            <b>NT$ 52,000</b>
+            <small>緊急預備還夠支撐 3.4 個月</small>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 方案 ============ -->
+<section class="section" id="plans">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="label">Plans</p>
+      <h2>先免費用，<br>覺得有用再升級。</h2>
+      <p>價格為品牌設定。兩種方案都不經手你的錢，也不需要網路銀行密碼。</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile tile-plan">
+        <p class="q">先試試看要錢嗎？</p>
+        <p class="plan-name">免費版</p>
+        <p class="price num">NT$ 0</p>
+        <ul class="features">
+          <li>記錄每一筆案子收入</li>
+          <li>實拿試算（所得稅與補充保費）</li>
+          <li>5 月報稅期提醒</li>
+        </ul>
+        <a class="btn btn-soft" href="#">免費開始</a>
+      </article>
+
+      <article class="tile tile-plan pro">
+        <p class="q">想要每個月都不用煩惱？</p>
+        <p class="plan-name">進階版 <span class="tag">品牌設定</span></p>
+        <p class="price num">NT$ 120<small>／月</small></p>
+        <ul class="features">
+          <li>免費版全部功能</li>
+          <li>月薪計畫與每月 1 號通知</li>
+          <li>三格比例建議，可自己調整</li>
+          <li>扣繳憑單整理與年度收入清單匯出</li>
+        </ul>
+        <a class="btn btn-lime" href="#">建立我的月薪計畫 <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="tile tile-dark tile-plan tile-trust">
+        <p class="q">錢會放在你們那邊嗎？</p>
+        <h3>不會。均收只是幫你算，<br>錢一直在你自己的帳戶。</h3>
+        <p>我們不代收款、不代轉帳，也不代你申報。均收做的事，是讓你在入帳那一刻就知道這筆錢該怎麼分。</p>
+        <ul class="trust-list">
+          <li>不需要網路銀行帳號密碼</li>
+          <li>明細只用來計算，可以隨時刪除</li>
+          <li>報稅仍由你自己用財政部系統申報</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 常見問題 ============ -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <p class="label">FAQ</p>
+      <h2>接案者最常問的四件事</h2>
+      <p>稅務與保費的說明只摘要官方規定，實際狀況請以國稅局與健保署為準。</p>
+    </div>
+
+    <div class="bento">
+      <article class="tile tile-faq">
+        <p class="q">為什麼客戶匯過來的錢會少？</p>
+        <h3>多半是被預扣了所得稅和補充保費。</h3>
+        <p>公司付執行業務報酬給境內居住者時，原則上會先預扣 10% 所得稅，每次應扣稅額不超過 2,000 元可以免扣；單次給付達 2 萬元時，還會另外代扣 2.11% 的二代健保補充保費。</p>
+        <p class="fine">資料來源：財政部稅務入口網、衛福部中央健康保險署</p>
+      </article>
+      <article class="tile tile-faq">
+        <p class="q">均收會幫我報稅嗎？</p>
+        <h3>不會代你申報，但會幫你把資料準備好。</h3>
+        <p>綜合所得稅每年 5 月 1 日到 5 月 31 日申報，遇假日順延。均收會整理全年收入、預扣稅額和扣繳憑單清單，讓你用財政部的系統更快完成。</p>
+        <p class="fine">資料來源：財政部綜合所得稅節稅手冊</p>
+      </article>
+      <article class="tile tile-faq">
+        <p class="q">遇到完全沒收入的月份怎麼辦？</p>
+        <h3>從緊急預備格補上，月薪照常。</h3>
+        <p>月薪計畫會用你過去的收入算出偏保守的金額。收入好的月份多存進預備格，淡季時就由預備格補足，讓每個月的生活費維持穩定。</p>
+      </article>
+      <article class="tile tile-faq">
+        <p class="q">月薪金額可以中途改嗎？</p>
+        <h3>可以，隨時調整，下個月 1 號生效。</h3>
+        <p>接到大案子想多存一點，或某個月開銷比較大，都可以自己改。均收會同時提醒你，調整後緊急預備還能撐幾個月。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 最後 CTA ============ -->
+<section class="section">
+  <div class="wrap bento">
+    <article class="tile tile-lime tile-final">
+      <div>
+        <p class="q">什麼時候開始最好？</p>
+        <h2>下一筆案子入帳之前，<br>先把月薪定好。</h2>
+      </div>
+      <a class="btn btn-ink" href="#plans">免費建立我的月薪計畫 <span aria-hidden="true">→</span></a>
+    </article>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot">
+      <div class="grid foot-top">
+        <div class="foot-brand">
+          <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><b>均收</b><small>Levelo</small></a>
+          <p>把忽高忽低的接案收入，變成每個月可以安心花的固定金額。</p>
+        </div>
+        <nav class="foot-col" aria-label="產品">
+          <p class="label">產品</p>
+          <a href="#how">運作方式</a><a href="#calc">實拿試算</a><a href="#plans">方案</a>
+        </nav>
+        <nav class="foot-col" aria-label="資源">
+          <p class="label">資源</p>
+          <a href="#">報稅月曆</a><a href="#">接案者稅務小抄</a><a href="#faq">常見問題</a>
+        </nav>
+        <nav class="foot-col" aria-label="關於">
+          <p class="label">關於</p>
+          <a href="#">我們的理念</a><a href="#">聯絡我們</a><a href="#">隱私權政策</a>
+        </nav>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 均收 Levelo</span>
+        <span>本頁為 UI 設計練習，品牌與內容皆為虛構；稅務與保費說明僅供參考，實際以財政部、健保署規定為準</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線疊圖 -->
+<div class="grid-overlay" aria-hidden="true">
+  <div class="wrap grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<button class="grid-toggle" type="button">格線 G</button>
+
+<script>
+// 實拿試算：執行業務報酬、境內居住者
+// 所得稅：預扣 10%（元以下捨去），每次應扣稅額不超過 2,000 元免扣 → 給付 20,010 元起才扣
+// 補充保費：單次給付達 20,000 元扣 2.11%（四捨五入），單次以 1,000 萬元為上限
+var amt = document.getElementById('amt');
+var fmt = function (n) { return n.toLocaleString('zh-TW'); };
+function calc() {
+  var a = Math.max(0, Math.min(100000000, Math.round(+amt.value || 0)));
+  var taxRaw = Math.floor(a * 0.10);
+  var tax = taxRaw > 2000 ? taxRaw : 0;
+  var nhi = a >= 20000 ? Math.round(Math.min(a, 10000000) * 0.0211) : 0;
+  var net = a - tax - nhi;
+  document.getElementById('o-tax').textContent = tax ? '−' + fmt(tax) : '免扣';
+  document.getElementById('o-nhi').textContent = nhi ? '−' + fmt(nhi) : '免扣';
+  document.getElementById('o-net').textContent = 'NT$ ' + fmt(net);
+  var base = a || 1;
+  document.getElementById('s-net').style.flexBasis = (a ? net / base * 100 : 100) + '%';
+  document.getElementById('s-tax').style.flexBasis = (tax / base * 100) + '%';
+  document.getElementById('s-nhi').style.flexBasis = (nhi / base * 100) + '%';
+  document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', +c.dataset.v === a); });
+}
+amt.addEventListener('input', calc);
+document.querySelectorAll('.chip').forEach(function (c) {
+  c.addEventListener('click', function () { amt.value = c.dataset.v; calc(); });
+});
+calc();
+
+// 手機選單
+var nav = document.querySelector('.nav'), toggle = document.querySelector('.menu-toggle');
+toggle.addEventListener('click', function () {
+  var open = nav.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', open);
+  toggle.textContent = open ? '關閉' : '選單';
+});
+document.querySelectorAll('.menu a').forEach(function (a) {
+  a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', false); toggle.textContent = '選單'; });
+});
+
+// 格線開關：點按鈕或按 G
+function toggleGrid() { document.body.classList.toggle('show-grid'); }
+document.querySelector('.grid-toggle').addEventListener('click', toggleGrid);
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>

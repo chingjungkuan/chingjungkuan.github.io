@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>慢慢 Manman｜老貓的日常觀察卡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   ========================================================== */
+:root {
+  --paper: #F4EEDF;              /* 背景：帶一點黃的紙色 */
+  --paper-2: #EBE3CF;            /* 次背景：深一階的紙色 */
+  --pink: #FF5C8A;               /* 專色 1：螢光粉紅 */
+  --blue: #2B4BFF;               /* 專色 2：孔版藍 */
+  --mix: #6B2F8F;                /* 粉紅與藍疊印後的第三色（紫） */
+  --ink: #1B1B3A;                /* 文字：偏藍的深色，比純黑更像油墨 */
+  --mute: #5B5A78;               /* 次要文字 */
+  --line: rgba(43, 75, 255, .35);/* 細線：藍色油墨淡印 */
+
+  --font: "Noto Sans TC", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "Noto Sans TC", sans-serif;
+
+  --offset: 4px;                 /* 套印誤差：粉紅層與藍層錯開的距離 */
+  --dot: 5px;                    /* 半色調網點大小 */
+
+  --margin: 40px;                /* 頁面左右邊界 */
+  --gutter: 24px;                /* 欄與欄的間距 */
+  --max: 1440px;                 /* 內容最大寬度 */
+  --section-space: 120px;        /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+/* 紙張顆粒：整頁最上層的雜訊 */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .9 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.num { font-family: var(--font-num); font-feature-settings: "tnum"; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--blue); }
+.fake { font-size: 11px; color: var(--mute); border: 1px dashed var(--mute); padding: 1px 8px; border-radius: 99px; display: inline-block; letter-spacing: .04em; }
+
+/* 疊印文字：粉紅層 + 藍層錯位 */
+.riso { position: relative; display: inline-block; color: var(--pink); mix-blend-mode: multiply; }
+.riso::after {
+  content: attr(data-t); position: absolute; left: var(--offset); top: var(--offset);
+  color: var(--blue); mix-blend-mode: multiply; pointer-events: none; white-space: nowrap;
+}
+
+/* 半色調網點 */
+.halftone-p { background: radial-gradient(circle, var(--pink) 28%, transparent 30%) 0 0 / var(--dot) var(--dot); }
+.halftone-b { background: radial-gradient(circle, var(--blue) 28%, transparent 30%) 0 0 / var(--dot) var(--dot); }
+
+/* ---------- 按鈕 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 56px; padding: 0 28px; border-radius: 99px;
+  font-size: 16px; font-weight: 700; letter-spacing: .02em;
+  background: var(--pink); color: var(--ink);
+  border: 2px solid var(--blue);
+  box-shadow: 5px 5px 0 var(--blue);
+  transition: transform .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn:hover { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--blue); }
+.btn:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--blue); }
+.btn-ghost { background: transparent; }
+.btn-small { height: 42px; padding: 0 20px; font-size: 14px; box-shadow: 3px 3px 0 var(--blue); }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 2px solid var(--blue); }
+.nav .grid { height: 68px; align-items: center; }
+.logo { grid-column: 1 / 4; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 22px; letter-spacing: .04em; }
+.logo small { font-family: var(--font-num); font-size: 13px; font-weight: 500; color: var(--blue); letter-spacing: .1em; }
+.logo svg { width: 28px; height: 28px; }
+.menu { grid-column: 5 / 10; display: flex; gap: 32px; font-size: 14px; font-weight: 500; }
+.menu a:hover { color: var(--blue); text-decoration: underline wavy var(--pink); text-underline-offset: 6px; }
+.nav-cta { grid-column: 10 / 13; justify-self: end; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 var(--section-space); position: relative; }
+.hero .grid { align-items: center; }
+.hero-text { grid-column: 1 / 8; position: relative; z-index: 2; }
+.hero-tag { display: inline-flex; gap: 10px; align-items: center; margin-bottom: 28px; }
+.hero h1 { font-size: clamp(56px, 9.2vw, 132px); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; }
+.hero h1 .l2 { display: block; color: var(--blue); }
+.hero-sub { margin-top: 32px; max-width: 520px; font-size: 18px; color: var(--ink); }
+.hero-cta { margin-top: 40px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.hero-note { font-size: 13px; color: var(--mute); }
+.hero-art { grid-column: 8 / 13; position: relative; }
+.hero-art svg { width: 100%; height: auto; display: block; overflow: visible; }
+.layer-p { mix-blend-mode: multiply; }
+.layer-b { mix-blend-mode: multiply; transform: translate(var(--offset), var(--offset)); }
+.stamp {
+  position: absolute; right: 0; bottom: -12px; width: 150px; height: 150px; border-radius: 50%;
+  border: 3px solid var(--blue); color: var(--blue);
+  display: grid; place-content: center; text-align: center; transform: rotate(-12deg);
+  font-weight: 900; font-size: 15px; line-height: 1.3; background: rgba(244, 238, 223, .85);
+}
+.stamp b { font-family: var(--font-num); font-size: 38px; line-height: 1; color: var(--pink); }
+
+/* ---------- 跑馬燈帶 ---------- */
+.band { background: var(--blue); color: var(--paper); border-block: 2px solid var(--ink); overflow: hidden; }
+.band-track { display: flex; gap: 48px; padding: 14px 0; width: max-content; animation: slide 30s linear infinite; font-weight: 700; letter-spacing: .1em; font-size: 15px; }
+.band-track span::after { content: " ✦"; color: var(--pink); margin-left: 48px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .band-track { animation: none; } }
+
+/* ---------- 區塊標題 ---------- */
+section { padding: var(--section-space) 0; }
+.sec-head { margin-bottom: 64px; align-items: end; }
+.sec-head .label { grid-column: 1 / 3; align-self: start; padding-top: 14px; }
+.sec-head h2 { grid-column: 3 / 10; font-size: clamp(34px, 4.6vw, 64px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+.sec-head h2 em { font-style: normal; color: var(--pink); background: linear-gradient(transparent 62%, rgba(43,75,255,.18) 62%); }
+.sec-desc { grid-column: 10 / 13; color: var(--mute); font-size: 15px; }
+
+/* ---------- 為什麼 ---------- */
+.why { background: var(--paper-2); border-block: 2px solid var(--blue); }
+.why-col { grid-column: span 4; border: 2px solid var(--blue); border-radius: 20px; padding: 28px; background: var(--paper); position: relative; overflow: hidden; min-height: 340px; display: flex; flex-direction: column; }
+.why-col:nth-child(2) { transform: rotate(-1deg); }
+.why-col:nth-child(3) { transform: rotate(.8deg); }
+.why-big { font-family: var(--font-num); font-weight: 700; font-size: 104px; line-height: 1; color: var(--pink); mix-blend-mode: multiply; position: relative; z-index: 1; }
+.why-big small { position: relative; display: inline-block; font-size: 40px; margin-left: 4px; }
+/* 藍色那層：數字和小字單位（+、%、?）各自疊印，兩層的字級才會一樣 */
+.why-big::after, .why-big small::after { content: attr(data-t); position: absolute; left: var(--offset); top: var(--offset); color: var(--blue); mix-blend-mode: multiply; z-index: -1; }
+.why-col h3 { margin-top: 16px; font-size: 20px; font-weight: 900; position: relative; z-index: 1; }
+.why-col p { margin-top: 8px; color: var(--ink); font-size: 15px; position: relative; z-index: 1; }
+.why-col .cite { margin-top: auto; padding-top: 20px; font-size: 12px; color: var(--mute); position: relative; z-index: 1; }
+.why-dots { position: absolute; right: -30px; bottom: -30px; width: 190px; height: 190px; border-radius: 50%; opacity: .35;
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%); }
+
+/* ---------- 觀察卡 ---------- */
+.card-wrap { align-items: start; }
+.tracker { grid-column: 1 / 9; background: #fff9ea; border: 2px solid var(--blue); border-radius: 24px; padding: 32px; box-shadow: 8px 8px 0 var(--pink); position: relative; }
+.tracker-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed var(--line); padding-bottom: 16px; margin-bottom: 8px; gap: 12px; flex-wrap: wrap; }
+.tracker-top b { font-size: 20px; font-weight: 900; }
+.tracker-top span { font-size: 13px; color: var(--mute); }
+.t-row { display: grid; grid-template-columns: 148px repeat(7, 1fr); gap: 10px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.t-row:last-of-type { border-bottom: 0; }
+.t-head { padding-top: 10px; }
+.t-head .d { text-align: center; font-family: var(--font-num); font-size: 12px; color: var(--blue); font-weight: 700; letter-spacing: .06em; }
+.t-name { display: flex; flex-direction: column; line-height: 1.35; }
+.t-name b { font-size: 16px; font-weight: 900; }
+.t-name small { font-size: 12px; color: var(--mute); }
+.cell {
+  aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--blue); background: transparent; position: relative;
+  display: grid; place-items: center; transition: background .15s, transform .15s;
+}
+.cell:hover { background: rgba(255, 92, 138, .14); transform: scale(1.06); }
+.cell:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.cell svg { width: 70%; height: 70%; opacity: 0; transform: scale(1.8) rotate(-20deg); transition: opacity .12s, transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.cell[aria-pressed="true"] { border-style: solid; background: rgba(43, 75, 255, .06); }
+.cell[aria-pressed="true"] svg { opacity: 1; transform: scale(1) rotate(var(--rot, -8deg)); }
+.tracker-foot { margin-top: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.progress { flex: 1; min-width: 200px; height: 14px; border: 2px solid var(--blue); border-radius: 99px; overflow: hidden; background: transparent; }
+.progress i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .3s; }
+.tracker-msg { font-size: 14px; font-weight: 700; min-width: 100%; }
+.reset { font-size: 13px; color: var(--mute); text-decoration: underline; }
+
+.card-side { grid-column: 9 / 13; padding-top: 12px; }
+.card-side h3 { font-size: 24px; font-weight: 900; line-height: 1.35; }
+.card-side p { margin-top: 14px; color: var(--ink); }
+.steps { list-style: none; margin-top: 24px; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+.steps li::before { content: counter(s); font-family: var(--font-num); font-weight: 700; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: var(--paper); display: grid; place-items: center; font-size: 14px; }
+.card-side .btn { margin-top: 28px; }
+
+/* ---------- 三個觀察項 ---------- */
+.three { background: var(--blue); color: var(--paper); border-block: 2px solid var(--ink); }
+.three .label { color: var(--pink); }
+.three .sec-head h2 em { color: var(--pink); background: none; }
+.three .sec-desc { color: #D5D9FF; }
+.obs { grid-column: span 4; border: 2px solid var(--paper); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; background: rgba(255,255,255,.04); }
+.obs svg { width: 96px; height: 96px; margin-bottom: 20px; }
+.obs h3 { font-size: 24px; font-weight: 900; }
+.obs h3 small { font-family: var(--font-num); font-size: 13px; color: var(--pink); margin-left: 8px; letter-spacing: .1em; font-weight: 500; }
+.obs p { margin-top: 12px; font-size: 15px; color: #E6E8FF; }
+.obs ul { list-style: none; margin-top: 18px; padding-top: 16px; border-top: 1px dashed rgba(244,238,223,.4); font-size: 14px; }
+.obs li { padding: 3px 0; }
+.obs li::before { content: "→ "; color: var(--pink); }
+.obs .cite { margin-top: auto; padding-top: 18px; font-size: 12px; color: #B9BFFF; }
+
+/* ---------- 看診前整理 ---------- */
+.vet-l { grid-column: 1 / 7; }
+.vet-l h3 { font-size: 32px; line-height: 1.3; font-weight: 900; }
+.vet-l p { margin-top: 16px; max-width: 520px; }
+.warn { margin-top: 28px; border: 2px solid var(--pink); border-radius: 16px; padding: 18px 20px; font-size: 14px; background: rgba(255, 92, 138, .1); max-width: 520px; }
+.warn b { color: var(--mix); }
+.vet-r { grid-column: 8 / 13; }
+.tests { list-style: none; border: 2px solid var(--blue); border-radius: 20px; overflow: hidden; background: #fff9ea; }
+.tests li { display: grid; grid-template-columns: 72px 1fr; align-items: center; padding: 18px 22px; border-bottom: 1px dashed var(--line); font-weight: 700; }
+.tests li:last-child { border-bottom: 0; }
+.tests li span { font-family: var(--font-num); font-size: 26px; color: var(--pink); mix-blend-mode: multiply; }
+.tests small { display: block; font-weight: 400; color: var(--mute); font-size: 12px; margin-top: 2px; }
+.tests li.tests-head { display: block; background: var(--blue); color: var(--paper); padding: 14px 22px; font-size: 13px; letter-spacing: .1em; font-weight: 700; }
+
+/* ---------- 品牌故事 ---------- */
+.about { background: var(--paper-2); border-top: 2px solid var(--blue); position: relative; overflow: hidden; }
+.about-q { grid-column: 1 / 8; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.35; font-weight: 900; }
+.about-q em { font-style: normal; color: var(--blue); }
+.about-p { grid-column: 8 / 13; padding-top: 8px; }
+.about-p p + p { margin-top: 16px; }
+.about-p .fake { margin-top: 20px; }
+
+/* ---------- CTA 色帶 ---------- */
+.final { background: var(--pink); border-block: 2px solid var(--blue); padding: 88px 0; position: relative; overflow: hidden; }
+.final .grid { align-items: center; }
+.final h2 { grid-column: 1 / 8; font-size: clamp(34px, 4.8vw, 68px); line-height: 1.15; font-weight: 900; color: var(--ink); }
+.final-r { grid-column: 9 / 13; position: relative; z-index: 1; }
+.final-r p { margin-bottom: 20px; font-weight: 500; }
+.final .btn { background: var(--paper); }
+
+/* ---------- Footer ---------- */
+.footer { padding: 72px 0 40px; background: var(--ink); color: var(--paper); }
+.foot-brand { grid-column: 1 / 6; }
+.foot-brand b { font-size: 36px; font-weight: 900; }
+.foot-brand p { margin-top: 12px; font-size: 14px; color: #C9C8E0; max-width: 360px; }
+.foot-col { grid-column: span 2; font-size: 14px; }
+.foot-col:nth-of-type(1) { grid-column: 7 / 9; }
+.foot-col h4 { font-size: 12px; letter-spacing: .12em; color: var(--pink); margin-bottom: 14px; }
+.foot-col a { display: block; padding: 3px 0; color: #E3E2F3; }
+.foot-col a:hover { color: var(--pink); }
+.disclaimer { margin-top: 56px; padding-top: 20px; border-top: 1px solid rgba(244,238,223,.25); font-size: 12px; color: #A9A8C6; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+/* ---------- 格線疊圖（按 G 開關） ---------- */
+.grid-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 150; display: none; }
+.grid-overlay .grid { height: 100%; }
+.grid-overlay span { background: rgba(255, 92, 138, .1); border-left: 1px solid rgba(255, 92, 138, .5); border-right: 1px solid rgba(255, 92, 138, .5); }
+body.show-grid .grid-overlay { display: block; }
+.grid-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 160; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 8px 12px; border-radius: 99px; }
+body.show-grid .grid-toggle { background: var(--pink); color: var(--ink); }
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 88px; }
+  .menu { display: none; }
+  .nav-cta { grid-column: 8 / 13; }
+  .logo { grid-column: 1 / 8; }
+  .hero-text { grid-column: 1 / -1; }
+  .hero-art { grid-column: 3 / 11; margin-top: 48px; }
+  .sec-head .label { grid-column: 1 / -1; padding: 0 0 12px; }
+  .sec-head h2 { grid-column: 1 / -1; }
+  .sec-desc { grid-column: 1 / 10; margin-top: 16px; }
+  .why-col { grid-column: span 12; min-height: 0; transform: none !important; }
+  .why-col + .why-col { margin-top: 20px; }
+  .tracker { grid-column: 1 / -1; }
+  .card-side { grid-column: 1 / -1; margin-top: 56px; }
+  .obs { grid-column: span 12; }
+  .obs + .obs { margin-top: 20px; }
+  .vet-l, .vet-r { grid-column: 1 / -1; }
+  .vet-r { margin-top: 40px; }
+  .about-q, .about-p { grid-column: 1 / -1; }
+  .about-p { margin-top: 32px; }
+  .final h2, .final-r { grid-column: 1 / -1; }
+  .final-r { margin-top: 28px; }
+  .foot-brand { grid-column: 1 / -1; margin-bottom: 40px; }
+  .foot-col:nth-of-type(1) { grid-column: 1 / 5; }
+  .foot-col { grid-column: span 4; }
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 760px) {
+  :root { --margin: 20px; --gutter: 12px; --section-space: 64px; --offset: 3px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .nav .grid { height: 60px; }
+  .logo { grid-column: 1 / 3 !important; }
+  .nav-cta { grid-column: 3 / 5 !important; }
+  .nav-cta .btn-small { padding: 0 14px; font-size: 13px; }
+  .hero { padding-top: 40px; }
+  .hero-sub { font-size: 16px; }
+  .hero-cta .btn { width: 100%; }
+  .hero-art { margin-top: 32px; }
+  .stamp { width: 110px; height: 110px; font-size: 12px; right: 0; }
+  .stamp b { font-size: 28px; }
+  .why-big { font-size: 84px; }
+  .tracker { padding: 20px 14px; box-shadow: 5px 5px 0 var(--pink); }
+  .t-row { grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 12px 0; }
+  .t-name { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; }
+  .t-row.t-head .t-name { display: none; }
+  .cell { border-width: 1.5px; }
+  .sec-head { margin-bottom: 40px; }
+  .vet-l h3 { font-size: 26px; }
+  .tests li { grid-template-columns: 56px 1fr; padding: 14px 16px; }
+  .final { padding: 64px 0; }
+  .final .btn { width: 100%; }
+  .foot-col:nth-of-type(1), .foot-col { grid-column: span 2 !important; margin-bottom: 24px; }
+  .grid-overlay span:nth-child(n + 5) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap grid">
+    <a class="logo" href="#top" aria-label="慢慢 Manman 首頁">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#FF5C8A"><ellipse cx="16" cy="21" rx="7" ry="6"/><ellipse cx="6" cy="14" rx="2.8" ry="3.6"/><ellipse cx="12" cy="8" rx="2.8" ry="3.8"/><ellipse cx="20" cy="8" rx="2.8" ry="3.8"/><ellipse cx="26" cy="14" rx="2.8" ry="3.6"/></g></svg>
+      慢慢 <small>MANMAN</small>
+    </a>
+    <nav class="menu" aria-label="主選單">
+      <a href="#why">為什麼要觀察</a>
+      <a href="#card">7 天觀察卡</a>
+      <a href="#three">三個觀察項</a>
+      <a href="#vet">看診前整理</a>
+    </nav>
+    <div class="nav-cta"><a class="btn btn-small" href="#card">領取觀察卡</a></div>
+  </div>
+</header>
+
+<main id="top">
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="hero-text">
+      <div class="hero-tag"><span class="label">給 10 歲上下的貓與牠的人</span></div>
+      <h1><span class="riso" data-t="慢慢看，">慢慢看，</span><span class="l2">才看得懂。</span></h1>
+      <p class="hero-sub">老貓很會忍，也不會告訴你哪裡不舒服。每天花 1 分鐘，記下 3 件小事，看診那天，你手上就有答案。</p>
+      <div class="hero-cta">
+        <a class="btn" href="#card">領取 7 天觀察卡 <span aria-hidden="true">→</span></a>
+        <span class="hero-note">免費・紙本或手機都能記<br><span class="fake">品牌設定</span></span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <!-- 只用貓留下的痕跡：腳印、水碗、砂團。粉紅層與藍層刻意錯位，做出套印誤差 -->
+      <svg viewBox="0 0 520 560" role="img" aria-label="腳印、水碗與砂團組成的插圖">
+        <g class="layer-p" fill="#FF5C8A">
+          <!-- 大腳印 -->
+          <g transform="translate(250 150) rotate(14)">
+            <ellipse cx="0" cy="70" rx="86" ry="72"/>
+            <ellipse cx="-104" cy="-6" rx="30" ry="42" transform="rotate(-22 -104 -6)"/>
+            <ellipse cx="-42" cy="-62" rx="32" ry="46" transform="rotate(-8 -42 -62)"/>
+            <ellipse cx="42" cy="-62" rx="32" ry="46" transform="rotate(8 42 -62)"/>
+            <ellipse cx="104" cy="-6" rx="30" ry="42" transform="rotate(22 104 -6)"/>
+          </g>
+          <!-- 水碗內的水 -->
+          <ellipse cx="300" cy="426" rx="118" ry="30"/>
+          <!-- 小砂團 -->
+          <circle cx="70" cy="470" r="38"/><circle cx="120" cy="505" r="22"/><circle cx="44" cy="525" r="14"/>
+        </g>
+        <g class="layer-b" fill="none" stroke="#2B4BFF" stroke-width="6" stroke-linecap="round">
+          <!-- 腳印輪廓 -->
+          <g transform="translate(250 150) rotate(14)">
+            <ellipse cx="0" cy="70" rx="86" ry="72"/>
+            <ellipse cx="-104" cy="-6" rx="30" ry="42" transform="rotate(-22 -104 -6)"/>
+            <ellipse cx="-42" cy="-62" rx="32" ry="46" transform="rotate(-8 -42 -62)"/>
+            <ellipse cx="42" cy="-62" rx="32" ry="46" transform="rotate(8 42 -62)"/>
+            <ellipse cx="104" cy="-6" rx="30" ry="42" transform="rotate(22 104 -6)"/>
+          </g>
+          <!-- 水碗 -->
+          <ellipse cx="300" cy="420" rx="150" ry="38"/>
+          <path d="M150 420 C 158 500, 200 530, 300 530 C 400 530, 442 500, 450 420"/>
+          <ellipse cx="300" cy="426" rx="92" ry="20" stroke-width="4" stroke-dasharray="2 12"/>
+          <!-- 砂團 -->
+          <circle cx="70" cy="470" r="38"/><circle cx="120" cy="505" r="22"/><circle cx="44" cy="525" r="14"/>
+        </g>
+      </svg>
+      <div class="stamp" aria-hidden="true">10 歲以上<br><b>高齡貓</b><span>AAHA/AAFP 分類</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true">
+  <div class="band-track">
+    <span>今天喝水有沒有變多</span><span>砂盆裡的砂團大不大</span><span>胃口跟平常一樣嗎</span><span>慢慢看，才看得懂</span>
+    <span>今天喝水有沒有變多</span><span>砂盆裡的砂團大不大</span><span>胃口跟平常一樣嗎</span><span>慢慢看，才看得懂</span>
+  </div>
+</div>
+
+<!-- ============ 為什麼 ============ -->
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <div class="label">01 為什麼</div>
+      <h2>牠不說，所以<em>你要先看</em></h2>
+      <p class="sec-desc">貓跟人一樣會老，只是身體出狀況的時候，牠們很安靜。</p>
+    </div>
+    <div class="grid">
+      <article class="why-col">
+        <div class="why-big num" data-t="10">10<small data-t="+">+</small></div>
+        <h3>10 歲起，就是高齡貓</h3>
+        <p>美國動物醫院協會（AAHA）與貓科獸醫協會（AAFP）把 7–10 歲分為成熟成貓，10 歲以上算高齡。</p>
+        <div class="cite">來源：AAHA/AAFP 2021 貓生命階段指引</div>
+        <div class="why-dots halftone-p"></div>
+      </article>
+      <article class="why-col">
+        <div class="why-big num" data-t="40">40<small data-t="%">%</small></div>
+        <h3>10 歲以上，最多 4 成有腎臟病</h3>
+        <p>慢性腎臟病在 10 歲以上的貓最多達 40%，15 歲以上高達 80%。</p>
+        <div class="cite">來源：Cornell 貓健康中心</div>
+        <div class="why-dots halftone-b"></div>
+      </article>
+      <article class="why-col">
+        <div class="why-big num" data-t="0">0<small data-t="?">?</small></div>
+        <h3>早期，常常看不出來</h3>
+        <p>早期常見不到明顯症狀。貓可能開始喝得更多、尿得更多，這些改變只有天天看著的人才察覺得到。</p>
+        <div class="cite">來源：Cornell 貓健康中心</div>
+        <div class="why-dots halftone-p"></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 觀察卡 ============ -->
+<section id="card">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <div class="label">02 觀察卡</div>
+      <h2>一張卡、<em>3 件事</em>、7 天</h2>
+      <p class="sec-desc">試試看：點一下格子，蓋一枚腳印。</p>
+    </div>
+    <div class="grid card-wrap">
+      <div class="tracker">
+        <div class="tracker-top">
+          <b>慢慢 7 天觀察卡</b>
+          <span>有看到就蓋章，不用寫字　<span class="fake">品牌設定</span></span>
+        </div>
+        <div class="t-row t-head" aria-hidden="true">
+          <div class="t-name"></div>
+          <div class="d">D1</div><div class="d">D2</div><div class="d">D3</div><div class="d">D4</div><div class="d">D5</div><div class="d">D6</div><div class="d">D7</div>
+        </div>
+        <div class="t-row" data-row="0">
+          <div class="t-name"><b>喝水</b><small>水碗見底的速度</small></div>
+        </div>
+        <div class="t-row" data-row="1">
+          <div class="t-name"><b>砂盆</b><small>砂團的大小與多寡</small></div>
+        </div>
+        <div class="t-row" data-row="2">
+          <div class="t-name"><b>胃口</b><small>吃得跟平常比</small></div>
+        </div>
+        <div class="tracker-foot">
+          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0"><i></i></div>
+          <span class="num" style="font-weight:700"><span data-done>0</span> / 21</span>
+          <button class="reset" type="button" data-reset>清空重來</button>
+          <p class="tracker-msg" data-msg>從今天的水碗開始吧。</p>
+        </div>
+      </div>
+      <aside class="card-side">
+        <h3>不用量、不用算，<br>只要「有看到」</h3>
+        <p>目標不是診斷，是讓你開口跟獸醫說的時候，不再只有「好像怪怪的」。</p>
+        <ol class="steps">
+          <li>每天固定一個時間（例如換水時），看一眼水碗、砂盆、飯碗</li>
+          <li>有留意到，就蓋一枚腳印；有不一樣的，寫在旁邊</li>
+          <li>7 天後把卡帶去看診，或拍照傳給獸醫</li>
+        </ol>
+        <a class="btn" href="#final">領取 7 天觀察卡 <span aria-hidden="true">→</span></a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 三個觀察項 ============ -->
+<section class="three" id="three">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <div class="label">03 觀察什麼</div>
+      <h2>只看這 <em>3</em> 個地方就夠了</h2>
+      <p class="sec-desc">每一項都只問一個問題：「跟平常比，有沒有不一樣？」</p>
+    </div>
+    <div class="grid">
+      <article class="obs">
+        <svg viewBox="0 0 96 96" fill="none" stroke="#F4EEDF" stroke-width="4" stroke-linecap="round" aria-hidden="true"><ellipse cx="48" cy="40" rx="34" ry="10"/><path d="M14 40 C 18 74, 30 84, 48 84 C 66 84, 78 74, 82 40"/><path d="M30 40 C 40 46, 56 46, 66 40" stroke="#FF5C8A"/></svg>
+        <h3>喝水 <small>WATER</small></h3>
+        <p>早期腎臟出問題時，貓可能喝得更多。你不必量毫升，留意「碗見底的速度」有沒有變快。</p>
+        <ul><li>換水時，碗裡剩多少</li><li>是不是常守在水龍頭或水碗邊</li></ul>
+        <div class="cite">依據：Cornell 貓健康中心</div>
+      </article>
+      <article class="obs">
+        <svg viewBox="0 0 96 96" fill="none" stroke="#F4EEDF" stroke-width="4" stroke-linecap="round" aria-hidden="true"><circle cx="34" cy="56" r="20"/><circle cx="66" cy="44" r="12" stroke="#FF5C8A"/><circle cx="58" cy="72" r="8"/></svg>
+        <h3>砂盆 <small>LITTER</small></h3>
+        <p>尿得更多，砂團就會變多、變大。清砂的時候順便看一眼，是最省力的觀察。</p>
+        <ul><li>砂團比平常大、多</li><li>清砂頻率有沒有變</li></ul>
+        <div class="cite">依據：Cornell 貓健康中心</div>
+      </article>
+      <article class="obs">
+        <svg viewBox="0 0 96 96" fill="none" stroke="#F4EEDF" stroke-width="4" stroke-linecap="round" aria-hidden="true"><ellipse cx="48" cy="58" rx="34" ry="12"/><path d="M14 58 C 16 74, 30 80, 48 80 C 66 80, 80 74, 82 58"/><path d="M36 40 C 36 30, 44 28, 44 20 M52 40 C 52 30, 60 28, 60 20" stroke="#FF5C8A"/></svg>
+        <h3>胃口 <small>APPETITE</small></h3>
+        <p>吃得多、吃得少、還是一樣？光是寫下「比平常」，就是很有用的紀錄。</p>
+        <ul><li>飯碗剩下的量</li><li>對平常愛吃的反應</li></ul>
+        <div class="cite">記錄項目為品牌設計，不是診斷依據</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 看診前整理 ============ -->
+<section id="vet">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <div class="label">04 看診</div>
+      <h2>帶著紀錄去，<em>問題才問得準</em></h2>
+      <p class="sec-desc">觀察卡不會取代健檢，它讓健檢更有重點。</p>
+    </div>
+    <div class="grid">
+      <div class="vet-l">
+        <h3>高齡貓建議至少<br>每 6 個月健檢一次</h3>
+        <p>AAHA 表示，所有生命階段的貓至少每年要有一次完整的身體檢查，高齡貓則建議至少每 6 個月一次。把 7 天觀察卡帶去，獸醫會更快知道從哪裡查起。</p>
+        <div class="warn"><b>提醒：</b>慢慢的觀察卡只是紀錄工具，不是診斷。貓如果突然不吃、不喝或不上廁所，請直接聯絡獸醫，不要等 7 天。</div>
+      </div>
+      <div class="vet-r">
+        <ul class="tests">
+          <li class="tests-head">獸醫可能安排的檢查</li>
+          <li><span class="num">A</span><div>血液檢查<small>看廢物、電解質、紅血球與蛋白質</small></div></li>
+          <li><span class="num">B</span><div>尿液檢查<small>包含蛋白質，必要時做尿液培養</small></div></li>
+          <li><span class="num">C</span><div>影像檢查<small>腹部超音波、X 光</small></div></li>
+          <li><span class="num">D</span><div>血壓測量</div></li>
+        </ul>
+        <p style="font-size:12px;color:var(--mute);margin-top:12px">來源：Cornell 貓健康中心。實際項目依獸醫判斷。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 品牌故事 ============ -->
+<section class="about">
+  <div class="wrap grid">
+    <h2 class="about-q">我們不想把老貓變成「病人」，只想讓牠<em>慢慢老，慢慢被看懂</em>。</h2>
+    <div class="about-p">
+      <p>慢慢的名字，來自老貓的步調：牠們動作變慢、午覺變長，也值得被慢下來對待。</p>
+      <p>所以我們把照護拆成最小的動作：看一眼、蓋個章。不要求你當醫生，只要你比任何人都更常在牠身邊。</p>
+      <span class="fake">品牌故事為虛構設定</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 最後 CTA ============ -->
+<section class="final" id="final">
+  <div class="wrap grid">
+    <h2>今天換水的時候，<br>順便開始看牠。</h2>
+    <div class="final-r">
+      <p>7 天觀察卡（PDF，可列印），免費下載。<br><span class="fake">品牌設定</span></p>
+      <a class="btn" href="#top" data-claim>領取 7 天觀察卡 <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="grid">
+      <div class="foot-brand"><b>慢慢 Manman</b><p>老貓的日常觀察卡。慢慢看，才看得懂。</p></div>
+      <div class="foot-col"><h4>內容</h4><a href="#why">為什麼要觀察</a><a href="#card">7 天觀察卡</a><a href="#three">三個觀察項</a></div>
+      <div class="foot-col"><h4>協助</h4><a href="#vet">看診前整理</a><a href="#top">常見問題</a></div>
+      <div class="foot-col"><h4>聯絡</h4><a href="#top">Email</a><a href="#top">Instagram</a></div>
+    </div>
+    <div class="disclaimer">
+      <span>本頁為 UI 設計練習，品牌與內容皆為虛構。醫療資訊僅供參考，不能取代獸醫診斷。</span>
+      <span>資料來源：AAHA/AAFP、Cornell 貓健康中心</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線疊圖 -->
+<div class="grid-overlay" aria-hidden="true">
+  <div class="wrap grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<button class="grid-toggle" type="button">格線 G</button>
+
+<script>
+// 觀察卡：3 列 × 7 天，點格子蓋腳印
+var PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#FF5C8A" stroke="#2B4BFF" stroke-width="1.5"><ellipse cx="16" cy="21" rx="7" ry="6"/><ellipse cx="6" cy="14" rx="2.8" ry="3.6"/><ellipse cx="12" cy="8" rx="2.8" ry="3.8"/><ellipse cx="20" cy="8" rx="2.8" ry="3.8"/><ellipse cx="26" cy="14" rx="2.8" ry="3.6"/></g></svg>';
+var names = ['喝水', '砂盆', '胃口'];
+var doneEl = document.querySelector('[data-done]');
+var bar = document.querySelector('.progress');
+var msg = document.querySelector('[data-msg]');
+function update() {
+  var n = document.querySelectorAll('.cell[aria-pressed="true"]').length;
+  doneEl.textContent = n;
+  bar.firstElementChild.style.width = (n / 21 * 100) + '%';
+  bar.setAttribute('aria-valuenow', n);
+  msg.textContent = n === 0 ? '從今天的水碗開始吧。'
+    : n < 7 ? '很好，有看到就是進步。'
+    : n < 14 ? '已經養成習慣了，繼續慢慢看。'
+    : n < 21 ? '快集滿了，看診時這張卡會很有用。'
+    : '7 天集滿！把這張卡帶去下次健檢吧。';
+}
+document.querySelectorAll('.t-row[data-row]').forEach(function (row) {
+  var r = +row.dataset.row;
+  for (var d = 1; d <= 7; d++) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cell'; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', names[r] + ' 第 ' + d + ' 天');
+    b.style.setProperty('--rot', ((d * 37 + r * 19) % 31 - 15) + 'deg');
+    b.innerHTML = PAW;
+    b.addEventListener('click', function () {
+      this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      update();
+    });
+    row.appendChild(b);
+  }
+});
+document.querySelector('[data-reset]').addEventListener('click', function () {
+  document.querySelectorAll('.cell').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+  update();
+});
+
+// 格線開關：點按鈕或按 G
+function toggleGrid() { document.body.classList.toggle('show-grid'); }
+document.querySelector('.grid-toggle').addEventListener('click', toggleGrid);
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>

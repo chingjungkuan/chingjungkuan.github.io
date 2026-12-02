@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站穩 Firmstep｜30 秒椅子腿力測驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   ========================================================== */
+:root {
+  --bg: #FFF6DC;                 /* 頁面背景：奶油白 */
+  --yellow: #FFD23F;             /* 主色：暖黃（按鈕、重點色塊） */
+  --coral: #FF6B4A;              /* 副色：珊瑚紅（警示、強調數字） */
+  --mint: #8FE3C0;               /* 副色：薄荷綠（正向、結果） */
+  --ink: #111111;                /* 文字與所有邊框：墨黑 */
+  --white: #FFFFFF;              /* 卡片底色 */
+  --mute: #4A4A4A;               /* 次要文字 */
+
+  --font: "Noto Sans TC", system-ui, sans-serif;       /* 中文字型 */
+  --font-num: "Archivo Black", "Noto Sans TC", sans-serif; /* 大數字、英文標籤字型 */
+
+  --border: 3px;                 /* 粗邊框寬度（新粗獷主義的靈魂） */
+  --shadow: 6px 6px 0 var(--ink);   /* 硬陰影：不模糊、純黑偏移 */
+  --shadow-lg: 10px 10px 0 var(--ink); /* 大卡片的硬陰影 */
+  --r: 14px;                     /* 圓角：小而硬 */
+
+  --margin: 40px;                /* 頁面左右邊界 */
+  --gutter: 24px;                /* 欄與欄的間距 */
+  --max: 1440px;                 /* 內容最大寬度 */
+  --section-space: 112px;        /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font);
+  font-size: 17px; line-height: 1.75; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+button, select { font: inherit; color: inherit; cursor: pointer; }
+button { background: none; border: 0; }
+.num { font-family: var(--font-num); font-weight: 400; letter-spacing: -.01em; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+.label { display: inline-block; font-family: var(--font-num); font-size: 13px; letter-spacing: .08em; background: var(--ink); color: var(--bg); padding: 2px 12px; border-radius: 99px; }
+.fake { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--white); border: 2px dashed var(--ink); border-radius: 99px; padding: 0 10px; line-height: 1.6; }
+section { padding: var(--section-space) 0; }
+
+/* ---------- 按鈕 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 60px; padding: 0 30px; border-radius: var(--r);
+  font-size: 18px; font-weight: 900; letter-spacing: .02em;
+  background: var(--yellow); color: var(--ink);
+  border: var(--border) solid var(--ink); box-shadow: var(--shadow);
+  transition: transform .12s, box-shadow .12s, background .12s;
+}
+.btn:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+.btn:focus-visible, .seg button:focus-visible, select:focus-visible, .tap:focus-visible { outline: 4px solid var(--coral); outline-offset: 3px; }
+.btn-white { background: var(--white); }
+.btn-small { min-height: 46px; padding: 0 20px; font-size: 15px; box-shadow: 4px 4px 0 var(--ink); }
+.btn[disabled] { background: #ddd; color: #777; cursor: not-allowed; box-shadow: none; transform: none; }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: var(--border) solid var(--ink); }
+.nav .grid { height: 72px; align-items: center; }
+.logo { grid-column: 1 / 4; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 24px; }
+.logo small { font-family: var(--font-num); font-size: 13px; letter-spacing: .06em; font-weight: 400; }
+.logo svg { width: 34px; height: 34px; }
+.menu { grid-column: 5 / 10; display: flex; gap: 32px; font-size: 15px; font-weight: 700; }
+.menu a { border-bottom: 3px solid transparent; }
+.menu a:hover { border-bottom-color: var(--coral); }
+.nav-cta { grid-column: 10 / 13; justify-self: end; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 64px 0 var(--section-space); position: relative; }
+.hero .grid { align-items: center; }
+.hero-text { grid-column: 1 / 8; position: relative; z-index: 2; }
+.hero-tag { display: flex; gap: 10px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+.hero h1 { font-size: clamp(48px, 7.6vw, 109px); line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
+.hero h1 mark { background: var(--yellow); color: var(--ink); padding: 0 .12em; border: var(--border) solid var(--ink); box-shadow: var(--shadow); display: inline-block; transform: rotate(-1.5deg); margin: .06em 0; }
+.hero-sub { margin-top: 32px; max-width: 560px; font-size: 20px; font-weight: 500; }
+.hero-cta { margin-top: 40px; display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+.hero-note { margin-top: 18px; font-size: 14px; color: var(--mute); }
+.hero-art { grid-column: 8 / 13; position: relative; }
+.hero-card { background: var(--coral); border: var(--border) solid var(--ink); border-radius: 28px; box-shadow: var(--shadow-lg); padding: 28px 28px 20px; position: relative; }
+.hero-card svg { width: 100%; height: auto; display: block; }
+.sticker { position: absolute; background: var(--yellow); border: var(--border) solid var(--ink); border-radius: 50%; box-shadow: var(--shadow); display: grid; place-content: center; text-align: center; font-weight: 900; line-height: 1.2; }
+.sticker.s1 { width: 150px; height: 150px; right: -18px; top: -30px; transform: rotate(10deg); font-size: 15px; }
+.sticker.s1 b { font-family: var(--font-num); font-weight: 400; font-size: 54px; line-height: 1; }
+.sticker.s2 { border-radius: var(--r); left: -24px; bottom: 36px; padding: 6px 16px; transform: rotate(-6deg); background: var(--mint); font-size: 15px; }
+
+/* ---------- 跑馬燈 ---------- */
+.band { background: var(--ink); color: var(--bg); overflow: hidden; border-block: var(--border) solid var(--ink); }
+.band-track { display: flex; gap: 40px; width: max-content; padding: 14px 0; animation: slide 28s linear infinite; font-weight: 900; font-size: 18px; letter-spacing: .06em; }
+.band-track span::after { content: "■"; color: var(--yellow); margin-left: 40px; font-size: 14px; }
+@keyframes slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .band-track { animation: none; } }
+
+/* ---------- 區塊標題 ---------- */
+.sec-head { margin-bottom: 56px; align-items: end; }
+.sec-head .label { grid-column: 1 / 13; justify-self: start; margin-bottom: 20px; }
+.sec-head h2 { grid-column: 1 / 9; font-size: clamp(34px, 4.8vw, 68px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+.sec-head h2 em { font-style: normal; background: var(--yellow); padding: 0 .1em; box-shadow: 0 0 0 0 var(--ink); }
+.sec-desc { grid-column: 9 / 13; color: var(--mute); font-size: 16px; }
+
+/* ---------- 為什麼 ---------- */
+.why { background: var(--yellow); border-block: var(--border) solid var(--ink); }
+.why .sec-head h2 em { background: var(--white); border: var(--border) solid var(--ink); }
+.card { background: var(--white); border: var(--border) solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 28px; display: flex; flex-direction: column; }
+.why-col { grid-column: span 4; min-height: 360px; position: relative; }
+.why-col:nth-child(2) { transform: rotate(-1deg); }
+.why-col:nth-child(3) { transform: rotate(.8deg); }
+.stat { font-size: 104px; line-height: 1; color: var(--ink); margin-bottom: 14px; }
+.stat sup { font-size: .42em; vertical-align: top; position: relative; top: .1em; }
+.stat .c { color: var(--coral); -webkit-text-stroke: 3px var(--ink); }
+.card h3 { font-size: 23px; line-height: 1.4; font-weight: 900; margin-bottom: 8px; }
+.card p { font-size: 16px; }
+.src { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--mute); }
+.src a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 測驗 ---------- */
+.test-grid { align-items: start; }
+.steps { grid-column: 1 / 6; }
+.steps ol { list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.steps li { counter-increment: s; display: flex; gap: 16px; align-items: flex-start; font-size: 17px; font-weight: 500; }
+.steps li::before { content: counter(s); flex: none; width: 40px; height: 40px; display: grid; place-content: center; border: var(--border) solid var(--ink); border-radius: 50%; background: var(--mint); font-family: var(--font-num); font-size: 18px; line-height: 1; }
+.steps li:nth-child(even)::before { background: var(--yellow); }
+.steps .gear { margin-top: 28px; border: var(--border) dashed var(--ink); border-radius: var(--r); padding: 16px 20px; background: var(--white); font-size: 15px; }
+.steps .gear b { font-weight: 900; }
+.steps .src { padding-top: 14px; }
+
+.tester { grid-column: 6 / 13; background: var(--white); border: var(--border) solid var(--ink); border-radius: 24px; box-shadow: var(--shadow-lg); overflow: hidden; }
+.tester-head { background: var(--ink); color: var(--bg); padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 18px; }
+.tester-head .num { font-size: 14px; color: var(--yellow); letter-spacing: .06em; }
+.tester-body { padding: 28px; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.pick label { display: block; font-size: 14px; font-weight: 900; margin-bottom: 6px; }
+select { width: 100%; height: 52px; padding: 0 14px; border: var(--border) solid var(--ink); border-radius: var(--r); background: var(--white); font-weight: 700; font-size: 17px; }
+.seg { display: flex; border: var(--border) solid var(--ink); border-radius: var(--r); overflow: hidden; height: 52px; }
+.seg button { flex: 1; font-weight: 900; font-size: 17px; }
+.seg button + button { border-left: var(--border) solid var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--yellow); }
+.helper { font-size: 13px; color: var(--mute); margin-top: 6px; }
+.dial { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 20px; }
+.dial > div { border: var(--border) solid var(--ink); border-radius: var(--r); padding: 12px 18px; text-align: center; }
+.dial .big { font-size: 80px; line-height: 1; display: block; }
+.dial .cap { font-size: 14px; font-weight: 900; }
+.dial .d-count { background: var(--mint); }
+.dial .d-time { background: var(--bg); }
+.bar { height: 18px; border: var(--border) solid var(--ink); border-radius: 99px; overflow: hidden; margin-bottom: 22px; background: var(--white); }
+.bar i { display: block; height: 100%; width: 100%; background: var(--coral); transform-origin: left; transform: scaleX(1); }
+.tap { width: 100%; min-height: 128px; border: var(--border) solid var(--ink); border-radius: 20px; background: var(--yellow); box-shadow: var(--shadow); font-weight: 900; font-size: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.3; transition: transform .08s, box-shadow .08s, background .12s; user-select: none; -webkit-tap-highlight-color: transparent; }
+.tap small { font-size: 15px; font-weight: 700; }
+.tap:active:not([disabled]) { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); background: var(--coral); }
+.tap[disabled] { background: #e8e1c8; color: #777; cursor: not-allowed; box-shadow: none; }
+.row-btn { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; }
+.row-btn .btn { flex: 1; min-width: 150px; font-size: 16px; min-height: 54px; padding: 0 16px; }
+.result { margin-top: 22px; border: var(--border) solid var(--ink); border-radius: var(--r); padding: 18px 22px; background: var(--bg); font-size: 16px; }
+.result b.t { display: block; font-size: 22px; font-weight: 900; line-height: 1.4; margin-bottom: 4px; }
+.result.ok { background: var(--mint); }
+.result.low { background: #FFC9BC; }
+.result .note { display: block; margin-top: 10px; font-size: 13px; color: var(--ink); }
+.table-wrap { margin-top: 24px; border-top: var(--border) solid var(--ink); padding-top: 18px; }
+.table-wrap h4 { font-size: 15px; font-weight: 900; margin-bottom: 8px; }
+.thr { width: 100%; border-collapse: collapse; font-size: 14px; text-align: center; }
+.thr th, .thr td { border: 2px solid var(--ink); padding: 3px 6px; }
+.thr th { background: var(--ink); color: var(--bg); font-weight: 700; }
+.thr tr.on td { background: var(--yellow); font-weight: 900; }
+.table-wrap .src { padding-top: 10px; }
+
+/* ---------- 課程（品牌設定） ---------- */
+.classes { background: var(--mint); border-block: var(--border) solid var(--ink); }
+.class-col { grid-column: span 4; }
+.class-col .tag { align-self: flex-start; margin-bottom: 16px; }
+.icon-box { height: 120px; border: var(--border) solid var(--ink); border-radius: var(--r); margin-bottom: 18px; display: grid; place-content: center; background: var(--yellow); }
+.class-col:nth-child(2) .icon-box { background: var(--coral); }
+.class-col:nth-child(3) .icon-box { background: var(--bg); }
+.icon-box svg { width: 84px; height: 84px; }
+.class-col ul { list-style: none; margin-top: 12px; display: grid; gap: 6px; font-size: 15px; }
+.class-col li::before { content: "▶ "; font-size: 11px; }
+.price { margin-top: auto; padding-top: 18px; display: flex; justify-content: space-between; align-items: baseline; font-weight: 900; border-top: 2px dashed var(--ink); }
+.price .num { font-size: 28px; }
+
+/* ---------- 每週怎麼排 ---------- */
+.week .plan { align-items: start; }
+.week-left { grid-column: 1 / 6; }
+.week-left p { font-size: 18px; margin-bottom: 16px; }
+.week-right { grid-column: 6 / 13; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+.day { border: var(--border) solid var(--ink); border-radius: var(--r); background: var(--white); text-align: center; padding: 10px 0 14px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 140px; }
+.day .num { font-size: 15px; }
+.day .dn { font-weight: 900; font-size: 20px; }
+.day.on { background: var(--yellow); box-shadow: var(--shadow); transform: translateY(-6px); }
+.day .what { font-size: 13px; font-weight: 700; line-height: 1.4; padding: 0 4px; }
+.day:not(.on) .what { color: var(--mute); font-weight: 400; }
+.week-note { margin-top: 24px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+
+/* ---------- 品牌故事 ---------- */
+.story { background: var(--coral); border-block: var(--border) solid var(--ink); }
+.story .grid { align-items: center; }
+.story .label { grid-column: 1 / 13; justify-self: start; margin-bottom: 24px; }
+.quote { grid-column: 1 / 10; font-size: clamp(30px, 3.8vw, 54px); line-height: 1.35; font-weight: 900; }
+.quote mark { background: var(--bg); padding: 0 .1em; border: var(--border) solid var(--ink); }
+.story-side { grid-column: 10 / 13; background: var(--white); border: var(--border) solid var(--ink); box-shadow: var(--shadow); border-radius: var(--r); padding: 22px; font-size: 15px; transform: rotate(2deg); }
+.story-side p + p { margin-top: 10px; }
+
+/* ---------- 最後 CTA ---------- */
+.final { text-align: center; padding: 96px 0; }
+.final h2 { font-size: clamp(36px, 5.4vw, 77px); line-height: 1.15; font-weight: 900; margin-bottom: 36px; }
+.final h2 mark { background: var(--yellow); border: var(--border) solid var(--ink); box-shadow: var(--shadow); padding: 0 .12em; display: inline-block; transform: rotate(1.5deg); }
+.final .note { margin-top: 20px; font-size: 14px; color: var(--mute); }
+
+/* ---------- Footer ---------- */
+footer { background: var(--ink); color: var(--bg); padding: 64px 0 36px; }
+footer .grid { row-gap: 32px; }
+.f-brand { grid-column: 1 / 6; }
+.f-brand .n { font-size: 40px; font-weight: 900; line-height: 1.2; }
+.f-brand .n small { font-family: var(--font-num); font-weight: 400; font-size: 16px; margin-left: 10px; color: var(--yellow); }
+.f-brand p { margin-top: 12px; font-size: 15px; max-width: 360px; opacity: .85; }
+.f-col { grid-column: span 2; font-size: 15px; }
+.f-col h5 { font-size: 13px; letter-spacing: .1em; color: var(--yellow); margin-bottom: 10px; font-weight: 700; }
+.f-col a { display: block; padding: 3px 0; }
+.f-col a:hover { color: var(--yellow); }
+.f-legal { grid-column: 1 / 13; border-top: 2px solid #444; padding-top: 24px; font-size: 13px; opacity: .8; }
+
+/* ---------- 格線工具 ---------- */
+#gridBtn { position: fixed; right: 16px; bottom: 16px; z-index: 200; background: var(--ink); color: var(--yellow); border: 2px solid var(--yellow); border-radius: 99px; font-size: 12px; font-weight: 700; padding: 6px 14px; letter-spacing: .06em; }
+#gridOverlay { position: fixed; inset: 0; z-index: 150; pointer-events: none; display: none; }
+#gridOverlay.on { display: block; }
+#gridOverlay .wrap, #gridOverlay .grid { height: 100%; }
+#gridOverlay .grid div { background: rgba(255,107,74,.14); border-inline: 1px solid rgba(255,107,74,.5); }
+
+/* ==========================================================
+   平板（1080 以下）
+   ========================================================== */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 84px; }
+  .menu { display: none; }
+  .nav-cta { grid-column: 8 / 13; }
+  .logo { grid-column: 1 / 8; }
+  .hero-text, .hero-art { grid-column: 1 / 13; }
+  .hero-art { margin-top: 56px; max-width: 560px; justify-self: center; width: 100%; }
+  .sec-head h2, .sec-desc { grid-column: 1 / 13; }
+  .sec-desc { margin-top: 16px; }
+  .why-col { grid-column: span 12; min-height: 0; transform: none !important; margin-bottom: 20px; }
+  .steps, .tester { grid-column: 1 / 13; }
+  .tester { margin-top: 40px; }
+  .class-col { grid-column: span 12; margin-bottom: 20px; }
+  .week-left, .week-right { grid-column: 1 / 13; }
+  .week-right { margin-top: 32px; }
+  .quote { grid-column: 1 / 13; }
+  .story-side { grid-column: 1 / 13; margin-top: 36px; transform: none; }
+  .f-brand { grid-column: 1 / 13; }
+  .f-col { grid-column: span 4; }
+}
+
+/* ==========================================================
+   手機（760 以下）
+   ========================================================== */
+@media (max-width: 760px) {
+  :root { --margin: 20px; --gutter: 12px; --section-space: 64px; --shadow: 4px 4px 0 var(--ink); --shadow-lg: 6px 6px 0 var(--ink); }
+  body { font-size: 16px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid > * { grid-column: 1 / -1 !important; }
+  .nav .grid { height: 62px; }
+  .logo { font-size: 20px; }
+  .logo small { display: none; }
+  .nav-cta, .logo { grid-column: auto !important; }
+  .nav .btn-small { padding: 0 14px; font-size: 13px; min-height: 40px; }
+  .nav .grid { grid-template-columns: 1fr auto; }
+  .hero { padding-top: 40px; }
+  .hero-sub { font-size: 17px; }
+  .btn { width: 100%; }
+  .btn-small { width: auto; }
+  .hero-card { padding: 18px 18px 12px; border-radius: 20px; }
+  .sticker.s1 { width: 108px; height: 108px; right: -6px; top: -26px; font-size: 12px; }
+  .sticker.s1 b { font-size: 38px; }
+  .sticker.s2 { left: -6px; font-size: 13px; }
+  .stat { font-size: 84px; }
+  .tester-body { padding: 18px; }
+  .tester-head { padding: 12px 18px; font-size: 16px; }
+  .pick { grid-template-columns: 1fr; }
+  .dial { gap: 10px; }
+  .dial > div { padding: 10px 8px; }
+  .dial .big { font-size: 52px; }
+  .tap { min-height: 112px; font-size: 24px; padding: 0 10px; }
+  .tester, .steps { min-width: 0; }
+  .days { grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .day { min-height: 0; padding: 8px 0; border-width: 2px; border-radius: 8px; }
+  .day .dn { font-size: 15px; }
+  .day .num { font-size: 11px; }
+  .day .what { display: none; }
+  .day.on { transform: translateY(-4px); box-shadow: 3px 3px 0 var(--ink); }
+  .f-col { grid-column: span 2 !important; }
+  .f-col:nth-child(4) { grid-column: 1 / -1 !important; }
+  .thr { font-size: 13px; }
+  .band-track { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== 導覽列 ========== -->
+<header class="nav">
+  <div class="wrap grid">
+    <a class="logo" href="#top" aria-label="站穩 Firmstep 首頁">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="3" width="6" height="20" fill="#FFD23F" stroke="#111" stroke-width="3"/><rect x="9" y="19" width="24" height="7" fill="#FF6B4A" stroke="#111" stroke-width="3"/><path d="M12 26v11M30 26v11" stroke="#111" stroke-width="4"/></svg>
+      站穩 <small>FIRMSTEP</small>
+    </a>
+    <nav class="menu" aria-label="主選單">
+      <a href="#why">為什麼測腿力</a>
+      <a href="#test">30 秒測驗</a>
+      <a href="#classes">三堂課</a>
+      <a href="#week">每週怎麼排</a>
+    </nav>
+    <div class="nav-cta"><a class="btn btn-small" href="#book">預約免費檢測</a></div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ========== Hero ========== -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="hero-text">
+      <div class="hero-tag"><span class="label">FIRMSTEP</span><span class="fake">品牌設定：虛構品牌</span></div>
+      <h1>30 秒，<br>知道你的<br><mark>腿力</mark>在哪。</h1>
+      <p class="hero-sub">一張椅子、一支碼表。30 秒內能完整站起來幾次，就是你今天的腿力數字。先知道自己在哪，再決定怎麼練。</p>
+      <div class="hero-cta">
+        <a class="btn" href="#book">預約免費腿力檢測 →</a>
+        <a class="btn btn-white" href="#test">先在這頁玩玩看</a>
+      </div>
+      <p class="hero-note">測驗方法來自美國 CDC，檢測與預約為品牌設定。</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-card">
+        <svg viewBox="0 0 400 400">
+          <!-- 地板線 -->
+          <rect x="20" y="352" width="360" height="14" fill="#111"/>
+          <!-- 椅背 -->
+          <rect x="108" y="40" width="40" height="170" fill="#FFD23F" stroke="#111" stroke-width="7"/>
+          <rect x="108" y="40" width="40" height="30" fill="#111"/>
+          <!-- 座面 -->
+          <rect x="108" y="190" width="220" height="38" fill="#8FE3C0" stroke="#111" stroke-width="7"/>
+          <!-- 椅腳 -->
+          <rect x="116" y="228" width="26" height="124" fill="#FFD23F" stroke="#111" stroke-width="7"/>
+          <rect x="298" y="228" width="26" height="124" fill="#FFD23F" stroke="#111" stroke-width="7"/>
+          <!-- 高度標尺 -->
+          <path d="M360 190v162" stroke="#111" stroke-width="5"/>
+          <path d="M348 190h24M348 352h24" stroke="#111" stroke-width="5"/>
+          <rect x="332" y="248" width="56" height="44" fill="#FFF6DC" stroke="#111" stroke-width="4" transform="rotate(4 360 270)"/>
+          <text x="360" y="268" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="16" fill="#111" transform="rotate(4 360 270)">43</text>
+          <text x="360" y="284" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-weight="900" font-size="12" fill="#111" transform="rotate(4 360 270)">公分</text>
+          <!-- 動態箭頭：站起來、坐下 -->
+          <path d="M60 300V120" stroke="#111" stroke-width="7" stroke-linecap="square"/>
+          <path d="M36 144l24-28 24 28" fill="none" stroke="#111" stroke-width="7" stroke-linecap="square"/>
+          <path d="M60 300l-16-14M60 300l16-14" stroke="#111" stroke-width="7" stroke-linecap="square"/>
+        </svg>
+      </div>
+      <div class="sticker s1"><span>30 秒<br>站起來<br><b>?</b>次</span></div>
+      <div class="sticker s2">無扶手・直背椅</div>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-hidden="true">
+  <div class="band-track">
+    <span>坐下，站起來</span><span>30 秒</span><span>你的腿力數字</span><span>一張椅子就能測</span><span>先知道，再開始練</span>
+    <span>坐下，站起來</span><span>30 秒</span><span>你的腿力數字</span><span>一張椅子就能測</span><span>先知道，再開始練</span>
+  </div>
+</div>
+
+<!-- ========== 為什麼測腿力 ========== -->
+<section class="why" id="why">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="label">01 WHY</span>
+      <h2>腿力是慢慢掉的，所以要<em>量</em>，不能只靠感覺。</h2>
+      <p class="sec-desc">下面三個數字都是原文核對過的，來源就附在每張卡片底下。</p>
+    </div>
+    <div class="grid">
+      <article class="card why-col">
+        <div class="stat num"><span class="c">1/4</span><sup>+</sup></div>
+        <h3>65 歲以上的人，每年有超過四分之一會跌倒</h3>
+        <p>跌倒不是少數人的事。知道自己的腿力在哪，就是預防的第一步。</p>
+        <p class="src">來源：<a href="https://www.cdc.gov/falls/data-research/facts-stats/index.html" target="_blank" rel="noopener">CDC，Facts About Older Adult Falls</a></p>
+      </article>
+      <article class="card why-col">
+        <div class="stat num"><span class="c">&lt;1/2</span></div>
+        <h3>跌倒之後，不到一半的人會告訴醫師</h3>
+        <p>所以我們把「說得出口」變簡單：給你一個數字，帶去給醫師看就有憑據。</p>
+        <p class="src">來源：<a href="https://www.cdc.gov/falls/data-research/facts-stats/index.html" target="_blank" rel="noopener">CDC，Facts About Older Adult Falls</a></p>
+      </article>
+      <article class="card why-col">
+        <div class="stat num"><span class="c">3</span><sup>天+</sup></div>
+        <h3>WHO 建議 65 歲以上，每週 3 天以上做平衡與肌力運動</h3>
+        <p>原文是「強調功能性平衡與肌力訓練的多元運動，中等以上強度」。我們的排課照這個頻率走。</p>
+        <p class="src">來源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/" target="_blank" rel="noopener">WHO 2020 身體活動指引（BJSM 全文）</a></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 30 秒測驗 ========== -->
+<section id="test">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="label">02 TEST</span>
+      <h2>現在就試：<em>30 秒</em>起立測驗。</h2>
+      <p class="sec-desc">網頁幫你計時、計次數。真的要測，請找一張椅子，旁邊最好有人陪著。</p>
+    </div>
+    <div class="grid test-grid">
+      <div class="steps">
+        <ol>
+          <li>坐在椅子正中間。</li>
+          <li>雙手在手腕處交叉，抱住對側肩膀。</li>
+          <li>雙腳平放在地上，背打直，手臂貼著胸口。</li>
+          <li>聽到「開始」，站到完全站直，再坐回去。</li>
+          <li>重複 30 秒，數你完整站起來幾次。</li>
+          <li>時間到時，如果已經站起超過一半，算 1 次。</li>
+        </ol>
+        <div class="gear"><b>需要的東西：</b>無扶手的直背椅（座高 17 英寸，約 43 公分）和一支碼表。<br><b>安全：</b>施測的人要站在旁邊。<br><b>要用手撐才站得起來：</b>就停止測驗，記 0。</div>
+        <p class="src">來源：<a href="https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf" target="_blank" rel="noopener">CDC STEADI，30-Second Chair Stand（PDF）</a></p>
+      </div>
+
+      <div class="tester" id="tester">
+        <div class="tester-head"><span>腿力計數器</span><span class="num">30 SEC CHAIR STAND</span></div>
+        <div class="tester-body">
+          <div class="pick">
+            <div>
+              <label for="age">年齡</label>
+              <select id="age"></select>
+            </div>
+            <div>
+              <label id="sexLabel">性別</label>
+              <div class="seg" role="group" aria-labelledby="sexLabel">
+                <button type="button" data-sex="f" aria-pressed="true">女</button>
+                <button type="button" data-sex="m" aria-pressed="false">男</button>
+              </div>
+            </div>
+          </div>
+          <div class="dial">
+            <div class="d-count"><span class="big num" id="count">0</span><span class="cap">次</span></div>
+            <div class="d-time"><span class="big num" id="time">30.0</span><span class="cap">秒</span></div>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+          <button class="tap" id="tap" type="button" disabled>站起來一次，就按一下<small>先按下面的「開始計時」</small></button>
+          <div class="row-btn">
+            <button class="btn" id="start" type="button">開始計時</button>
+            <button class="btn btn-white" id="hand" type="button" disabled>要用手撐（記 0）</button>
+            <button class="btn btn-white" id="reset" type="button">重來</button>
+          </div>
+          <div class="result" id="result" role="status" aria-live="polite">選好年齡與性別，按「開始計時」。</div>
+
+          <div class="table-wrap">
+            <h4>CDC 的「低於平均」分數（30 秒內少於幾次）</h4>
+            <table class="thr" id="thr"><thead><tr><th>年齡</th><th>男</th><th>女</th></tr></thead><tbody></tbody></table>
+            <p class="src">來源：<a href="https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf" target="_blank" rel="noopener">CDC STEADI（PDF）</a>。低於平均分數代表跌倒風險較高。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 三堂課 ========== -->
+<section class="classes" id="classes">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="label">03 CLASSES</span>
+      <h2>測完之後，從<em>一堂課</em>開始。</h2>
+      <p class="sec-desc"><span class="fake">品牌設定</span> 課程內容、時段與價格都是練習用的虛構設定。</p>
+    </div>
+    <div class="grid">
+      <article class="card class-col">
+        <span class="fake tag">品牌設定</span>
+        <div class="icon-box"><svg viewBox="0 0 84 84" aria-hidden="true"><rect x="22" y="6" width="12" height="40" fill="#fff" stroke="#111" stroke-width="5"/><rect x="22" y="40" width="44" height="12" fill="#8FE3C0" stroke="#111" stroke-width="5"/><path d="M28 52v26M60 52v26" stroke="#111" stroke-width="6"/></svg></div>
+        <h3>椅子肌力班</h3>
+        <p>用椅子當器材，練坐站、踮腳、抬腿。從 30 秒測驗的動作開始。</p>
+        <ul><li>每堂 50 分鐘</li><li>8 人小班</li><li>教練全程在旁邊</li></ul>
+        <div class="price"><span>每堂</span><span class="num">NT$ 300</span></div>
+      </article>
+      <article class="card class-col">
+        <span class="fake tag">品牌設定</span>
+        <div class="icon-box"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M42 8v48" stroke="#111" stroke-width="7"/><rect x="14" y="56" width="56" height="12" fill="#FFD23F" stroke="#111" stroke-width="5"/><circle cx="42" cy="14" r="9" fill="#fff" stroke="#111" stroke-width="5"/></svg></div>
+        <h3>平衡班</h3>
+        <p>單腳站、重心轉移、走直線。都有牆壁或椅背可以扶，不用逞強。</p>
+        <ul><li>每堂 50 分鐘</li><li>8 人小班</li><li>難度分三階</li></ul>
+        <div class="price"><span>每堂</span><span class="num">NT$ 300</span></div>
+      </article>
+      <article class="card class-col">
+        <span class="fake tag">品牌設定</span>
+        <div class="icon-box"><svg viewBox="0 0 84 84" aria-hidden="true"><path d="M8 62h68" stroke="#111" stroke-width="7"/><path d="M14 50l16-26 14 18 12-12 14 20" fill="#8FE3C0" stroke="#111" stroke-width="5" stroke-linejoin="round"/></svg></div>
+        <h3>步伐班</h3>
+        <p>在社區走走停停，練上下階梯與轉身。把教室裡練的，帶到真實的路上。</p>
+        <ul><li>每堂 60 分鐘</li><li>10 人小班</li><li>雨天改室內</li></ul>
+        <div class="price"><span>每堂</span><span class="num">NT$ 250</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 每週怎麼排 ========== -->
+<section class="week" id="week">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="label">04 WEEK</span>
+      <h2>一週<em>3 天</em>，剛好對上 WHO 的建議。</h2>
+      <p class="sec-desc">頻率來自 WHO；每天上什麼課，是我們自己的排法。</p>
+    </div>
+    <div class="grid plan">
+      <div class="week-left">
+        <p>WHO 對 65 歲以上的建議是：每週 3 天以上，做強調功能性平衡與肌力訓練的多元運動。</p>
+        <p>所以我們把三堂課排在週一、三、五，其他天你自己散步、做家事、見朋友都好。</p>
+        <p class="src" style="margin-top:0;padding-top:0">來源：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/" target="_blank" rel="noopener">WHO 2020 身體活動指引（BJSM 全文）</a></p>
+      </div>
+      <div class="week-right">
+        <div class="days" role="list" aria-label="每週課表">
+          <div class="day on" role="listitem"><span class="num">MON</span><span class="dn">一</span><span class="what">椅子肌力班</span></div>
+          <div class="day" role="listitem"><span class="num">TUE</span><span class="dn">二</span><span class="what">自己動一動</span></div>
+          <div class="day on" role="listitem"><span class="num">WED</span><span class="dn">三</span><span class="what">平衡班</span></div>
+          <div class="day" role="listitem"><span class="num">THU</span><span class="dn">四</span><span class="what">自己動一動</span></div>
+          <div class="day on" role="listitem"><span class="num">FRI</span><span class="dn">五</span><span class="what">步伐班</span></div>
+          <div class="day" role="listitem"><span class="num">SAT</span><span class="dn">六</span><span class="what">休息</span></div>
+          <div class="day" role="listitem"><span class="num">SUN</span><span class="dn">日</span><span class="what">休息</span></div>
+        </div>
+        <div class="week-note"><span class="fake">品牌設定</span>課表為虛構設定，只有「每週 3 天」這個頻率來自 WHO。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 品牌故事 ========== -->
+<section class="story">
+  <div class="wrap">
+    <div class="grid">
+      <span class="label">05 STORY</span>
+      <p class="quote">我們不教你「變年輕」。只幫你確認：<mark>站起來這件事，明天也沒問題。</mark></p>
+      <div class="story-side">
+        <span class="fake">品牌設定</span>
+        <p style="margin-top:10px">站穩起初是社區裡的一個週末小班。教練發現，大家最缺的不是課，而是一個「我現在到哪」的數字。</p>
+        <p>所以我們從一張椅子開始。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 最後 CTA ========== -->
+<section class="final" id="book">
+  <div class="wrap">
+    <h2>來坐一下，<br>我們幫你數 <mark>30 秒</mark>。</h2>
+    <button class="btn" id="bookBtn" type="button">預約免費腿力檢測 →</button>
+    <p class="note" id="bookNote">免費檢測為品牌設定。檢測結果只作為練習參考，不是診斷。</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap grid">
+    <div class="f-brand">
+      <div class="n">站穩<small>FIRMSTEP</small></div>
+      <p>先用一張椅子知道腿力在哪，再決定怎麼練。</p>
+    </div>
+    <div class="f-col"><h5>認識我們</h5><a href="#why">為什麼測腿力</a><a href="#test">30 秒測驗</a><a href="#classes">三堂課</a></div>
+    <div class="f-col"><h5>上課資訊</h5><a href="#week">每週課表</a><a href="#book">預約檢測</a><a href="#top">回到最上面</a></div>
+    <div class="f-col"><h5>資料來源</h5><a href="https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf" target="_blank" rel="noopener">CDC 測驗表</a><a href="https://www.cdc.gov/falls/data-research/facts-stats/index.html" target="_blank" rel="noopener">CDC 跌倒資料</a><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/" target="_blank" rel="noopener">WHO 指引</a></div>
+    <p class="f-legal">本頁為 UI 設計練習，品牌與內容皆為虛構。測驗結果不是診斷，若有頭暈、疼痛或對跌倒風險有疑慮，請諮詢醫師或物理治療師。</p>
+  </div>
+</footer>
+
+<!-- 格線工具（設計檢查用，按 G 開關） -->
+<button id="gridBtn" type="button" aria-label="開關 12 欄格線">格線 G</button>
+<div id="gridOverlay" aria-hidden="true"><div class="wrap"><div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div></div>
+
+<script>
+/* 格線開關 */
+(function () {
+  var o = document.getElementById('gridOverlay');
+  function t() { o.classList.toggle('on'); }
+  document.getElementById('gridBtn').addEventListener('click', t);
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && !e.metaKey && !e.ctrlKey) t();
+  });
+})();
+
+/* CDC 30 秒椅子起立：低於平均分數（少於此次數），來源：CDC STEADI */
+var THR = [
+  { age: '60–64', m: 14, f: 12 },
+  { age: '65–69', m: 12, f: 11 },
+  { age: '70–74', m: 12, f: 10 },
+  { age: '75–79', m: 11, f: 10 },
+  { age: '80–84', m: 10, f: 9 },
+  { age: '85–89', m: 8, f: 8 },
+  { age: '90–94', m: 7, f: 4 }
+];
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ageSel = $('age'), tbody = $('thr').querySelector('tbody');
+  var sex = 'f', ageIdx = 0, count = 0, running = false, done = false, startAt = 0, raf = 0;
+  var TOTAL = 30000;
+
+  THR.forEach(function (r, i) {
+    var o = document.createElement('option'); o.value = i; o.textContent = r.age + ' 歲'; ageSel.appendChild(o);
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + r.age + '</td><td>&lt; ' + r.m + '</td><td>&lt; ' + r.f + '</td>';
+    tbody.appendChild(tr);
+  });
+
+  function markRow() {
+    Array.prototype.forEach.call(tbody.children, function (tr, i) { tr.className = i === ageIdx ? 'on' : ''; });
+  }
+  function setIdle() {
+    $('tap').disabled = true; $('hand').disabled = true; $('start').disabled = false;
+    ageSel.disabled = false;
+  }
+  function thr() { return THR[ageIdx][sex]; }
+
+  function reset() {
+    cancelAnimationFrame(raf);
+    running = false; done = false; count = 0;
+    $('count').textContent = '0'; $('time').textContent = '30.0';
+    $('fill').style.transform = 'scaleX(1)';
+    $('tap').innerHTML = '站起來一次，就按一下<small>先按下面的「開始計時」</small>';
+    $('result').className = 'result';
+    $('result').textContent = '選好年齡與性別，按「開始計時」。';
+    setIdle();
+  }
+
+  function finish(forceZero) {
+    running = false; done = true; cancelAnimationFrame(raf);
+    if (forceZero) count = 0;
+    $('count').textContent = count;
+    $('time').textContent = forceZero ? $('time').textContent : '0.0';
+    $('fill').style.transform = forceZero ? $('fill').style.transform : 'scaleX(0)';
+    $('tap').disabled = true; $('hand').disabled = true; $('start').disabled = true;
+    $('tap').innerHTML = '測驗結束<small>按「重來」可以再測一次</small>';
+    var t = thr(), low = count < t, r = $('result');
+    r.className = 'result ' + (low ? 'low' : 'ok');
+    var head = forceZero ? '需要用手撐，記 0 次。' : '30 秒，你站了 ' + count + ' 次。';
+    var body = low
+      ? '低於 CDC 這個年齡層的平均分數（少於 ' + t + ' 次），代表跌倒風險較高。建議把這個數字帶給醫師或物理治療師聊聊。'
+      : '沒有低於 CDC 這個年齡層的平均分數（少於 ' + t + ' 次才算低於）。下次再測，看數字有沒有變化。';
+    r.innerHTML = '<b class="t">' + head + '</b>' + body + '<span class="note">這是網頁上的簡易計次，不是診斷。實際測驗請用無扶手直背椅，並請旁人在身邊。</span>';
+  }
+
+  function tick() {
+    var left = Math.max(0, TOTAL - (performance.now() - startAt));
+    $('time').textContent = (left / 1000).toFixed(1);
+    $('fill').style.transform = 'scaleX(' + (left / TOTAL) + ')';
+    if (left <= 0) { finish(false); return; }
+    raf = requestAnimationFrame(tick);
+  }
+
+  $('start').addEventListener('click', function () {
+    reset();
+    running = true; startAt = performance.now();
+    $('start').disabled = true; $('tap').disabled = false; $('hand').disabled = false; ageSel.disabled = true;
+    $('tap').innerHTML = '站起來一次，就按一下<small>現在計時中</small>';
+    $('result').className = 'result'; $('result').textContent = '計時中…站到完全站直，再坐下，才算 1 次。';
+    $('tap').focus({ preventScroll: true });
+    raf = requestAnimationFrame(tick);
+  });
+  $('tap').addEventListener('click', function () {
+    if (!running) return;
+    count++; $('count').textContent = count;
+  });
+  $('hand').addEventListener('click', function () { if (running) finish(true); });
+  $('reset').addEventListener('click', reset);
+
+  ageSel.addEventListener('change', function () { ageIdx = +ageSel.value; markRow(); });
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () {
+      if (running) return;
+      sex = b.dataset.sex;
+      Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    });
+  });
+
+  markRow(); reset();
+
+  /* 預約按鈕：小回饋（虛構） */
+  $('bookBtn').addEventListener('click', function () {
+    $('bookNote').textContent = '已收到你的預約意願！（這是練習頁，實際不會送出任何資料。）';
+    this.textContent = '已預約 ✓';
+  });
+})();
+</script>
+</body>
+</html>

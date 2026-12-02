@@ -1,0 +1,131 @@
+/* ==========================================================
+   風格練習的設計規範摘要頁：五個練習共用的版面骨架
+   每一頁在自己的 :root 設定 --g- 開頭的變數（配色、字型、邊框、陰影），
+   版面結構一樣，但看起來就是各自的風格
+   ========================================================== */
+:root {
+  --g-bg: #fff;
+  --g-surface: #fff;                 /* 卡片底 */
+  --g-ink: #111;
+  --g-mute: #555;
+  --g-line: 1px solid #111;          /* 區塊分隔線 */
+  --g-line-soft: 1px solid #ddd;     /* 區塊內的細分隔線 */
+  --g-font: system-ui, sans-serif;
+  --g-font-label: var(--g-font);     /* 英文小標、色碼 */
+  --g-card-border: 1px solid #111;
+  --g-card-radius: 0;
+  --g-card-shadow: none;
+  --g-margin: 20px;
+  --g-gutter: 12px;
+  --g-max: 1440px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--g-bg); color: var(--g-ink); font-family: var(--g-font);
+  font-size: 16px; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  text-wrap: pretty;             /* 段落最後一行不要只剩一兩個字 */
+}
+a { color: inherit; }
+.g-wrap { max-width: var(--g-max); margin: 0 auto; padding: 0 var(--g-margin); }
+.g-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--g-gutter); }
+.g-grid > * { grid-column: 1 / -1; min-width: 0; }
+
+/* ---------- 頁首 ---------- */
+.g-head { padding: 48px 0 40px; }
+.g-head .g-grid { row-gap: 20px; }
+.g-head h1 { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.15; }
+.g-head-intro { color: var(--g-mute); }
+.g-head-meta { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 14px; }
+
+/* ---------- 區塊：左邊標題、右邊內容 ---------- */
+.g-sec { border-top: var(--g-line); padding: 40px 0 56px; }
+.g-sec-head { margin-bottom: 28px; }
+.g-sec-head h2 { font-size: 26px; line-height: 1.3; margin-top: 12px; }
+.g-sec-head p { margin-top: 8px; font-size: 14px; color: var(--g-mute); }
+.g-sec-body { display: grid; gap: 40px; }
+.g-sub { font-size: 14px; font-weight: 700; color: var(--g-mute); margin-bottom: 14px; }
+.g-note { margin-top: 16px; font-size: 14px; color: var(--g-mute); }
+
+.g-card {
+  background: var(--g-surface); border: var(--g-card-border);
+  border-radius: var(--g-card-radius); box-shadow: var(--g-card-shadow); padding: 24px;
+}
+
+/* ---------- 設計原則 ---------- */
+.g-principles { display: grid; gap: var(--g-gutter); }
+.g-principles h3 { font-size: 20px; line-height: 1.4; margin: 10px 0 8px; }
+.g-principles p { font-size: 15px; }
+
+/* ---------- 色彩 ---------- */
+.g-swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g-gutter); }
+.g-swatch { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.g-swatch-chip { height: 96px; border-bottom: var(--g-card-border); }
+.g-swatch-info { padding: 14px 16px 16px; font-size: 13px; line-height: 1.5; }
+.g-swatch-info b { display: block; font-size: 16px; }
+.g-swatch-info code { display: block; margin-top: 2px; font-family: var(--g-font-label); font-size: 13px; }
+.g-swatch-info span { display: block; margin-top: 8px; color: var(--g-mute); }
+
+/* ---------- 字型 ---------- */
+.g-fonts { display: grid; gap: var(--g-gutter); }
+.g-font-name { font-size: 15px; font-weight: 700; }
+.g-font-sample { font-size: 64px; line-height: 1.15; margin: 8px 0 12px; overflow-wrap: anywhere; }
+.g-font-use { font-size: 14px; color: var(--g-mute); }
+.g-type-row { display: grid; gap: 8px; padding: 20px 0; border-top: var(--g-line-soft); }
+.g-type-row:last-child { border-bottom: var(--g-line-soft); }
+.g-type-meta b { display: block; font-size: 15px; }
+.g-type-meta span { display: block; font-size: 13px; line-height: 1.5; color: var(--g-mute); }
+.g-type-sample { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---------- 格線與形狀 ---------- */
+.g-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; height: 96px; }
+.g-specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--g-gutter); margin-top: 24px; font-size: 14px; }
+.g-specs dt { color: var(--g-mute); }
+.g-specs dd { font-weight: 700; }
+.g-shapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--g-gutter); }
+.g-shape-box {
+  height: 88px; display: grid; place-content: center;
+  background: var(--g-surface); font-family: var(--g-font-label); font-size: 15px;
+}
+.g-shape-cap { margin-top: 12px; font-size: 13px; line-height: 1.5; color: var(--g-mute); }
+.g-shape-cap b { display: block; color: var(--g-ink); font-size: 14px; }
+
+/* ---------- 元件 ---------- */
+.g-demo { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; }
+.g-demo-2 { display: grid; gap: 32px var(--g-gutter); align-items: start; }
+
+/* ---------- 不做的事 ---------- */
+.g-donts { list-style: none; display: grid; gap: 20px var(--g-gutter); }
+.g-donts li { display: flex; gap: 14px; align-items: flex-start; }
+
+/* ---------- 頁尾 ---------- */
+.g-foot { border-top: var(--g-line); padding: 28px 0 48px; font-size: 14px; color: var(--g-mute); }
+
+/* ==========================================================
+   平板（761px 以上）
+   ========================================================== */
+@media (min-width: 761px) {
+  :root { --g-margin: 28px; --g-gutter: 24px; }
+  .g-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .g-head { padding: 64px 0 56px; }
+  .g-sec { padding: 56px 0 72px; }
+  .g-principles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-swatches { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .g-fonts, .g-demo-2, .g-donts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-type-row { grid-template-columns: 180px minmax(0, 1fr); gap: var(--g-gutter); align-items: center; }
+  .g-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g-shapes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* ==========================================================
+   桌機（1081px 以上）：區塊標題放左邊 3 欄，捲動時固定；內容放右邊 8 欄
+   ========================================================== */
+@media (min-width: 1081px) {
+  :root { --g-margin: 40px; }
+  .g-head { padding: 80px 0 64px; }
+  .g-head .g-grid { align-items: end; }
+  .g-head h1 { grid-column: 1 / 8; }
+  .g-head-intro { grid-column: 9 / 13; }
+  .g-sec-head { grid-column: 1 / 4; align-self: start; position: sticky; top: 32px; margin-bottom: 0; }
+  .g-sec-body { grid-column: 5 / 13; }
+}

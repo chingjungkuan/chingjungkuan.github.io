@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>慢慢 Manman｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   慢慢 Manman 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --paper: #F4EEDF;
+  --paper-2: #EBE3CF;
+  --pink: #FF5C8A;
+  --blue: #2B4BFF;
+  --mix: #6B2F8F;
+  --ink: #1B1B3A;
+  --mute: #5B5A78;
+  --line: rgba(43, 75, 255, .35);
+  --font: "Noto Sans TC", system-ui, sans-serif;
+  --font-num: "Space Grotesk", "Noto Sans TC", sans-serif;
+  --offset: 3px;
+  --dot: 5px;
+
+  /* 套進共用的規範頁骨架 */
+  --g-bg: var(--paper);
+  --g-surface: #FFF9EA;
+  --g-ink: var(--ink);
+  --g-mute: var(--mute);
+  --g-line: 2px solid var(--blue);
+  --g-line-soft: 1px dashed var(--line);
+  --g-font: var(--font);
+  --g-font-label: var(--font-num);
+  --g-card-border: 2px solid var(--blue);
+  --g-card-radius: 20px;
+  --g-card-shadow: none;
+}
+@media (min-width: 761px) {
+  :root { --offset: 4px; }
+}
+
+/* 紙張顆粒：整頁最上層的雜訊（跟網頁一樣） */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .9 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+}
+
+h1, h2, h3 { font-weight: 900; }
+.num { font-family: var(--font-num); font-feature-settings: "tnum"; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--blue); }
+.fake { font-size: 11px; color: var(--mute); border: 1px dashed var(--mute); padding: 1px 8px; border-radius: 99px; display: inline-block; letter-spacing: .04em; }
+.g-head h1 .l2 { display: block; color: var(--blue); }
+.g-no { font-size: 32px; font-weight: 700; line-height: 1; }
+.g-cols div { background: rgba(255, 92, 138, .1); border-inline: 1px solid rgba(255, 92, 138, .5); }
+.g-x { flex: none; width: 30px; height: 30px; display: grid; place-content: center; border-radius: 50%; border: 2px solid var(--blue); background: var(--pink); color: var(--ink); font-weight: 900; line-height: 1; }
+.g-donts b { display: block; font-weight: 900; }
+.g-donts span { font-size: 15px; color: var(--mute); }
+
+/* 疊印文字：粉紅層 + 藍層錯位 */
+.riso { position: relative; display: inline-block; color: var(--pink); mix-blend-mode: multiply; }
+.riso::after {
+  content: attr(data-t); position: absolute; left: var(--offset); top: var(--offset);
+  color: var(--blue); mix-blend-mode: multiply; pointer-events: none; white-space: nowrap;
+}
+/* 半色調網點 */
+.halftone-p { background: radial-gradient(circle, var(--pink) 28%, transparent 30%) 0 0 / var(--dot) var(--dot); }
+.halftone-b { background: radial-gradient(circle, var(--blue) 28%, transparent 30%) 0 0 / var(--dot) var(--dot); }
+
+/* 疊印示範：兩個圓錯開，重疊處變成第三色 */
+.m-print { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+.m-overlap { position: relative; width: 168px; height: 112px; }
+.m-overlap i { position: absolute; top: 0; width: 112px; height: 112px; border-radius: 50%; mix-blend-mode: multiply; }
+.m-overlap .p { left: 0; background: var(--pink); }
+.m-overlap .b { left: 56px; background: var(--blue); }
+.m-dots { width: 112px; height: 112px; border-radius: 50%; }
+.m-riso { font-size: 72px; font-weight: 900; line-height: 1.1; }
+.m-print-cap { margin-top: 8px; font-size: 13px; color: var(--mute); text-align: center; }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-size: clamp(48px, 9.2vw, 132px); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; }
+.s-h2 { font-size: clamp(30px, 4.6vw, 64px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+.s-h2 em { font-style: normal; color: var(--pink); background: linear-gradient(transparent 62%, rgba(43, 75, 255, .18) 62%); }
+.s-h3 { font-size: 20px; font-weight: 900; line-height: 1.4; }
+.s-body { font-size: 18px; line-height: 1.75; }
+.s-caption { font-size: 12px; color: var(--mute); }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  height: 56px; padding: 0 28px; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .02em; cursor: pointer;
+  background: var(--pink); color: var(--ink); border: 2px solid var(--blue); box-shadow: 5px 5px 0 var(--blue);
+  transition: transform .15s, box-shadow .15s; white-space: nowrap;
+}
+.btn:hover { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--blue); }
+.btn:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--blue); }
+.btn-small { height: 42px; padding: 0 20px; font-size: 14px; box-shadow: 3px 3px 0 var(--blue); }
+.m-pink { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; width: 100%; padding: 28px; background: var(--pink); border: 2px solid var(--blue); }
+.m-pink p { font-weight: 700; }
+.m-pink .btn { background: var(--paper); }
+
+.why-col { border: 2px solid var(--blue); border-radius: 20px; padding: 28px; background: var(--paper); position: relative; overflow: hidden; min-height: 340px; display: flex; flex-direction: column; }
+.why-big { font-family: var(--font-num); font-weight: 700; font-size: 84px; line-height: 1; color: var(--pink); mix-blend-mode: multiply; position: relative; z-index: 1; }
+.why-big small { position: relative; display: inline-block; font-size: 40px; margin-left: 4px; }
+/* 藍色那層：數字和小字單位各自疊印，兩層的字級才會一樣 */
+.why-big::after, .why-big small::after { content: attr(data-t); position: absolute; left: var(--offset); top: var(--offset); color: var(--blue); mix-blend-mode: multiply; z-index: -1; }
+.why-col h3 { margin-top: 16px; font-size: 20px; position: relative; z-index: 1; }
+.why-col p { margin-top: 8px; font-size: 15px; position: relative; z-index: 1; }
+.why-col .cite { margin-top: auto; padding-top: 20px; font-size: 12px; color: var(--mute); position: relative; z-index: 1; }
+.why-dots { position: absolute; right: -30px; bottom: -30px; width: 190px; height: 190px; border-radius: 50%; opacity: .35;
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 70%); mask-image: radial-gradient(circle, #000 20%, transparent 70%); }
+
+.warn { border: 2px solid var(--pink); border-radius: 16px; padding: 18px 20px; font-size: 14px; background: rgba(255, 92, 138, .1); }
+.warn b { color: var(--mix); }
+
+.tracker { background: #fff9ea; border: 2px solid var(--blue); border-radius: 24px; padding: 20px; box-shadow: 5px 5px 0 var(--pink); }
+.tracker-top { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed var(--line); padding-bottom: 16px; margin-bottom: 8px; gap: 12px; flex-wrap: wrap; }
+.tracker-top b { font-size: 20px; font-weight: 900; }
+.tracker-top span { font-size: 13px; color: var(--mute); }
+.t-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.t-row .t-name { grid-column: 1 / -1; }
+.t-row:last-of-type { border-bottom: 0; }
+.t-head { padding-top: 10px; }
+.t-head .t-name { display: none; }
+.t-head .d { text-align: center; font-family: var(--font-num); font-size: 12px; color: var(--blue); font-weight: 700; letter-spacing: .06em; }
+.t-name { display: flex; flex-direction: column; line-height: 1.35; }
+.t-name b { font-size: 16px; font-weight: 900; }
+.t-name small { font-size: 12px; color: var(--mute); }
+.cell { aspect-ratio: 1; border-radius: 50%; border: 2px dashed var(--blue); background: transparent; position: relative; display: grid; place-items: center; cursor: pointer; transition: background .15s, transform .15s; }
+.cell:hover { background: rgba(255, 92, 138, .14); transform: scale(1.06); }
+.cell:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.cell svg { width: 70%; height: 70%; opacity: 0; transform: scale(1.8) rotate(-20deg); transition: opacity .12s, transform .18s cubic-bezier(.3, 1.6, .5, 1); }
+.cell[aria-pressed="true"] { border-style: solid; background: rgba(43, 75, 255, .06); }
+.cell[aria-pressed="true"] svg { opacity: 1; transform: scale(1) rotate(var(--rot, -8deg)); }
+.tracker-foot { margin-top: 24px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.progress { flex: 1; min-width: 160px; height: 14px; border: 2px solid var(--blue); border-radius: 99px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 0; background: var(--pink); transition: width .3s; }
+
+@media (min-width: 761px) {
+  .why-big { font-size: 104px; }
+  .m-riso { font-size: 96px; }
+  .tracker { padding: 32px; box-shadow: 8px 8px 0 var(--pink); }
+  .t-row { grid-template-columns: 148px repeat(7, 1fr); gap: 10px; }
+  .t-row .t-name { grid-column: auto; }
+  .t-head .t-name { display: flex; }
+}
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="label">STYLE GUIDE</span></div>
+    <h1><span class="riso" data-t="慢慢 Manman">慢慢 Manman</span><span class="l2">設計規範</span></h1>
+    <p class="g-head-intro">Risograph 復古印刷：只用粉紅和藍兩個專色，加上套印錯位、半色調網點和紙張顆粒，看起來像一張剛印好的小誌。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>Risograph 復古印刷</span><span><b>產業｜</b>高齡貓居家觀察</span><span><b>字型｜</b>Noto Sans TC・Space Grotesk</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">01 PRINCIPLES</span>
+      <h2>設計原則</h2>
+      <p>這個風格靠這三件事撐起來。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="g-no riso num" data-t="01">01</span>
+          <h3>只用兩個專色</h3>
+          <p>粉紅和藍。第三色紫是兩色疊印出來的，不另外加色。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no riso num" data-t="02">02</span>
+          <h3>像真的印刷品</h3>
+          <p>紙色底、粗邊框、不模糊的硬陰影，加上半色調網點和紙張顆粒，不用漸層。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no riso num" data-t="03">03</span>
+          <h3>形狀圓、正文用墨色</h3>
+          <p>圓角偏大，呼應腳印、水碗、砂團。粉紅只給大字和色塊，正文一律用深墨色。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">02 COLOR</span>
+      <h2>色彩</h2>
+      <p>兩個專色疊在紙色上。紫色不是另外調的，是粉紅和藍重疊後自然出現的。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FF5C8A"></div><div class="g-swatch-info"><b>螢光粉紅</b><code>#FF5C8A</code><span>專色 1：主按鈕、大數字、CTA 色帶</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#2B4BFF"></div><div class="g-swatch-info"><b>孔版藍</b><code>#2B4BFF</code><span>專色 2：邊框、陰影、標籤、觀察項區塊</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#6B2F8F"></div><div class="g-swatch-info"><b>疊印紫</b><code>#6B2F8F</code><span>兩色疊出的第三色，只用在警示標題</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#F4EEDF"></div><div class="g-swatch-info"><b>紙色</b><code>#F4EEDF</code><span>頁面背景</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#1B1B3A"></div><div class="g-swatch-info"><b>墨色</b><code>#1B1B3A</code><span>正文、深色區塊、Footer</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">中性色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#EBE3CF"></div><div class="g-swatch-info"><b>深紙色</b><code>#EBE3CF</code><span>交替的區塊背景</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFF9EA"></div><div class="g-swatch-info"><b>卡片底</b><code>#FFF9EA</code><span>觀察卡、檢查清單</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#5B5A78"></div><div class="g-swatch-info"><b>次要灰</b><code>#5B5A78</code><span>次要文字、來源註記</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">03 TYPE</span>
+      <h2>字型</h2>
+      <p>標題用 900 字重的黑體，大字常常疊印成粉紅加藍。會隨螢幕縮放的大字，上限對齊 1440px 寬的畫面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Noto Sans TC</p>
+          <p class="g-font-sample" style="font-weight:900">慢慢</p>
+          <p class="g-font-use">中文標題與內文・400／500／700／900</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Space Grotesk</p>
+          <p class="g-font-sample num" style="font-weight:700">D1–D7</p>
+          <p class="g-font-use">數字與英文・500／700</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>900・132px・行高 1.02</span><span>Hero 主標，第一行疊印</span></div>
+          <p class="g-type-sample s-display"><span class="riso" data-t="慢慢看，">慢慢看，</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Stat</b><span>Space Grotesk・700・104px</span><span>大數字，粉紅加藍疊印</span></div>
+          <div class="g-type-sample"><div class="why-big num" data-t="40">40<small data-t="%">%</small></div></div>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>900・64px・行高 1.15</span><span>區塊標題，關鍵字粉紅加藍色底線</span></div>
+          <p class="g-type-sample s-h2">一張卡、<em>3 件事</em>、7 天</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>900・20px・行高 1.4</span><span>卡片標題</span></div>
+          <p class="g-type-sample s-h3">不用量、不用算，只要「有看到」</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Body Large</b><span>400・18px・行高 1.75</span><span>Hero 副標</span></div>
+          <p class="g-type-sample s-body">每天花 1 分鐘，記下 3 件小事，看診那天，你手上就有答案。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Label</b><span>700・12px・字距 0.12em</span><span>區塊編號，一律藍色</span></div>
+          <p class="g-type-sample label">02 觀察卡</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Caption</b><span>400・12px</span><span>來源註記</span></div>
+          <p class="g-type-sample s-caption">來源：AAHA/AAFP 2021 貓生命階段指引</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">04 GRID &amp; SHAPE</span>
+      <h2>格線與形狀</h2>
+      <p>邊框一律 2px 藍線，圓角偏大。陰影都是不模糊的硬陰影。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">格線</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <dl class="g-specs">
+            <div><dt>欄數</dt><dd>桌機 12 欄・手機 4 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・20px</dd></div>
+            <div><dt>欄間距</dt><dd>24px・手機 12px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>120・88・64px</dd></div>
+            <div><dt>斷點</dt><dd>1080px・760px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">圓角</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:99px">Pill</div><p class="g-shape-cap"><b>Radius Pill</b>按鈕、進度條、標籤</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:24px">24</div><p class="g-shape-cap"><b>Radius L</b>觀察卡</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:20px">20</div><p class="g-shape-cap"><b>Radius M</b>一般卡片、檢查清單</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:16px">16</div><p class="g-shape-cap"><b>Radius S</b>警示框</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">邊框與陰影</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:2px dashed #2B4BFF;border-radius:20px">2px</div><p class="g-shape-cap"><b>虛線框</b>還沒蓋章的格子、分隔線</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:99px;box-shadow:3px 3px 0 #2B4BFF">3px</div><p class="g-shape-cap"><b>Shadow S</b>導覽列小按鈕</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:99px;box-shadow:5px 5px 0 #2B4BFF">5px</div><p class="g-shape-cap"><b>Shadow</b>按鈕</p></div>
+          <div><div class="g-shape-box" style="border:2px solid #2B4BFF;border-radius:24px;box-shadow:8px 8px 0 #FF5C8A">8px</div><p class="g-shape-cap"><b>Shadow Card</b>觀察卡，唯一的粉紅陰影</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">05 COMPONENTS</span>
+      <h2>元件</h2>
+      <p>挑出最能代表這個風格的幾個。按鈕和觀察卡都可以直接點點看。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">印刷效果</p>
+        <div class="m-print">
+          <div><div class="m-overlap" aria-hidden="true"><i class="p"></i><i class="b"></i></div><p class="m-print-cap">疊印出第三色</p></div>
+          <div><div class="m-dots halftone-p" aria-hidden="true"></div><p class="m-print-cap">粉紅網點</p></div>
+          <div><div class="m-dots halftone-b" aria-hidden="true"></div><p class="m-print-cap">藍網點</p></div>
+          <div><p class="m-riso"><span class="riso" data-t="慢慢">慢慢</span></p><p class="m-print-cap">套印錯位 4px</p></div>
+        </div>
+        <p class="g-note">粉紅層和藍層用色彩增值疊在一起，故意錯開 4px（手機 3px），做出套印誤差；整頁最上層再鋪一層紙張顆粒。</p>
+      </div>
+      <div>
+        <p class="g-sub">按鈕</p>
+        <div class="g-demo">
+          <button class="btn" type="button">領取 7 天觀察卡 <span aria-hidden="true">→</span></button>
+          <button class="btn btn-small" type="button">領取觀察卡</button>
+          <div class="m-pink">
+            <p>粉紅色帶上的按鈕改成紙色</p>
+            <button class="btn" type="button">領取 7 天觀察卡 <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <p class="g-note">滑過往右下移 3px、陰影縮成 2px；按下去移 5px、陰影歸零。</p>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">數據卡</p>
+          <article class="why-col">
+            <div class="why-big num" data-t="10">10<small data-t="+">+</small></div>
+            <h3>10 歲起，就是高齡貓</h3>
+            <p>美國動物醫院協會（AAHA）與貓科獸醫協會（AAFP）把 7–10 歲分為成熟成貓，10 歲以上算高齡。</p>
+            <div class="cite">來源：AAHA/AAFP 2021 貓生命階段指引</div>
+            <div class="why-dots halftone-p"></div>
+          </article>
+        </div>
+        <div>
+          <p class="g-sub">警示框與標籤</p>
+          <div class="warn"><b>提醒：</b>慢慢的觀察卡只是紀錄工具，不是診斷。貓如果突然不吃、不喝或不上廁所，請直接聯絡獸醫，不要等 7 天。</div>
+          <p class="g-note">所有醫療免責說明都放在警示框裡，「提醒：」用疊印紫。</p>
+          <div class="g-demo" style="margin-top:20px"><span class="label">02 觀察卡</span><span class="fake">品牌設定</span></div>
+          <p class="g-note">藍色小字是區塊編號；虛線的「品牌設定」專門標出虛構的內容。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">觀察卡</p>
+        <div class="tracker">
+          <div class="tracker-top"><b>慢慢 7 天觀察卡</b><span>有看到就蓋章，不用寫字</span></div>
+          <div class="t-row t-head" aria-hidden="true">
+            <div class="t-name"></div>
+            <div class="d">D1</div><div class="d">D2</div><div class="d">D3</div><div class="d">D4</div><div class="d">D5</div><div class="d">D6</div><div class="d">D7</div>
+          </div>
+          <div class="t-row" data-row="0"><div class="t-name"><b>喝水</b><small>水碗見底的速度</small></div></div>
+          <div class="t-row" data-row="1"><div class="t-name"><b>砂盆</b><small>砂團的大小與多寡</small></div></div>
+          <div class="t-row" data-row="2"><div class="t-name"><b>胃口</b><small>吃得跟平常比</small></div></div>
+          <div class="tracker-foot">
+            <div class="progress" role="progressbar" aria-label="完成進度" aria-valuemin="0" aria-valuemax="21" aria-valuenow="0"><i></i></div>
+            <span class="num" style="font-weight:700"><span data-done>0</span> / 21</span>
+          </div>
+        </div>
+        <p class="g-note">點一下格子就蓋一枚腳印章，每格的角度都不一樣，像真的手蓋上去。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">06 DON'TS</span>
+      <h2>不做的事</h2>
+      <p>風格最容易跑掉的地方，先講清楚不做什麼。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不加第三個顏色</b><span>紫色只能來自粉紅和藍的疊印，不另外調色。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用漸層、不用模糊陰影</b><span>印刷感靠網點、紙張顆粒和硬陰影。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不畫貓的臉、身體或剪影</b><span>只用腳印、水碗、砂團、飯碗這些「痕跡」。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>粉紅不用在正文</b><span>小字一律深墨色，粉紅只給大字、色塊和圖形。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 9 章，還記錄了 13 個元件的尺寸、互動狀態、手機版規則，以及動態和文案規則。</div>
+</footer>
+
+<script>
+// 觀察卡：點格子蓋腳印章（跟網頁同一段程式，簡化掉回饋文字）
+var PAW = '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#FF5C8A" stroke="#2B4BFF" stroke-width="1.5"><ellipse cx="16" cy="21" rx="7" ry="6"/><ellipse cx="6" cy="14" rx="2.8" ry="3.6"/><ellipse cx="12" cy="8" rx="2.8" ry="3.8"/><ellipse cx="20" cy="8" rx="2.8" ry="3.8"/><ellipse cx="26" cy="14" rx="2.8" ry="3.6"/></g></svg>';
+var names = ['喝水', '砂盆', '胃口'];
+var doneEl = document.querySelector('[data-done]');
+var bar = document.querySelector('.progress');
+function update() {
+  var n = document.querySelectorAll('.cell[aria-pressed="true"]').length;
+  doneEl.textContent = n;
+  bar.firstElementChild.style.width = (n / 21 * 100) + '%';
+  bar.setAttribute('aria-valuenow', n);
+}
+document.querySelectorAll('.t-row[data-row]').forEach(function (row) {
+  var r = +row.dataset.row;
+  for (var d = 1; d <= 7; d++) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cell'; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', names[r] + ' 第 ' + d + ' 天');
+    b.style.setProperty('--rot', ((d * 37 + r * 19) % 31 - 15) + 'deg');
+    b.innerHTML = PAW;
+    b.addEventListener('click', function () {
+      this.setAttribute('aria-pressed', this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      update();
+    });
+    row.appendChild(b);
+  }
+});
+</script>
+
+</body>
+</html>

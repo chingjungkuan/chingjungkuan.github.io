@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>站穩 Firmstep｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   站穩 Firmstep 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --bg: #FFF6DC;
+  --yellow: #FFD23F;
+  --coral: #FF6B4A;
+  --mint: #8FE3C0;
+  --ink: #111111;
+  --white: #FFFFFF;
+  --mute: #4A4A4A;
+  --font: "Noto Sans TC", system-ui, sans-serif;
+  --font-num: "Archivo Black", "Noto Sans TC", sans-serif;
+  --border: 3px;
+  --shadow: 4px 4px 0 var(--ink);
+  --shadow-lg: 6px 6px 0 var(--ink);
+  --r: 14px;
+
+  /* 套進共用的規範頁骨架 */
+  --g-bg: var(--bg);
+  --g-surface: var(--white);
+  --g-ink: var(--ink);
+  --g-mute: var(--mute);
+  --g-line: var(--border) solid var(--ink);
+  --g-line-soft: 2px dashed var(--ink);
+  --g-font: var(--font);
+  --g-font-label: var(--font-num);
+  --g-card-border: var(--border) solid var(--ink);
+  --g-card-radius: var(--r);
+  --g-card-shadow: var(--shadow);
+}
+@media (min-width: 761px) {
+  :root { --shadow: 6px 6px 0 var(--ink); --shadow-lg: 10px 10px 0 var(--ink); }
+}
+
+h1, h2, h3 { font-weight: 900; }
+.num { font-family: var(--font-num); font-weight: 400; letter-spacing: -.01em; }
+.g-head h1 mark, .s-display mark {
+  background: var(--yellow); color: var(--ink); padding: 0 .12em;
+  border: var(--border) solid var(--ink); box-shadow: var(--shadow);
+  display: inline-block; transform: rotate(-1.5deg); margin: .06em 0;
+}
+.g-no { font-size: 28px; color: var(--coral); -webkit-text-stroke: 2px var(--ink); line-height: 1; }
+.g-cols div { background: rgba(255, 107, 74, .14); border-inline: 1px solid rgba(255, 107, 74, .5); }
+.g-x {
+  flex: none; width: 32px; height: 32px; display: grid; place-content: center;
+  background: var(--coral); border: var(--border) solid var(--ink); border-radius: 8px;
+  font-weight: 900; line-height: 1;
+}
+.g-donts b { display: block; font-weight: 900; }
+.g-donts span { font-size: 15px; color: var(--mute); }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-size: clamp(40px, 7.6vw, 109px); line-height: 1.08; font-weight: 900; letter-spacing: -.02em; }
+.s-h2 { font-size: clamp(30px, 4.8vw, 68px); line-height: 1.15; font-weight: 900; letter-spacing: -.01em; }
+.s-h2 em { font-style: normal; background: var(--yellow); padding: 0 .1em; }
+.s-h3 { font-size: 23px; line-height: 1.4; font-weight: 900; }
+.s-body { font-size: 17px; line-height: 1.75; }
+.s-caption { font-size: 13px; color: var(--mute); }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.label { display: inline-block; font-family: var(--font-num); font-size: 13px; letter-spacing: .08em; background: var(--ink); color: var(--bg); padding: 2px 12px; border-radius: 99px; }
+.fake { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--white); border: 2px dashed var(--ink); border-radius: 99px; padding: 0 10px; line-height: 1.6; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 60px; padding: 0 30px; border-radius: var(--r);
+  font: inherit; font-size: 18px; font-weight: 900; letter-spacing: .02em; cursor: pointer;
+  background: var(--yellow); color: var(--ink);
+  border: var(--border) solid var(--ink); box-shadow: var(--shadow);
+  transition: transform .12s, box-shadow .12s, background .12s;
+}
+.btn:hover { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+.btn:focus-visible, .tap:focus-visible { outline: 4px solid var(--coral); outline-offset: 3px; }
+.btn-white { background: var(--white); }
+.btn-small { min-height: 46px; padding: 0 20px; font-size: 15px; box-shadow: 4px 4px 0 var(--ink); }
+.btn[disabled] { background: #ddd; color: #777; cursor: not-allowed; box-shadow: none; transform: none; }
+
+.card { background: var(--white); border: var(--border) solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow); padding: 28px; display: flex; flex-direction: column; }
+.stat { font-size: 84px; line-height: 1; color: var(--ink); margin-bottom: 14px; }
+.stat sup { font-size: .42em; vertical-align: top; position: relative; top: .1em; }
+.stat .c { color: var(--coral); -webkit-text-stroke: 3px var(--ink); }
+.card h3 { font-size: 23px; line-height: 1.4; margin-bottom: 8px; }
+.card p { font-size: 16px; }
+.src { margin-top: auto; padding-top: 18px; font-size: 13px; color: var(--mute); }
+
+.tap {
+  width: 100%; min-height: 112px; border: var(--border) solid var(--ink); border-radius: 20px;
+  background: var(--yellow); box-shadow: var(--shadow); font: inherit; font-weight: 900; font-size: 24px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.3;
+  cursor: pointer; transition: transform .08s, box-shadow .08s, background .12s;
+  user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.tap small { font-size: 15px; font-weight: 700; }
+.tap:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); background: var(--coral); }
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding-top: 6px; }
+.day { border: 2px solid var(--ink); border-radius: 8px; background: var(--white); text-align: center; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.day .num { font-size: 11px; }
+.day .dn { font-weight: 900; font-size: 15px; }
+.day.on { background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); transform: translateY(-4px); }
+.day .what { display: none; font-size: 13px; font-weight: 700; line-height: 1.4; padding: 0 4px; }
+.day:not(.on) .what { color: var(--mute); font-weight: 400; }
+
+@media (min-width: 761px) {
+  .stat { font-size: 104px; }
+  .tap { min-height: 128px; font-size: 32px; }
+  .days { gap: 10px; }
+  .day { border-width: var(--border); border-radius: var(--r); padding: 10px 0 14px; min-height: 140px; }
+  .day .num { font-size: 15px; }
+  .day .dn { font-size: 20px; }
+  .day .what { display: block; }
+  .day.on { box-shadow: var(--shadow); transform: translateY(-6px); }
+}
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="label">STYLE GUIDE</span></div>
+    <h1>站穩 Firmstep<br><mark>設計規範</mark></h1>
+    <p class="g-head-intro">新粗獷主義：3px 粗黑框、不模糊的硬陰影、四色平塗。字大、按鈕大，一眼就看得出哪裡能按。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>新粗獷主義 Neo-brutalism</span><span><b>產業｜</b>社區肌力與平衡課</span><span><b>字型｜</b>Noto Sans TC・Archivo Black</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">01 PRINCIPLES</span>
+      <h2>設計原則</h2>
+      <p>這個風格靠這三件事撐起來。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="g-no num">01</span>
+          <h3>粗框、硬陰影</h3>
+          <p>卡片和按鈕都是 3px 墨黑框，陰影往右下偏移、完全不模糊。不用漸層，也不用柔和陰影。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">02</span>
+          <h3>四色，各有任務</h3>
+          <p>暖黃、珊瑚紅、薄荷綠、墨黑，配奶油白底。每個顏色只負責一件事，不拿來裝飾。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">03</span>
+          <h3>大字、大按鈕</h3>
+          <p>標題用 900 字重的超大字，內文 17px 以上；測驗按鈕高 128px，單手就能按。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">02 COLOR</span>
+      <h2>色彩</h2>
+      <p>四個主色加奶油白底，另外兩個中性色只用在卡片底和次要文字。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFF6DC"></div><div class="g-swatch-info"><b>奶油白</b><code>#FFF6DC</code><span>頁面背景</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFD23F"></div><div class="g-swatch-info"><b>暖黃</b><code>#FFD23F</code><span>主按鈕、「為什麼」區塊、上課日</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FF6B4A"></div><div class="g-swatch-info"><b>珊瑚紅</b><code>#FF6B4A</code><span>大數字、按下去的狀態、品牌故事區塊</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#8FE3C0"></div><div class="g-swatch-info"><b>薄荷綠</b><code>#8FE3C0</code><span>正向的測驗結果、「三堂課」區塊</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#111111"></div><div class="g-swatch-info"><b>墨黑</b><code>#111111</code><span>文字、所有邊框和陰影、Footer</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">中性色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FFFFFF"></div><div class="g-swatch-info"><b>白</b><code>#FFFFFF</code><span>卡片底</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#4A4A4A"></div><div class="g-swatch-info"><b>灰</b><code>#4A4A4A</code><span>次要文字、來源註記</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">03 TYPE</span>
+      <h2>字型</h2>
+      <p>標題一律 900 字重，跟內文拉開對比。會隨螢幕縮放的大字，上限對齊 1440px 寬的畫面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Noto Sans TC</p>
+          <p class="g-font-sample" style="font-weight:900">站穩</p>
+          <p class="g-font-use">中文標題與內文・400／500／700／900</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Archivo Black</p>
+          <p class="g-font-sample num">1/4 SEC</p>
+          <p class="g-font-use">大數字與英文標籤・400</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>900・109px・行高 1.08</span><span>Hero 主標</span></div>
+          <p class="g-type-sample s-display">知道你的<mark>腿力</mark></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>900・68px・行高 1.15</span><span>區塊標題</span></div>
+          <p class="g-type-sample s-h2">現在就試：<em>30 秒</em></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Stat</b><span>Archivo Black・104px</span><span>大數字，珊瑚紅加 3px 黑描邊</span></div>
+          <p class="g-type-sample stat num"><span class="c">1/4</span><sup>+</sup></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>900・23px・行高 1.4</span><span>卡片標題</span></div>
+          <p class="g-type-sample s-h3">65 歲以上的人，每年有超過四分之一會跌倒</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Body</b><span>400・17px・行高 1.75</span><span>一般內文</span></div>
+          <p class="g-type-sample s-body">一張椅子、一支碼表。30 秒內能完整站起來幾次，就是你今天的腿力數字。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Label</b><span>Archivo Black・13px・字距 0.08em</span><span>區塊編號</span></div>
+          <p class="g-type-sample"><span class="label">02 TEST</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Caption</b><span>400・13px</span><span>來源註記</span></div>
+          <p class="g-type-sample s-caption">來源：CDC，Facts About Older Adult Falls</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">04 GRID &amp; SHAPE</span>
+      <h2>格線與形狀</h2>
+      <p>版面都對在 12 欄網格上。陰影一律是純黑、不模糊的硬陰影。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">格線</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <dl class="g-specs">
+            <div><dt>欄數</dt><dd>桌機 12 欄・手機 4 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・20px</dd></div>
+            <div><dt>欄間距</dt><dd>24px・手機 12px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>112・84・64px</dd></div>
+            <div><dt>斷點</dt><dd>1080px・760px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">圓角</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:14px">14</div><p class="g-shape-cap"><b>Radius S</b>按鈕、卡片、輸入框</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:20px">20</div><p class="g-shape-cap"><b>Radius L</b>測驗大按鈕</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:28px">28</div><p class="g-shape-cap"><b>Radius XL</b>Hero 色塊、測驗卡</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:99px">Pill</div><p class="g-shape-cap"><b>Round</b>編號圓、貼紙、標籤</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">邊框與陰影</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:3px dashed #111;border-radius:14px">3px</div><p class="g-shape-cap"><b>虛線框</b>「需要的東西」提示框</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:14px;box-shadow:4px 4px 0 #111">4px</div><p class="g-shape-cap"><b>Shadow S</b>導覽列小按鈕</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:14px;box-shadow:6px 6px 0 #111">6px</div><p class="g-shape-cap"><b>Shadow</b>按鈕、卡片、貼紙</p></div>
+          <div><div class="g-shape-box" style="border:3px solid #111;border-radius:14px;box-shadow:10px 10px 0 #111">10px</div><p class="g-shape-cap"><b>Shadow L</b>Hero 色塊、測驗卡</p></div>
+        </div>
+        <p class="g-note">手機版陰影縮成 4px 和 6px，粗框維持 3px。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">05 COMPONENTS</span>
+      <h2>元件</h2>
+      <p>挑出最能代表這個風格的幾個。按鈕可以直接點點看。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">按鈕</p>
+        <div class="g-demo">
+          <button class="btn" type="button">預約免費腿力檢測 →</button>
+          <button class="btn btn-white" type="button">先在這頁玩玩看</button>
+          <button class="btn btn-small" type="button">預約免費檢測</button>
+          <button class="btn btn-white" type="button" disabled>要用手撐（記 0）</button>
+        </div>
+        <p class="g-note">滑過往右下移 3px、陰影縮成 3px；按下去移 6px、陰影歸零，像真的把按鈕壓下去。</p>
+      </div>
+      <div>
+        <p class="g-sub">標籤</p>
+        <div class="g-demo">
+          <span class="label">02 TEST</span>
+          <span class="fake">品牌設定</span>
+        </div>
+        <p class="g-note">黑底標籤是區塊編號；虛線框的「品牌設定」專門標出虛構的內容。</p>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">數據卡</p>
+          <article class="card">
+            <div class="stat num"><span class="c">1/4</span><sup>+</sup></div>
+            <h3>65 歲以上的人，每年有超過四分之一會跌倒</h3>
+            <p>跌倒不是少數人的事。知道自己的腿力在哪，就是預防的第一步。</p>
+            <p class="src">來源：CDC，Facts About Older Adult Falls</p>
+          </article>
+        </div>
+        <div>
+          <p class="g-sub">測驗大按鈕</p>
+          <button class="tap" type="button">站起來一次，就按一下<small>按住看看</small></button>
+          <p class="g-note">高 128px，按下去下沉 6px、變成珊瑚紅。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">每週課表</p>
+        <div class="days" role="list" aria-label="每週課表">
+          <div class="day on" role="listitem"><span class="num">MON</span><span class="dn">一</span><span class="what">椅子肌力班</span></div>
+          <div class="day" role="listitem"><span class="num">TUE</span><span class="dn">二</span><span class="what">自己動一動</span></div>
+          <div class="day on" role="listitem"><span class="num">WED</span><span class="dn">三</span><span class="what">平衡班</span></div>
+          <div class="day" role="listitem"><span class="num">THU</span><span class="dn">四</span><span class="what">自己動一動</span></div>
+          <div class="day on" role="listitem"><span class="num">FRI</span><span class="dn">五</span><span class="what">步伐班</span></div>
+          <div class="day" role="listitem"><span class="num">SAT</span><span class="dn">六</span><span class="what">休息</span></div>
+          <div class="day" role="listitem"><span class="num">SUN</span><span class="dn">日</span><span class="what">休息</span></div>
+        </div>
+        <p class="g-note">上課日是黃底加硬陰影、往上浮 6px，休息日白底灰字。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">06 DON'TS</span>
+      <h2>不做的事</h2>
+      <p>風格最容易跑掉的地方，先講清楚不做什麼。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用漸層、不用模糊陰影</b><span>陰影都是純黑、往右下偏移的硬陰影。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不放人像、人形或剪影</b><span>椅子是全頁唯一的視覺主角，圖形用平塗色加粗黑描邊。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不出現「老」「銀髮」「高齡」</b><span>也不用恐嚇式的說法，語氣像朋友。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不放沒有來源的醫療資訊</b><span>每則事實都標來源，測驗結果註明「不是診斷」。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 9 章，還記錄了 13 個元件的尺寸、互動狀態、手機版規則，以及動態和文案規則。</div>
+</footer>
+
+</body>
+</html>

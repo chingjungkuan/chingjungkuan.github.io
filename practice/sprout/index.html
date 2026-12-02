@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>萌牙兒童牙醫｜第一次看牙，可以從好奇開始</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Huninn&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   ========================================================== */
+:root {
+  --bg: #FFF3E6;                 /* 頁面底色：奶油杏 */
+  --bg-deep: #FBE6D2;            /* 交錯區塊底色 */
+  --surface: #FFFBF6;            /* 卡片底色 */
+  --ink: #2E2A47;                /* 主文字：深靛 */
+  --mute: #5F5A78;               /* 次要文字 */
+  --line: rgba(46, 42, 71, .12); /* 細分隔線 */
+
+  --coral: #FF9573;              /* 主色：珊瑚（主按鈕、重點） */
+  --coral-deep: #F47B57;         /* 主色 hover */
+  --mint: #A6E0CC;               /* 輔助色：薄荷 */
+  --mint-deep: #4FAE8E;          /* 薄荷深：圖示、狀態點 */
+  --butter: #FFDD80;             /* 輔助色：奶油黃 */
+  --sky: #AFD6F6;                /* 輔助色：天空藍 */
+  --lilac: #D4C3F7;              /* 輔助色：淡紫 */
+  --lilac-soft: #EEE6FF;         /* 給孩子看的區塊底色 */
+
+  /* 黏土陰影：外陰影＋下方暗部＋上方高光，全站只用這 3 種 */
+  --clay-lg: 0 26px 40px -20px rgba(122, 74, 42, .40), inset 0 -10px 18px rgba(46, 42, 71, .09), inset 0 10px 18px rgba(255, 255, 255, .85);
+  --clay-sm: 0 12px 20px -10px rgba(122, 74, 42, .42), inset 0 -5px 10px rgba(46, 42, 71, .12), inset 0 5px 10px rgba(255, 255, 255, .8);
+  --clay-press: inset 0 6px 12px rgba(46, 42, 71, .14), inset 0 -4px 8px rgba(255, 255, 255, .9);
+
+  --font: "Fredoka", "Huninn", "Noto Sans TC", system-ui, sans-serif;
+
+  --r-xl: 48px;                  /* 大面板 */
+  --r-lg: 32px;                  /* 卡片 */
+  --r-md: 20px;                  /* 小卡、輸入框 */
+  --r-pill: 999px;               /* 按鈕、標籤 */
+
+  --margin: 40px;                /* 頁面左右邊界 */
+  --gutter: 20px;                /* 欄間距 */
+  --max: 1440px;                 /* 內容最大寬度；大字 clamp() 上限都設在 1440 寬時的大小 */
+  --section-space: 120px;        /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.75; font-synthesis-weight: none; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+h1, h2, h3 { font-weight: 400; } /* 圓體只有一種粗細，靠字級拉層級，不用假粗體 */
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.nw { white-space: nowrap; }
+.fine { font-size: 13px; line-height: 1.7; color: var(--mute); }
+.fine a { text-decoration: underline; text-underline-offset: 3px; }
+.ico { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* ---------- 標籤 ---------- */
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 10px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--clay-sm); font-size: 14px; line-height: 1.4; }
+.eyebrow i { width: 10px; height: 10px; border-radius: 50%; background: var(--mint-deep); }
+.eyebrow.for-kid { background: var(--butter); }
+.eyebrow.for-kid i { background: var(--coral-deep); }
+
+/* ---------- 按鈕 ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 30px; border-radius: var(--r-pill); font-size: 17px; font-weight: 600; white-space: nowrap; box-shadow: var(--clay-sm); transition: transform .2s, box-shadow .2s, background .2s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(1px); box-shadow: var(--clay-press); }
+.btn-coral { background: var(--coral); }
+.btn-coral:hover { background: var(--coral-deep); }
+.btn-soft { background: var(--surface); }
+.btn-sm { height: 44px; padding: 0 20px; font-size: 15px; }
+.btn .arrow { font-family: "Fredoka", sans-serif; }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 30; padding: 14px 0; background: rgba(255, 243, 230, .86); backdrop-filter: blur(10px); }
+.nav-in { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 10px 0 16px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--clay-sm); }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark { width: 40px; }
+.logo b { font-size: 22px; font-weight: 400; letter-spacing: .06em; }
+.logo small { font-size: 13px; font-weight: 500; color: var(--mute); letter-spacing: .02em; }
+.menu { display: flex; gap: 30px; font-size: 15px; }
+.menu a { color: var(--mute); transition: color .2s; }
+.menu a:hover { color: var(--ink); }
+.nav-cta { display: flex; align-items: center; gap: 10px; }
+.menu-toggle { display: none; height: 44px; padding: 0 18px; border-radius: var(--r-pill); background: var(--bg); box-shadow: var(--clay-press); font-size: 15px; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 56px 0 var(--section-space); }
+.hero .grid { align-items: center; }
+.hero-copy { grid-column: 1 / 7; }
+.hero h1 { font-size: clamp(40px, 5.4vw, 77px); line-height: 1.2; letter-spacing: .01em; margin: 26px 0 24px; }
+.hl { display: inline-block; padding: 0 .2em; margin: 0 .04em; border-radius: .32em; background: var(--butter); box-shadow: var(--clay-sm); line-height: 1.25; }
+.lead { font-size: 19px; color: var(--mute); max-width: 27em; margin-bottom: 36px; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 40px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; }
+.chips li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--bg); box-shadow: var(--clay-press); font-size: 15px; line-height: 1.4; }
+.chips li::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mint-deep); }
+
+.hero-art { grid-column: 7 / 13; position: relative; aspect-ratio: 1 / .92; }
+.stage { position: absolute; inset: 8% 3% 5% 7%; border-radius: 46% 54% 50% 50% / 52% 44% 56% 48%; background: radial-gradient(120% 90% at 30% 20%, #C6EDDF 0%, var(--mint) 60%, #93D6BF 100%); box-shadow: var(--clay-lg); }
+.obj { position: absolute; }
+.obj-chair { left: 20%; top: 26%; width: 58%; }
+.obj-lamp { left: 50%; top: 2%; width: 30%; animation: bob 5s ease-in-out infinite; }
+.obj-brush { left: -3%; top: 2%; width: 31%; animation: bob 6s ease-in-out infinite .6s; }
+.obj-mirror { right: -3%; top: 46%; width: 25%; animation: bob 5.5s ease-in-out infinite 1.2s; }
+.obj-star { right: 5%; top: 6%; width: 17%; animation: spin 9s ease-in-out infinite; }
+.bubble { position: absolute; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 18%, rgba(255, 255, 255, .55) 40%, rgba(255, 255, 255, .15) 72%); box-shadow: 0 10px 16px -10px rgba(122, 74, 42, .35); }
+.b1 { width: 6%; aspect-ratio: 1; left: 14%; top: 58%; }
+.b2 { width: 4%; aspect-ratio: 1; left: 40%; top: 20%; }
+.b3 { width: 8%; aspect-ratio: 1; right: 18%; bottom: 10%; }
+.note { position: absolute; display: flex; align-items: center; gap: 10px; padding: 12px 18px 12px 12px; border-radius: var(--r-md); background: var(--surface); box-shadow: var(--clay-sm); font-size: 15px; line-height: 1.45; }
+.note b { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; font-size: 13px; font-weight: 400; }
+.note-a { left: 0; bottom: 4%; }
+.note-a b { background: var(--butter); }
+@keyframes bob { 50% { transform: translateY(-10px); } }
+@keyframes spin { 50% { transform: rotate(14deg) scale(1.05); } }
+
+/* ---------- 區塊標題 ---------- */
+.sec { padding: var(--section-space) 0; }
+.sec-head { align-items: end; margin-bottom: 48px; }
+.sec-head .eyebrow { grid-column: 1 / -1; justify-self: start; margin-bottom: 6px; }
+.sec-head h2 { grid-column: 1 / 7; font-size: clamp(30px, 3.6vw, 51px); line-height: 1.3; }
+.sec-head p { grid-column: 8 / 13; color: var(--mute); }
+
+/* ---------- 補助查詢 ---------- */
+.free { background: var(--bg-deep); border-radius: var(--r-xl) var(--r-xl) 0 0; }
+.free-panel { padding: 48px; border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--clay-lg); }
+.free-panel .grid { align-items: start; }
+.free-form { grid-column: 1 / 6; }
+.free-form h3 { font-size: clamp(24px, 2.2vw, 31px); line-height: 1.35; margin-bottom: 10px; }
+.free-form > p { color: var(--mute); margin-bottom: 28px; }
+.field-label { display: block; font-size: 15px; margin-bottom: 10px; }
+.date-box { display: flex; align-items: center; gap: 12px; padding: 0 22px; height: 68px; border-radius: var(--r-md); background: var(--bg); box-shadow: var(--clay-press); }
+.date-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-family: "Fredoka", sans-serif; font-size: 24px; font-weight: 500; }
+.date-box:focus-within { outline: 3px solid var(--coral); outline-offset: 3px; }
+.age-out { margin: 14px 0 22px; font-size: 15px; color: var(--mute); }
+.age-out b { font-weight: 400; color: var(--ink); }
+.quick { display: flex; flex-wrap: wrap; gap: 10px; }
+.quick button { height: 40px; padding: 0 16px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--clay-sm); font-size: 15px; transition: transform .15s; }
+.quick button:hover { transform: translateY(-1px); }
+.quick button[aria-pressed="true"] { background: var(--butter); }
+.free-form .fine { margin-top: 28px; }
+
+.results { grid-column: 6 / 13; display: grid; gap: 16px; }
+.res { display: grid; grid-template-columns: 64px 1fr; gap: 6px 20px; padding: 22px 26px; border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--clay-sm); }
+.res-ico { grid-row: 1 / 4; width: 64px; height: 64px; padding: 8px; border-radius: 20px; background: var(--surface); box-shadow: var(--clay-sm); }
+.res-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.res h4 { font-size: 19px; font-weight: 400; }
+.status { padding: 3px 12px; border-radius: var(--r-pill); font-size: 13px; line-height: 1.5; background: #E9E4EC; }
+.status.ok { background: var(--mint); }
+.status.soon { background: var(--butter); }
+.status.tip { background: var(--lilac); }
+.res-main { font-size: 22px; line-height: 1.4; }
+.res-main .n { font-family: "Fredoka", sans-serif; font-weight: 600; }
+.res-sub { font-size: 15px; color: var(--mute); }
+.results .cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 6px 4px 0; }
+.results .cta p { font-size: 15px; color: var(--mute); }
+
+/* ---------- 給孩子看 ---------- */
+.kids { background: var(--bg-deep); }
+.board { padding: 56px; border-radius: var(--r-xl); background: var(--lilac-soft); box-shadow: var(--clay-lg); }
+.board .sec-head { margin-bottom: 40px; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; list-style: none; }
+.step { position: relative; display: flex; flex-direction: column; padding: 26px 22px 28px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.step-n { position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--butter); box-shadow: var(--clay-sm); font-family: "Fredoka", sans-serif; font-size: 18px; font-weight: 600; }
+.step .ico { width: 104px; margin: 4px 0 18px; }
+.step h3 { font-size: clamp(21px, 1.7vw, 24px); line-height: 1.35; margin-bottom: 8px; }
+.step p { font-size: 17px; line-height: 1.7; color: var(--mute); }
+.pause { display: flex; align-items: center; gap: 28px; margin-top: 36px; padding: 26px 32px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.pause-btn { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFB79E, var(--coral) 60%, #F27E5B); box-shadow: var(--clay-lg); font-size: 22px; }
+.pause p { font-size: clamp(22px, 2.2vw, 31px); line-height: 1.45; }
+.pause small { display: block; font-size: 15px; color: var(--mute); margin-top: 4px; }
+
+/* ---------- 我們怎麼陪 ---------- */
+.care-card { grid-column: span 4; display: flex; flex-direction: column; padding: 34px 32px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.care-n { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 24px; border-radius: 18px; box-shadow: var(--clay-sm); font-family: "Fredoka", sans-serif; font-size: 20px; font-weight: 600; }
+.care-card:nth-child(1) .care-n { background: var(--mint); }
+.care-card:nth-child(2) .care-n { background: var(--coral); }
+.care-card:nth-child(3) .care-n { background: var(--sky); }
+.care-card h3 { font-size: clamp(22px, 1.9vw, 27px); line-height: 1.4; margin-bottom: 12px; }
+.care-card p { color: var(--mute); }
+.facts-head { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 56px 0 4px; }
+.facts-head h3 { font-size: 21px; }
+.fact { grid-column: span 4; padding: 28px 30px; border-radius: var(--r-lg); background: var(--bg); box-shadow: var(--clay-press); }
+.fact b { display: block; font-size: clamp(34px, 3.4vw, 48px); font-weight: 400; line-height: 1.15; margin-bottom: 8px; }
+.fact b span { font-family: "Fredoka", sans-serif; font-weight: 600; }
+.fact p { color: var(--mute); }
+
+/* ---------- 家長常問 ---------- */
+.faq { background: var(--bg-deep); }
+.faq-list { grid-column: 3 / 11; display: grid; gap: 14px; }
+.faq details { border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-sm); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 28px; font-size: 20px; line-height: 1.45; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--bg); box-shadow: var(--clay-press); font-family: "Fredoka", sans-serif; font-size: 24px; font-weight: 500; transition: transform .25s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq .ans { padding: 0 28px 26px; color: var(--mute); }
+.faq .ans p + p { margin-top: 8px; }
+
+/* ---------- 預約 ---------- */
+.visit-panel { padding: 56px; border-radius: var(--r-xl); background: radial-gradient(110% 120% at 0% 0%, #FFD2BF 0%, #FFBFA6 55%, #FFB094 100%); box-shadow: var(--clay-lg); }
+.visit-panel .grid { align-items: center; }
+.visit-copy { grid-column: 1 / 7; }
+.visit-copy h2 { font-size: clamp(32px, 4vw, 57px); line-height: 1.25; margin-bottom: 18px; }
+.visit-copy p { font-size: 19px; color: rgba(46, 42, 71, .8); max-width: 26em; margin-bottom: 32px; }
+.visit-copy .cta-row { margin-bottom: 0; }
+.visit-copy .btn-coral { background: var(--ink); color: #fff; }
+.visit-copy .btn-coral:hover { background: #1F1C33; }
+.info { grid-column: 8 / 13; display: grid; gap: 12px; list-style: none; }
+.info li { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 18px 22px; border-radius: var(--r-md); background: rgba(255, 251, 246, .7); box-shadow: var(--clay-press); font-size: 16px; line-height: 1.6; }
+.info li span { color: var(--mute); }
+
+/* ---------- Footer ---------- */
+.foot-wrap { padding-bottom: var(--margin); }
+.foot { padding: 48px; border-radius: var(--r-xl); background: var(--ink); color: #E9E6F2; }
+.foot-brand { grid-column: 1 / 6; }
+.foot-brand .logo small { color: #B7B2CC; }
+.foot-brand p { margin-top: 14px; font-size: 15px; color: #B7B2CC; max-width: 24em; }
+.foot-col { grid-column: span 2; font-size: 15px; }
+.foot-col:first-of-type { grid-column: 7 / 9; }
+.foot-col h4 { font-size: 13px; font-weight: 400; color: #8F8AA8; margin-bottom: 12px; }
+.foot-col a { display: block; padding: 3px 0; color: #E9E6F2; }
+.foot-col a:hover { color: var(--butter); }
+.foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13px; color: #8F8AA8; }
+.foot-bottom a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 格線疊圖（按 G 開關） ---------- */
+.grid-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 50; display: none; }
+.grid-overlay .grid { height: 100%; }
+.grid-overlay span { background: rgba(255, 149, 115, .12); border-left: 1px solid rgba(244, 123, 87, .4); border-right: 1px solid rgba(244, 123, 87, .4); }
+body.show-grid .grid-overlay { display: block; }
+.grid-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 60; padding: 8px 14px; border-radius: var(--r-pill); background: var(--ink); color: #fff; font-size: 12px; }
+body.show-grid .grid-toggle { background: var(--coral); color: var(--ink); }
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 96px; }
+  .hero-copy { grid-column: 1 / 8; }
+  .hero-art { grid-column: 8 / 13; }
+  .note-a { left: 2%; bottom: -8%; }
+  .sec-head h2 { grid-column: 1 / 8; }
+  .sec-head p { grid-column: 8 / 13; }
+  .free-panel { padding: 36px; }
+  .free-form, .results { grid-column: 1 / -1; }
+  .free-form { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .free-form h3, .free-form > p { grid-column: 1 / -1; }
+  .free-form .fine { grid-column: 1 / -1; margin-top: 18px; }
+  .board { padding: 40px; }
+  .steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .step { grid-column: span 2; }
+  .step:nth-child(4), .step:nth-child(5) { grid-column: span 3; }
+  .care-card { grid-column: 1 / -1; display: grid; grid-template-columns: 56px 1fr; column-gap: 24px; }
+  .care-n { grid-row: 1 / 3; margin: 0; }
+  .fact { grid-column: span 4; padding: 24px; }
+  .faq-list { grid-column: 1 / -1; }
+  .visit-panel { padding: 40px; }
+  .visit-copy, .info { grid-column: 1 / -1; }
+  .info { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
+  .info li { grid-template-columns: 1fr; gap: 2px; }
+  .foot { padding: 40px; }
+  .menu { gap: 22px; }
+}
+
+/* ---------- 窄平板：選單收起 ---------- */
+@media (max-width: 960px) {
+  .nav-in { position: relative; }
+  .menu-toggle { display: inline-block; }
+  .menu { display: none; position: absolute; top: 74px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px 22px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--clay-lg); }
+  .menu a { padding: 14px 0; border-bottom: 1px solid var(--line); color: var(--ink); }
+  .menu a:last-child { border-bottom: 0; }
+  .nav.open .menu { display: flex; }
+  .hero-copy, .hero-art { grid-column: 1 / -1; }
+  .hero-art { width: min(560px, 100%); justify-self: center; margin-top: 24px; }
+  .note-a { left: 0; }
+  .fact { grid-column: 1 / -1; }
+  .info { grid-template-columns: 1fr; }
+  .info li { grid-template-columns: 84px 1fr; gap: 12px; }
+}
+
+/* ---------- 手機 ---------- */
+@media (max-width: 760px) {
+  :root { --margin: 16px; --gutter: 12px; --section-space: 72px; --r-xl: 32px; --r-lg: 24px; }
+  body { font-size: 16px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid-overlay span:nth-child(n + 5) { display: none; }
+  .nav { padding: 10px 0; }
+  .nav-in { height: 56px; padding-left: 12px; }
+  .logo-mark { width: 34px; }
+  .logo b { font-size: 19px; }
+  .logo small { display: none; }
+  .nav-cta .btn { display: none; }
+  .menu { top: 66px; }
+  .hero { padding-top: 28px; }
+  .hero h1 { font-size: clamp(34px, 9.6vw, 44px); margin: 20px 0 18px; }
+  .lead { font-size: 17px; margin-bottom: 28px; }
+  .cta-row .btn { flex: 1 1 100%; }
+  .chips li { font-size: 14px; padding: 7px 14px; }
+  .note { font-size: 14px; padding: 10px 14px 10px 10px; }
+  .note b { width: 38px; height: 38px; }
+  .sec-head { margin-bottom: 32px; }
+  .sec-head h2, .sec-head p { grid-column: 1 / -1; }
+  .free-panel { padding: 24px 18px; }
+  .free-form { display: block; }
+  .date-box { height: 60px; padding: 0 18px; }
+  .date-box input { font-size: 20px; }
+  .res { grid-template-columns: 48px 1fr; gap: 4px 14px; padding: 18px; }
+  .res-ico { width: 48px; height: 48px; padding: 6px; border-radius: 16px; }
+  .res-main { font-size: 19px; }
+  .results .cta .btn { width: 100%; }
+  .board { padding: 28px 0 28px 18px; }
+  .board .sec-head { padding-right: 18px; }
+  .steps { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 18px 22px 2px; margin-top: -4px; scrollbar-width: none; }
+  .steps::-webkit-scrollbar { display: none; }
+  .step { flex: 0 0 76%; scroll-snap-align: start; }
+  .pause { flex-direction: column; align-items: flex-start; gap: 18px; margin-right: 18px; padding: 22px; }
+  .pause-btn { width: 80px; height: 80px; font-size: 19px; }
+  .care-card { grid-template-columns: 1fr; padding: 26px 22px; }
+  .care-n { grid-row: auto; margin-bottom: 18px; width: 48px; height: 48px; }
+  .facts-head { margin-top: 40px; }
+  .fact { padding: 22px; }
+  .faq summary { padding: 20px; font-size: 18px; }
+  .faq .ans { padding: 0 20px 22px; }
+  .visit-panel { padding: 30px 20px; }
+  .visit-copy p { font-size: 17px; }
+  .foot { padding: 32px 22px 22px; }
+  .foot-brand { grid-column: 1 / -1; margin-bottom: 12px; }
+  .foot-col, .foot-col:first-of-type { grid-column: span 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .obj { animation: none !important; }
+  .btn, .quick button { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 黏土圖示：所有插圖都從這裡引用 ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 黏土濾鏡：外陰影＋下方暗部＋上方高光 -->
+    <filter id="clay" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feOffset in="SourceAlpha" dy="-6" result="o1"/>
+      <feGaussianBlur in="o1" stdDeviation="4" result="b1"/>
+      <feComposite in="SourceAlpha" in2="b1" operator="out" result="e1"/>
+      <feFlood flood-color="#2E2A47" flood-opacity=".16"/>
+      <feComposite in2="e1" operator="in" result="dark"/>
+      <feOffset in="SourceAlpha" dy="5" result="o2"/>
+      <feGaussianBlur in="o2" stdDeviation="3" result="b2"/>
+      <feComposite in="SourceAlpha" in2="b2" operator="out" result="e2"/>
+      <feFlood flood-color="#FFFFFF" flood-opacity=".75"/>
+      <feComposite in2="e2" operator="in" result="light"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b3"/>
+      <feOffset in="b3" dy="8" result="o3"/>
+      <feFlood flood-color="#7A4A2A" flood-opacity=".22"/>
+      <feComposite in2="o3" operator="in" result="drop"/>
+      <feMerge><feMergeNode in="drop"/><feMergeNode in="SourceGraphic"/><feMergeNode in="dark"/><feMergeNode in="light"/></feMerge>
+    </filter>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBE6FB"/><stop offset="1" stop-color="#98C8F0"/></linearGradient>
+    <linearGradient id="g-coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB49B"/><stop offset="1" stop-color="#FF8761"/></linearGradient>
+    <linearGradient id="g-lilac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6DAFC"/><stop offset="1" stop-color="#C0ABF0"/></linearGradient>
+    <linearGradient id="g-butter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEBAE"/><stop offset="1" stop-color="#FFD25E"/></linearGradient>
+    <linearGradient id="g-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8EEE0"/><stop offset="1" stop-color="#86D1B6"/></linearGradient>
+    <linearGradient id="g-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE8F1"/></linearGradient>
+  </defs>
+
+  <!-- 品牌：發芽 -->
+  <symbol id="i-sprout" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <path d="M60 106 C60 88 60 74 60 58" fill="none" stroke="#4FAE8E" stroke-width="11" stroke-linecap="round"/>
+      <path d="M57 64 C32 68 14 50 16 24 C42 22 60 38 57 64 Z" fill="url(#g-mint)"/>
+      <path d="M63 56 C68 32 90 18 108 28 C106 54 86 66 63 56 Z" fill="url(#g-mint)"/>
+    </g>
+  </symbol>
+
+  <!-- 診療椅 -->
+  <symbol id="i-chair" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <rect x="30" y="98" width="62" height="14" rx="7" fill="url(#g-lilac)"/>
+      <rect x="53" y="74" width="16" height="30" rx="7" fill="url(#g-lilac)"/>
+      <g transform="rotate(-24 34 70)">
+        <rect x="22" y="20" width="22" height="56" rx="11" fill="url(#g-sky)"/>
+        <rect x="18" y="6" width="30" height="16" rx="8" fill="url(#g-coral)"/>
+      </g>
+      <rect x="26" y="60" width="66" height="20" rx="10" fill="url(#g-sky)"/>
+      <rect x="82" y="62" width="32" height="18" rx="9" fill="url(#g-sky)" transform="rotate(30 86 71)"/>
+    </g>
+  </symbol>
+
+  <!-- 燈 -->
+  <symbol id="i-lamp" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <path d="M104 8 C104 34 92 42 70 46" fill="none" stroke="url(#g-lilac)" stroke-width="10" stroke-linecap="round"/>
+      <path d="M34 70 C34 48 50 38 64 38 C78 38 94 48 94 70 Z" fill="url(#g-butter)"/>
+    </g>
+    <ellipse cx="64" cy="74" rx="22" ry="7" fill="#FFF7D6"/>
+    <g stroke="#FFD25E" stroke-width="6" stroke-linecap="round" opacity=".9">
+      <path d="M42 92 L34 104"/><path d="M64 96 L64 110"/><path d="M86 92 L94 104"/>
+    </g>
+  </symbol>
+
+  <!-- 口鏡 -->
+  <symbol id="i-mirror" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <rect x="57" y="52" width="15" height="62" rx="7.5" fill="url(#g-lilac)" transform="rotate(-38 64 83)"/>
+      <circle cx="46" cy="44" r="32" fill="url(#g-white)"/>
+    </g>
+    <circle cx="46" cy="44" r="22" fill="url(#g-sky)"/>
+    <ellipse cx="38" cy="35" rx="8" ry="5" fill="#fff" opacity=".85" transform="rotate(-30 38 35)"/>
+  </symbol>
+
+  <!-- 牙刷 -->
+  <symbol id="i-brush" viewBox="0 0 120 120" style="overflow:visible">
+    <g transform="rotate(-32 60 60)" filter="url(#clay)">
+      <rect x="4" y="62" width="82" height="18" rx="9" fill="url(#g-coral)"/>
+      <rect x="78" y="58" width="36" height="26" rx="11" fill="url(#g-white)"/>
+      <rect x="82" y="38" width="8" height="24" rx="4" fill="url(#g-sky)"/>
+      <rect x="92" y="36" width="8" height="26" rx="4" fill="url(#g-mint)"/>
+      <rect x="102" y="38" width="8" height="24" rx="4" fill="url(#g-sky)"/>
+    </g>
+  </symbol>
+
+  <!-- 星星貼紙 -->
+  <symbol id="i-star" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <path d="M60 14 L72 44 L104 46 L79 66 L88 98 L60 80 L32 98 L41 66 L16 46 L48 44 Z" fill="url(#g-butter)" stroke="#FFDF85" stroke-width="12" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+
+  <!-- 日曆（定期檢查） -->
+  <symbol id="i-cal" viewBox="0 0 120 120" style="overflow:visible">
+    <g filter="url(#clay)">
+      <rect x="16" y="24" width="88" height="80" rx="20" fill="url(#g-white)"/>
+      <rect x="16" y="24" width="88" height="28" rx="14" fill="url(#g-coral)"/>
+      <rect x="36" y="12" width="12" height="24" rx="6" fill="url(#g-lilac)"/>
+      <rect x="72" y="12" width="12" height="24" rx="6" fill="url(#g-lilac)"/>
+    </g>
+    <g fill="#AFD6F6"><circle cx="40" cy="70" r="7"/><circle cx="60" cy="70" r="7"/><circle cx="80" cy="70" r="7"/><circle cx="40" cy="88" r="7"/></g>
+    <circle cx="60" cy="88" r="7" fill="#FF9573"/>
+  </symbol>
+</svg>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap">
+    <div class="nav-in">
+      <a class="logo" href="#" aria-label="萌牙兒童牙醫 首頁"><svg class="ico logo-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-sprout"/></svg><b>萌牙</b><small>Sprout Kids Dental</small></a>
+      <nav class="menu" id="menu" aria-label="主選單">
+        <a href="#free">補助查詢</a>
+        <a href="#kids">給孩子看</a>
+        <a href="#care">我們怎麼陪</a>
+        <a href="#faq">家長常問</a>
+        <a href="#visit">門診時間</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn btn-coral btn-sm" href="#visit">預約初診</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">選單</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ Hero（寫給家長） ============ -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i>0–12 歲兒童牙科</span>
+      <h1>第一次看牙，<br>可以從<span class="hl">好奇</span>開始</h1>
+      <p class="lead">萌牙只看 0–12 歲的孩子。第一次來不急著治療，先讓孩子坐坐會動的椅子、照照小鏡子，等他自己願意張開嘴，<span class="nw">我們再開始。</span></p>
+      <div class="cta-row">
+        <a class="btn btn-coral" href="#visit">預約初診</a>
+        <a class="btn btn-soft" href="#free">查孩子的補助項目 <span class="arrow">↓</span></a>
+      </div>
+      <ul class="chips">
+        <li>0 歲到上小學前，每半年補助塗氟</li>
+        <li>6–12 歲免費窩溝封填</li>
+        <li>家長全程陪同</li>
+      </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="stage"></div>
+      <span class="bubble b1"></span><span class="bubble b2"></span><span class="bubble b3"></span>
+      <svg class="ico obj obj-chair" viewBox="0 0 120 120"><use href="#i-chair"/></svg>
+      <svg class="ico obj obj-lamp" viewBox="0 0 120 120"><use href="#i-lamp"/></svg>
+      <svg class="ico obj obj-brush" viewBox="0 0 120 120"><use href="#i-brush"/></svg>
+      <svg class="ico obj obj-mirror" viewBox="0 0 120 120"><use href="#i-mirror"/></svg>
+      <svg class="ico obj obj-star" viewBox="0 0 120 120"><use href="#i-star"/></svg>
+      <div class="note note-a"><b>初診</b>今天先認識，不急著治療</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 補助查詢（互動） ============ -->
+<section class="sec free" id="free">
+  <div class="wrap">
+    <div class="free-panel">
+      <div class="grid">
+        <div class="free-form">
+          <h3>孩子現在有哪些補助？</h3>
+          <p>輸入生日就好，不用留電話。</p>
+          <div>
+            <label class="field-label" for="bday">孩子的生日</label>
+            <div class="date-box"><input type="date" id="bday" min="2010-01-01"></div>
+            <p class="age-out" id="age-out" aria-live="polite"></p>
+          </div>
+          <div>
+            <span class="field-label">或直接選年紀試試看</span>
+            <div class="quick" role="group" aria-label="快速選擇年紀">
+              <button type="button" data-y="1">1 歲</button>
+              <button type="button" data-y="4">4 歲</button>
+              <button type="button" data-y="7">7 歲</button>
+              <button type="button" data-y="10">10 歲</button>
+            </div>
+          </div>
+          <p class="fine">補助規定依據衛福部〈醫事服務機構辦理口腔預防保健服務注意事項〉（<a href="https://www.mohw.gov.tw/dl-103177-0c494a8b-c86c-4533-aea2-9532a3b9fbc8.html" target="_blank" rel="noopener">原文 PDF</a>）。「最多還有幾次」是照每半年 1 次的估計，實際以健保系統紀錄為準。</p>
+        </div>
+
+        <div class="results" aria-live="polite">
+          <article class="res">
+            <svg class="ico res-ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-brush"/></svg>
+            <div class="res-top"><h4>兒童牙齒塗氟</h4><span class="status" id="f-status"></span></div>
+            <p class="res-main" id="f-main"></p>
+            <p class="res-sub" id="f-sub"></p>
+          </article>
+          <article class="res">
+            <svg class="ico res-ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-star"/></svg>
+            <div class="res-top"><h4>第一大臼齒窩溝封填</h4><span class="status" id="s-status"></span></div>
+            <p class="res-main" id="s-main"></p>
+            <p class="res-sub" id="s-sub"></p>
+          </article>
+          <article class="res">
+            <svg class="ico res-ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-cal"/></svg>
+            <div class="res-top"><h4>定期口腔檢查</h4><span class="status tip">官方建議</span></div>
+            <p class="res-main" id="c-main"></p>
+            <p class="res-sub" id="c-sub"></p>
+          </article>
+          <div class="cta">
+            <p>不確定孩子適合哪一項？初診時醫師會幫你確認。</p>
+            <a class="btn btn-coral" href="#visit">預約初診</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 給孩子看（家長可以唸給孩子聽） ============ -->
+<section class="sec kids" id="kids">
+  <div class="wrap">
+    <div class="board">
+      <div class="grid sec-head">
+        <span class="eyebrow for-kid"><i></i>給孩子看</span>
+        <h2>看牙那天，<br class="nw">會發生什麼事？</h2>
+        <p>這一區是寫給孩子的，看牙前一天<span class="nw">可以一起唸。</span></p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-n">1</span>
+          <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-chair"/></svg>
+          <h3>坐上會動的椅子</h3>
+          <p>椅子會慢慢往後躺，你可以看看天花板上的圖。</p>
+        </li>
+        <li class="step">
+          <span class="step-n">2</span>
+          <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-lamp"/></svg>
+          <h3>頭上有一盞燈</h3>
+          <p>燈很亮，是為了看清楚。刺眼的話可以戴小墨鏡。</p>
+        </li>
+        <li class="step">
+          <span class="step-n">3</span>
+          <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-mirror"/></svg>
+          <h3>小鏡子數牙齒</h3>
+          <p>醫師會用圓圓的小鏡子，一顆一顆數你的牙齒。</p>
+        </li>
+        <li class="step">
+          <span class="step-n">4</span>
+          <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-brush"/></svg>
+          <h3>刷上一層保護</h3>
+          <p>像幫牙齒擦上一層保護膜，刷一刷就好了。</p>
+        </li>
+        <li class="step">
+          <span class="step-n">5</span>
+          <svg class="ico" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-star"/></svg>
+          <h3>挑一張貼紙</h3>
+          <p>最後，你可以自己挑一張喜歡的貼紙帶回家。</p>
+        </li>
+      </ol>
+      <div class="pause">
+        <span class="pause-btn" aria-hidden="true">舉手</span>
+        <p>想休息的時候，舉起手，<br class="nw">醫師就會停下來。<small>這是我們跟每個孩子的約定。</small></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 我們怎麼陪（寫給家長） ============ -->
+<section class="sec care" id="care">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="eyebrow"><i></i>我們怎麼陪</span>
+      <h2>陪孩子，<br>也陪在旁邊緊張的你</h2>
+      <p>我們不急著把事情做完。孩子願意，比做得快更重要。</p>
+    </div>
+    <div class="grid">
+      <article class="care-card">
+        <span class="care-n">01</span>
+        <h3>第一次只認識，不急著治療</h3>
+        <p>初診先熟悉環境、做口腔檢查，再跟你說明孩子的狀況。孩子還沒準備好，我們寧可約下一次。</p>
+      </article>
+      <article class="care-card">
+        <span class="care-n">02</span>
+        <h3>不說不會痛，約好舉手就停</h3>
+        <p>我們不跟孩子保證不會痛，而是約好舉手就停。孩子知道自己能喊停，反而比較敢試。</p>
+      </article>
+      <article class="care-card">
+        <span class="care-n">03</span>
+        <h3>家長可以全程陪在旁邊</h3>
+        <p>診間留了家長的位子。你可以握著孩子的手，也能聽醫師說明每一個步驟。</p>
+      </article>
+
+      <div class="facts-head">
+        <h3>衛福部給家長的建議</h3>
+        <a class="fine" href="https://www.mohw.gov.tw/dl-103177-0c494a8b-c86c-4533-aea2-9532a3b9fbc8.html" target="_blank" rel="noopener">出自注意事項附錄的家長通知書</a>
+      </div>
+      <div class="fact"><b><span>1</span> 歲前</b><p>就應該讓牙醫師檢查一次。乳牙大約 6 個月到 1 歲開始長出來。</p></div>
+      <div class="fact"><b>每 <span>3–6</span> 個月</b><p>帶幼兒做一次口腔檢查，早點發現、早點處理。</p></div>
+      <div class="fact"><b><span>6</span> 歲以下</b><p>的孩子，睡前由爸媽協助完成刷牙。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 家長常問 ============ -->
+<section class="sec faq" id="faq">
+  <div class="wrap">
+    <div class="grid sec-head">
+      <span class="eyebrow"><i></i>家長常問</span>
+      <h2>先把問題問清楚，<br>再帶孩子來</h2>
+      <p>補助規定都照衛福部原文寫，診所的做法也直接講明白。</p>
+    </div>
+    <div class="grid">
+      <div class="faq-list">
+        <details open>
+          <summary>塗氟和窩溝封填，差在哪裡？</summary>
+          <div class="ans">
+            <p>塗氟：0 歲到進入國小當年度的 8 月 31 日，每半年補助 1 次，包含塗氟、一般口腔檢查和衛教。</p>
+            <p>窩溝封填：6 到 12 歲，針對恆牙第一大臼齒，牙齒要完全長出來才能做，最多 4 顆，免費。封填後 6 個月、12 個月要回來檢查，脫落可以補做。第一大臼齒的咬合面很容易蛀牙，佔所有蛀牙將近一半，所以值得做。</p>
+          </div>
+        </details>
+        <details>
+          <summary>要準備什麼？</summary>
+          <div class="ans">
+            <p>帶孩子的健保卡就好。如果孩子是低收入戶、身心障礙，或住在原住民族地區、偏遠及離島地區，未滿 12 歲每 3 個月就能補助 1 次塗氟，預約時先告訴我們。</p>
+          </div>
+        </details>
+        <details>
+          <summary>孩子在診所哭了，怎麼辦？</summary>
+          <div class="ans">
+            <p>很正常，不用跟醫師道歉。我們會先停下來，讓孩子休息、讓你抱一抱，再問他要不要繼續。今天做不完，就約下一次。</p>
+          </div>
+        </details>
+        <details>
+          <summary>刷牙要幫孩子幫到幾歲？</summary>
+          <div class="ans">
+            <p>衛福部建議，6 歲以下的孩子，睡前要由爸媽協助完成刷牙。初診時，我們也會教你怎麼幫孩子刷。</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 預約 ============ -->
+<section class="sec visit" id="visit">
+  <div class="wrap">
+    <div class="visit-panel">
+      <div class="grid">
+        <div class="visit-copy">
+          <h2>先帶孩子<br>來看看就好</h2>
+          <p>初診約 40 分鐘：認識環境、口腔檢查、跟你說明孩子的狀況。符合補助資格的話，當天也可以塗氟。</p>
+          <div class="cta-row">
+            <a class="btn btn-coral" href="#">線上預約初診</a>
+            <a class="btn btn-soft" href="#">LINE 先問問</a>
+          </div>
+        </div>
+        <ul class="info">
+          <li><span>門診時間</span>週二至週五 10:00–20:00<br>週六 9:00–17:00</li>
+          <li><span>休診</span>週日、週一</li>
+          <li><span>地址</span>台北市萌芽路 12 號 1 樓（虛構）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="wrap foot-wrap">
+  <div class="foot">
+    <div class="grid">
+      <div class="foot-brand">
+        <a class="logo" href="#" aria-label="萌牙兒童牙醫 首頁"><svg class="ico logo-mark" viewBox="0 0 120 120" aria-hidden="true"><use href="#i-sprout"/></svg><b>萌牙</b><small>Sprout Kids Dental</small></a>
+        <p>讓孩子的第一次看牙，從好奇開始。</p>
+      </div>
+      <div class="foot-col">
+        <h4>看診</h4>
+        <a href="#visit">預約初診</a>
+        <a href="#free">補助查詢</a>
+        <a href="#visit">門診時間</a>
+      </div>
+      <div class="foot-col">
+        <h4>給家長</h4>
+        <a href="#kids">給孩子看</a>
+        <a href="#care">我們怎麼陪</a>
+        <a href="#faq">家長常問</a>
+      </div>
+      <div class="foot-col">
+        <h4>聯絡</h4>
+        <a href="#">LINE 官方帳號</a>
+        <a href="#">Instagram</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>本頁為 Lucy Kuan 的 UI 設計練習，品牌、診所、醫師與門診資訊皆為虛構。補助規定以<a href="https://www.mohw.gov.tw/dl-103177-0c494a8b-c86c-4533-aea2-9532a3b9fbc8.html" target="_blank" rel="noopener">衛福部公告</a>為準。</span>
+      <span>© 2026 Sprout Kids Dental</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線疊圖 -->
+<div class="grid-overlay" aria-hidden="true">
+  <div class="wrap grid"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+<button class="grid-toggle" type="button">格線 G</button>
+
+<script>
+// 補助查詢：規定依衛福部〈醫事服務機構辦理口腔預防保健服務注意事項〉
+// 塗氟：0 歲至進入國小當年度 8/31，每半年 1 次。9/1 前出生 → 出生年 + 6 年的 8/31；9/2 後出生 → 再多一年（依原文附件 1 舉例）
+// 窩溝封填：72 個月 ≦ 就醫年月 − 出生年月 ≦ 144 個月
+var bday = document.getElementById('bday');
+var $ = function (id) { return document.getElementById(id); };
+var today = new Date();
+var ty = today.getFullYear(), tm = today.getMonth() + 1;
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+bday.max = ty + '-' + pad(tm) + '-' + pad(today.getDate());
+
+function setStatus(el, cls, text) { el.className = 'status ' + cls; el.textContent = text; }
+
+function check() {
+  var v = bday.value;
+  var b = v ? new Date(v + 'T00:00:00') : null;
+  if (!b || isNaN(b) || b > today) {
+    $('age-out').textContent = v ? '生日不能是未來的日期喔' : '';
+    ['f', 's'].forEach(function (k) { setStatus($(k + '-status'), '', '等你輸入'); $(k + '-main').textContent = '—'; $(k + '-sub').textContent = ''; });
+    $('c-main').textContent = '—'; $('c-sub').textContent = '';
+    return;
+  }
+  var by = b.getFullYear(), bm = b.getMonth() + 1, bd = b.getDate();
+
+  // 實際年齡（顯示用）
+  var ageM = (ty - by) * 12 + (tm - bm) - (today.getDate() < bd ? 1 : 0);
+  var y = Math.floor(ageM / 12), m = ageM % 12;
+  $('age-out').innerHTML = '孩子現在 <b>' + (y ? y + ' 歲 ' : '') + m + ' 個月</b>';
+
+  // 塗氟
+  var early = bm < 9 || (bm === 9 && bd === 1);
+  var endY = by + (early ? 6 : 7);
+  var end = new Date(endY, 7, 31, 23, 59);
+  var months = (ty - by) * 12 + (tm - bm); // 「就醫年月 − 出生年月」
+  var sep1 = bm === 9 && bd === 1 ? '9 月 1 日出生的孩子，補助期限請到診所再確認。' : '';
+  if (today <= end) {
+    var left = (endY - ty) * 12 + (8 - tm);
+    var times = Math.floor(left / 6) + 1;
+    setStatus($('f-status'), 'ok', '可以申請');
+    $('f-main').innerHTML = '補助到 <span class="n">' + endY + '</span> 年 <span class="n">8</span> 月 <span class="n">31</span> 日';
+    $('f-sub').textContent = '每半年 1 次，照這樣算最多還有 ' + times + ' 次。' + sep1;
+  } else {
+    setStatus($('f-status'), '', '已過補助年齡');
+    $('f-main').innerHTML = '補助到 <span class="n">' + endY + '</span> 年 <span class="n">8</span> 月 <span class="n">31</span> 日為止';
+    $('f-sub').textContent = sep1 + (months <= 144
+      ? '低收入戶、身心障礙、原住民族地區、偏遠及離島地區的孩子，未滿 12 歲每 3 個月可以補助 1 次。'
+      : '塗氟補助到上小學前為止，弱勢兒童到未滿 12 歲為止。');
+  }
+
+  // 窩溝封填：72 ≦ 月數 ≦ 144
+  if (months < 72) {
+    setStatus($('s-status'), 'soon', '還沒到');
+    $('s-main').innerHTML = '<span class="n">' + (by + 6) + '</span> 年 <span class="n">' + bm + '</span> 月起可以申請';
+    $('s-sub').textContent = '要等恆牙第一大臼齒完全長出來才能做，最多 4 顆，免費。';
+  } else if (months <= 144) {
+    setStatus($('s-status'), 'ok', '可以申請');
+    $('s-main').innerHTML = '可以申請到 <span class="n">' + (by + 12) + '</span> 年 <span class="n">' + bm + '</span> 月';
+    $('s-sub').textContent = '免費，最多 4 顆；封填後 6 個月、12 個月回診檢查。牙齒有沒有完全長出來，由醫師判斷。';
+  } else {
+    setStatus($('s-status'), '', '已過補助年齡');
+    $('s-main').innerHTML = '補助到 <span class="n">' + (by + 12) + '</span> 年 <span class="n">' + bm + '</span> 月為止';
+    $('s-sub').textContent = '已經封填過的牙齒，一樣可以定期回來檢查。';
+  }
+
+  // 定期檢查
+  if (ageM < 12) {
+    $('c-main').textContent = '1 歲前，先來檢查一次';
+    $('c-sub').textContent = '乳牙大約 6 個月到 1 歲開始長，長出第一顆牙就可以來認識環境。';
+  } else {
+    $('c-main').textContent = '每 3–6 個月檢查一次';
+    $('c-sub').textContent = '照這個頻率，下一次大約在 ' + nextVisit() + '。';
+  }
+
+  document.querySelectorAll('.quick button').forEach(function (btn) { btn.setAttribute('aria-pressed', btn.dataset.date === v); });
+}
+
+function nextVisit() {
+  var d = new Date(ty, tm - 1 + 3, 1);
+  return d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月';
+}
+
+// 快速選年紀：以今天往回推 N 歲又 3 個月
+document.querySelectorAll('.quick button').forEach(function (btn) {
+  var d = new Date(ty - (+btn.dataset.y), tm - 1 - 3, 15);
+  btn.dataset.date = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-15';
+  btn.addEventListener('click', function () { bday.value = btn.dataset.date; check(); });
+});
+bday.addEventListener('input', check);
+bday.value = document.querySelector('.quick button[data-y="4"]').dataset.date;
+check();
+
+// 手機選單
+var nav = document.querySelector('.nav'), toggle = document.querySelector('.menu-toggle');
+toggle.addEventListener('click', function () {
+  var open = nav.classList.toggle('open');
+  toggle.setAttribute('aria-expanded', open);
+  toggle.textContent = open ? '關閉' : '選單';
+});
+document.querySelectorAll('.menu a').forEach(function (a) {
+  a.addEventListener('click', function () { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', false); toggle.textContent = '選單'; });
+});
+
+// 格線開關：點按鈕或按 G
+function toggleGrid() { document.body.classList.toggle('show-grid'); }
+document.querySelector('.grid-toggle').addEventListener('click', toggleGrid);
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>
