@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>厝骨 Goodbones｜你家的房子是照哪一版耐震規範蓋的</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   風格＝藍圖製圖風 Blueprint Draft
+   ========================================================== */
+:root {
+  --ground: #0D2235;                      /* 頁面底色：墨藍（藍圖的紙） */
+  --panel: #102B42;                       /* 面板底色 */
+  --panel-2: #16374F;                     /* 面板內的淺一階 */
+  --grid-fine: rgba(149, 197, 226, .085); /* 格紙細線 12px */
+  --grid-bold: rgba(149, 197, 226, .16);  /* 格紙粗線 96px */
+
+  --paper: #E9F1F6;                       /* 主文字：接近白的冷灰 */
+  --paper-2: #A6BDCD;                     /* 次要文字 */
+  --paper-3: #7B97AB;                     /* 圖面標註、單位 */
+  --hair: rgba(233, 241, 246, .20);        /* 細線：面板外框、分隔 */
+  --hair-2: rgba(233, 241, 246, .42);      /* 較明顯的線：尺標、角標 */
+
+  --mark: #F5C84B;                        /* 唯一強調色：製圖筆記的黃 */
+  --mark-deep: #DFB22E;                   /* 強調色 hover */
+
+  --font: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --r: 2px;                               /* 圓角：製圖線條是直角，只留 2px */
+  --margin: 40px;                         /* 頁面左右邊界 */
+  --gutter: 16px;                         /* 12 欄的欄間距 */
+  --max: 1440px;                          /* 內容最大寬度 */
+  --section-space: 112px;                 /* 區塊上下留白 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  color: var(--paper);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--ground);
+  /* 格紙底紋：12px 細格 + 96px 粗格 */
+  background-image:
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px);
+  background-size: 12px 12px, 12px 12px, 96px 96px, 96px 96px;
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+svg { display: block; }
+.num { font-family: var(--mono); font-feature-settings: "tnum"; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+
+/* ---------- 製圖語言：面板 ---------- */
+/* 面板四角有角標，像圖框的裁切記號 */
+.panel { position: relative; background: var(--panel); border: 1px solid var(--hair); border-radius: var(--r); padding: 28px; }
+.panel::before, .panel::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--hair-2); }
+.panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.panel-flat { background: transparent; }
+
+/* ---------- 製圖語言：圖號標籤 ---------- */
+.label { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-3); }
+.label-mark { color: var(--mark); }
+
+/* ---------- 製圖語言：尺標 ---------- */
+/* 一條細線兩端加短豎線，中間掛數值，用來標示區間長度 */
+.dim { position: relative; height: 1px; background: var(--hair-2); margin: 20px 0 0; }
+.dim::before, .dim::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: var(--hair-2); }
+.dim::before { left: 0; }
+.dim::after { right: 0; }
+.dim-val { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--ground); font-family: var(--mono); font-size: 11px; color: var(--paper-3); white-space: nowrap; }
+
+/* ---------- 製圖語言：引線註解 ---------- */
+.note { position: relative; padding-left: 24px; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--mark); }
+.note::before { content: ""; position: absolute; left: 0; top: .72em; width: 17px; height: 1px; background: var(--mark); }
+
+/* ---------- 製圖語言：剖面標記 ---------- */
+.secmark { flex-shrink: 0; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--mark); border-radius: 50%; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--mark); }
+
+/* ---------- 製圖語言：虛線標籤（標出虛構設定） ---------- */
+.tag-fic { display: inline-block; padding: 1px 7px; border: 1px dashed var(--hair-2); border-radius: var(--r); font-family: var(--mono); font-size: 11px; color: var(--paper-3); vertical-align: middle; }
+
+/* ---------- 文字樣式 ---------- */
+h1 { font-size: clamp(30px, 3.9vw, 56px); font-weight: 900; line-height: 1.18; letter-spacing: -.01em; }
+h2 { font-size: clamp(25px, 2.8vw, 40px); font-weight: 900; line-height: 1.28; letter-spacing: -.01em; }
+h3 { font-size: 19px; font-weight: 700; line-height: 1.5; }
+.lead { font-size: 17px; color: var(--paper-2); }
+.small { font-size: 15px; color: var(--paper-2); }
+.fine { font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--paper-3); }
+
+/* ---------- 按鈕：直角＋等寬字，跟製圖的文字欄一致 ---------- */
+.btn { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; height: 48px; padding: 0 22px; border-radius: var(--r); font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .03em; transition: background .2s, border-color .2s, color .2s; }
+.btn:active { transform: translateY(1px); }
+.btn-mark { background: var(--mark); color: #0D2235; }
+.btn-mark:hover { background: var(--mark-deep); }
+.btn-line { border: 1px solid var(--hair-2); }
+.btn-line:hover { border-color: var(--paper); background: rgba(233, 241, 246, .06); }
+.btn-sm { height: 38px; padding: 0 16px; font-size: 13px; }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 40; background: rgba(13, 34, 53, .86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+.nav-in { display: flex; align-items: center; gap: 28px; height: 68px; }
+.logo { display: flex; align-items: center; gap: 11px; }
+.logo-name { font-size: 18px; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+.logo-en { font-family: var(--mono); font-size: 12px; color: var(--paper-3); }
+.nav-links { display: flex; gap: 26px; margin-left: auto; }
+.nav-links a { font-family: var(--mono); font-size: 13px; color: var(--paper-2); transition: color .2s; }
+.nav-links a:hover { color: var(--mark); }
+.nav-cta { display: flex; align-items: center; gap: 14px; }
+.nav-toggle { display: none; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 72px 0 0; }
+.hero-text { grid-column: 1 / 7; }
+.hero-text h1 { margin: 14px 0 18px; }
+.hero-res { grid-column: 7 / 13; }
+
+/* 年份查詢 */
+.query { margin-top: 32px; }
+.query-row { display: flex; align-items: flex-end; gap: 16px; }
+.query-field { flex: 1; }
+.query-input { display: flex; align-items: baseline; gap: 6px; border-bottom: 2px solid var(--hair-2); padding-bottom: 8px; transition: border-color .2s; }
+.query-input:focus-within { border-color: var(--mark); }
+.query-input .unit { font-family: var(--mono); font-size: 16px; color: var(--paper-3); }
+.query-input input { width: 3.4ch; flex: 0 0 auto; border: 0; outline: 0; background: none; font-family: var(--mono); font-size: clamp(30px, 2.8vw, 40px); font-weight: 600; letter-spacing: -.02em; }
+.query-input input::-webkit-outer-spin-button, .query-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.query-ad { font-family: var(--mono); font-size: 13px; color: var(--paper-3); white-space: nowrap; }
+/* 滑桿 */
+.range { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin-top: 18px; background: none; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 1px; background: var(--hair-2); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 2px; height: 22px; margin-top: -11px; border-radius: 0; background: var(--mark); box-shadow: 0 0 0 1px var(--ground); }
+.range::-moz-range-track { height: 1px; background: var(--hair-2); }
+.range::-moz-range-thumb { width: 2px; height: 22px; border: 0; border-radius: 0; background: var(--mark); }
+.range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(245, 200, 75, .35); }
+.range-scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--paper-3); }
+
+/* 查詢結果面板 */
+.res-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--hair); }
+.res-ver { margin-top: 20px; font-family: var(--mono); font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; letter-spacing: -.01em; color: var(--mark); }
+.res-name { margin-top: 6px; font-size: 21px; font-weight: 700; line-height: 1.45; }
+.res-desc { margin-top: 14px; font-size: 15px; color: var(--paper-2); }
+.res-split { margin-top: 18px; padding: 14px 16px; background: var(--panel-2); border-left: 2px solid var(--mark); border-radius: var(--r); }
+.res-foot { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.res-foot div { font-family: var(--mono); font-size: 12px; color: var(--paper-3); }
+.res-foot b { display: block; margin-top: 2px; font-size: 16px; font-weight: 600; color: var(--paper); }
+
+/* ---------- 規範沿革時間軸 ---------- */
+.tl-wrap { margin-top: 56px; }
+.tl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 26px; }
+.tl-item { position: relative; padding: 26px 14px 0 0; border-top: 1px solid var(--hair); }
+.tl-item::before { content: ""; position: absolute; top: -1px; left: 0; width: 1px; height: 13px; background: var(--hair-2); }
+.tl-item.on { border-top-color: var(--mark); }
+.tl-item.on::before { background: var(--mark); height: 19px; }
+.tl-roc { font-family: var(--mono); font-size: 15px; font-weight: 600; }
+.tl-ad { font-family: var(--mono); font-size: 11px; color: var(--paper-3); }
+.tl-txt { margin-top: 10px; font-size: 14px; line-height: 1.6; color: var(--paper-2); }
+.tl-item.on .tl-roc { color: var(--mark); }
+.tl-here { position: absolute; top: -32px; left: 0; display: none; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--mark); white-space: nowrap; }
+.tl-item.on .tl-here { display: flex; }
+.tl-here::after { content: "↓"; }
+
+/* ---------- 區塊標頭 ---------- */
+.sec { padding: var(--section-space) 0 0; }
+.sec-head { max-width: 760px; }
+.sec-head h2 { margin: 14px 0 16px; }
+
+/* ---------- 房屋現況：堆疊條 ---------- */
+.stock { grid-column: 1 / 8; }
+.stock-bar { position: relative; display: flex; height: 54px; margin-top: 28px; border: 1px solid var(--hair-2); border-radius: var(--r); overflow: hidden; }
+.stock-old { width: 72.8%; background: repeating-linear-gradient(45deg, rgba(245, 200, 75, .34) 0 2px, transparent 2px 7px); border-right: 1px solid var(--mark); }
+.stock-new { flex: 1; }
+.stock-legend { display: flex; flex-wrap: wrap; gap: 10px 32px; margin-top: 16px; }
+.stock-legend div { font-family: var(--mono); font-size: 12px; color: var(--paper-3); }
+.stock-legend b { display: block; margin-top: 2px; font-size: 18px; font-weight: 600; color: var(--paper); }
+.stock-side { grid-column: 9 / 13; align-self: start; }
+
+/* ---------- 技師在看什麼：圖面＋註解表 ---------- */
+.dwg { grid-column: 1 / 8; padding: 0; overflow: hidden; }
+.dwg svg { width: 100%; height: auto; }
+.dwg-cap { padding: 14px 20px; border-top: 1px solid var(--hair); }
+.notes { grid-column: 8 / 13; display: flex; flex-direction: column; gap: 2px; }
+.note-row { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.note-row:first-child { padding-top: 0; }
+.note-row h3 { font-size: 17px; }
+.note-row p { margin-top: 5px; font-size: 14.5px; color: var(--paper-2); }
+
+/* ---------- 評估流程 ---------- */
+.steps { gap: var(--gutter); margin-top: 36px; }
+.step { grid-column: span 4; display: flex; flex-direction: column; }
+.step-no { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--mark); }
+.step h3 { margin: 12px 0 10px; }
+.step p { font-size: 14.5px; color: var(--paper-2); }
+.step-dwg { margin-top: auto; padding-top: 24px; }
+.step-dwg svg { width: 100%; height: auto; }
+
+/* ---------- 政府補助 ---------- */
+.grant { grid-column: 1 / 8; }
+.grant-rows { margin-top: 26px; }
+.grant-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; padding: 18px 0; border-bottom: 1px solid var(--hair); }
+.grant-row:first-child { border-top: 1px solid var(--hair); }
+.grant-key { flex: 0 0 180px; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--paper-3); }
+.grant-val { flex: 1; min-width: 240px; font-size: 15px; }
+.grant-val b { font-family: var(--mono); font-size: 17px; font-weight: 600; color: var(--mark); }
+.grant-side { grid-column: 9 / 13; align-self: start; }
+.caution { border-left: 2px solid var(--mark); }
+
+/* ---------- 常見問題 ---------- */
+.faq { gap: var(--gutter); margin-top: 36px; }
+.faq-item { grid-column: span 6; }
+.faq-item h3 { margin: 10px 0 8px; }
+.faq-item p { font-size: 14.5px; color: var(--paper-2); }
+.faq-src { margin-top: 10px; }
+
+/* ---------- 最後 CTA ---------- */
+.cta { grid-column: 1 / 13; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; padding: 44px; }
+.cta h2 { max-width: 620px; }
+
+/* ---------- Footer：圖標題欄 ---------- */
+.foot { margin-top: var(--section-space); padding-bottom: 56px; }
+.tblock { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--hair); border-radius: var(--r); }
+.tblock > div { padding: 14px 16px; border-right: 1px solid var(--hair); }
+.tblock > div:last-child { border-right: 0; }
+.tblock b { display: block; margin-top: 4px; font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--paper); }
+.foot-cols { gap: var(--gutter); margin-top: 28px; }
+.foot-brand { grid-column: 1 / 5; }
+.foot-col { grid-column: span 2; }
+.foot-col ul { list-style: none; margin-top: 12px; display: grid; gap: 8px; }
+.foot-col a { font-size: 14px; color: var(--paper-2); transition: color .2s; }
+.foot-col a:hover { color: var(--mark); }
+.foot-legal { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--hair); display: flex; flex-wrap: wrap; gap: 8px 32px; }
+
+/* ---------- 格線檢查工具（正式上線時移除） ---------- */
+.gridbtn { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 1px solid var(--hair-2); border-radius: var(--r); background: var(--panel); font-family: var(--mono); font-size: 12px; }
+.gridbtn:hover { border-color: var(--mark); color: var(--mark); }
+.gridover { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: none; }
+.gridover.on { display: block; }
+.gridover .wrap, .gridover .grid { height: 100%; }
+.gridover .col { background: rgba(245, 200, 75, .10); border-left: 1px solid rgba(245, 200, 75, .34); border-right: 1px solid rgba(245, 200, 75, .34); }
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 28px; --section-space: 88px; }
+  .hero-text, .hero-res { grid-column: 1 / 13; }
+  .hero-res { margin-top: 8px; }
+  .tl { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 28px; }
+  .stock, .dwg, .grant { grid-column: 1 / 13; }
+  .stock-side, .notes, .grant-side { grid-column: 1 / 13; }
+  .step { grid-column: span 6; }
+  .faq-item { grid-column: span 6; }
+  .tblock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tblock > div { border-bottom: 1px solid var(--hair); }
+  .tblock > div:nth-child(2n) { border-right: 0; }
+  .foot-brand { grid-column: 1 / 13; }
+  .foot-col { grid-column: span 4; }
+}
+@media (max-width: 960px) {
+  .nav-links { display: none; }
+  .nav-links.open { display: flex; position: absolute; top: 68px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 8px var(--margin) 18px; background: var(--ground); border-bottom: 1px solid var(--hair); }
+  .nav-links.open a { padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .nav-toggle { display: inline-flex; }
+  .nav-in { gap: 16px; }
+  .nav-cta { margin-left: auto; }
+}
+@media (max-width: 760px) {
+  :root { --margin: 16px; --gutter: 10px; --section-space: 64px; }
+  body { font-size: 15.5px; }
+  .panel { padding: 20px; }
+  h1 { font-size: clamp(25px, 7.6vw, 32px); }
+  .hero { padding-top: 48px; }
+  .tl { grid-template-columns: 1fr; row-gap: 0; }
+  .tl-item { padding: 20px 0 20px 16px; border-top: 0; border-left: 1px solid var(--hair); }
+  .tl-item::before { top: 0; left: -1px; width: 13px; height: 1px; }
+  .tl-item.on { border-left-color: var(--mark); }
+  .tl-item.on::before { width: 19px; height: 1px; }
+  .tl-here { position: static; margin-bottom: 8px; }
+  .tl-here::after { content: ""; }
+  .step, .faq-item { grid-column: 1 / 13; }
+  .query-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .query-ad { text-align: right; }
+  .grant-key { flex: 0 0 100%; }
+  .logo-en { display: none; }
+  .cta { padding: 28px 20px; }
+  .cta .btn { width: 100%; justify-content: center; }
+  .foot-col { grid-column: span 6; }
+  .gridbtn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">
+      <!-- Logo：一個等角的樓層框架，代表房子的骨 -->
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <g fill="none" stroke="#F5C84B" stroke-width="1.4">
+          <path d="M3 7.5 13 2.5l10 5v11l-10 5-10-5z"/>
+          <path d="M3 13l10 5 10-5" stroke="#E9F1F6" stroke-opacity=".55"/>
+          <path d="M13 7.5v16" stroke="#E9F1F6" stroke-opacity=".55"/>
+        </g>
+      </svg>
+      <span class="logo-name">厝骨</span>
+      <span class="logo-en">Goodbones</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#code">規範沿革</a>
+      <a href="#what">看的是什麼</a>
+      <a href="#process">評估流程</a>
+      <a href="#grant">政府補助</a>
+    </nav>
+    <div class="nav-cta">
+      <button class="btn btn-line btn-sm nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">選單</button>
+      <a class="btn btn-mark btn-sm" href="#cta">預約初步評估</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ Hero：建照年份查詢 ============ -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="hero-text">
+      <div class="label">圖號 A-01 ／ 耐震規範適用版本查詢</div>
+      <h1>你家的房子，<br>是照哪一版耐震規範蓋的？</h1>
+      <p class="lead">台灣的建築物耐震設計規定，從民國 63 年到現在改了六次。輸入建造執照的民國年份，就看得到當年要求什麼、後來補了什麼。不用先找技師，也不用先付錢。</p>
+
+      <div class="query">
+        <div class="query-row">
+          <div class="query-field">
+            <div class="label" style="margin-bottom:10px">建造執照年份（民國）</div>
+            <div class="query-input">
+              <input id="yearInput" type="number" min="50" max="115" step="1" value="72" inputmode="numeric" aria-label="建造執照的民國年份">
+              <span class="unit">年</span>
+            </div>
+          </div>
+          <div class="query-ad">西元 <span class="num" id="yearAd">1983</span><br>屋齡約 <span class="num" id="yearAge">43</span> 年</div>
+        </div>
+        <input id="yearRange" class="range" type="range" min="50" max="115" step="1" value="72" aria-label="拖曳選擇建造執照的民國年份">
+        <div class="range-scale"><span>民國 50</span><span>80</span><span>115</span></div>
+      </div>
+    </div>
+
+    <div class="hero-res">
+      <div class="panel">
+        <div class="res-head">
+          <div class="label label-mark">適用版本</div>
+          <div class="label" id="resIndex">06 / 07</div>
+        </div>
+        <div class="res-ver" id="resVer">民國 71 年 6 月 15 日</div>
+        <div class="res-name" id="resName">增列用途係數 I</div>
+        <p class="res-desc" id="resDesc">參考 1976 年版美國 UBC 耐震規範精神，因應地震力係數提升而調降各震區加速度係數，並針對不同用途的建築物增列用途係數 I，使設計地震力加大。</p>
+        <div class="res-split" id="resSplit" hidden>
+          <div class="note" id="resSplitTxt"></div>
+        </div>
+        <div class="res-foot">
+          <div>震區劃分<b id="resZone">3 區</b></div>
+          <div>後來還改了<b><span class="num" id="resAfter">4</span> 次</b></div>
+          <div id="resStockWrap">全國同期住宅占比<b id="resStock">72.8%</b></div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:12px">查詢依建造執照年份對照規範修正日期。同一年跨兩個版本時，要看建照上的實際核發日；年份與版本的對應由本頁整理，不是官方查詢系統。</p>
+    </div>
+  </div>
+
+  <!-- 規範沿革時間軸 -->
+  <div class="wrap tl-wrap" id="code">
+    <div class="label">圖號 A-02 ／ 耐震設計規定修正沿革</div>
+    <div class="tl" id="timeline"></div>
+    <div class="dim" style="margin-top:34px"><span class="dim-val">民國 63 年到 100 年，共 37 年、6 次修正</span></div>
+  </div>
+</section>
+
+<!-- ============ 房屋現況 ============ -->
+<section class="sec">
+  <div class="wrap grid">
+    <div class="stock">
+      <div class="label">圖號 B-01 ／ 全國房屋稅籍住宅類數量</div>
+      <h2>七成以上的住宅，蓋在 88 年那次修正之前</h2>
+      <p class="lead">這不代表它們不安全。屋齡只決定它當年照哪一版規範設計，實際的耐震能力要由結構技師到現場評估才知道。</p>
+      <div class="stock-bar" role="img" aria-label="全國房屋稅籍住宅類共 854 萬 1,771 戶，其中 88 年以前有 621 萬 7,260 戶，約占 72.8%">
+        <div class="stock-old"></div>
+        <div class="stock-new"></div>
+      </div>
+      <div class="stock-legend">
+        <div>88 年以前<b class="num">621 萬 7,260 戶</b></div>
+        <div>占住宅總數<b class="num">72.8%</b></div>
+        <div>住宅類總計<b class="num">854 萬 1,771 戶</b></div>
+      </div>
+      <p class="fine" style="margin-top:16px">資料來源：監察院調查意見引述房屋稅籍住宅類數量依屋齡區分之資料。原文並載明，88 年以前的建築物耐震規定可耐之地震力較低。</p>
+    </div>
+    <aside class="stock-side panel">
+      <div class="label">註記</div>
+      <h3 style="margin:12px 0 10px">「舊」和「危險」是兩件事</h3>
+      <p class="small">舊規範能承受的地震力較低，是設計標準的差異。一棟房子實際的耐震能力，還要看當年的施工、後來的使用方式、有沒有增建或改動隔間。</p>
+      <div class="note" style="margin-top:18px">所以第一步是評估，不是補強，也不是搬家。</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 技師在看什麼：圖面＋註解表 ============ -->
+<section class="sec" id="what">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="label">圖號 C-01 ／ 結構剖面示意</div>
+      <h2>技師到現場，看的不是裂縫</h2>
+      <p class="lead">初步評估看的是整棟樓的骨架怎麼站著：柱子有多少、牆在哪裡、哪一層特別空。下面這張剖面圖標出四個最常被看的位置。</p>
+    </div>
+  </div>
+  <div class="wrap grid" style="margin-top:36px">
+    <div class="dwg panel">
+      <svg viewBox="0 0 620 380" role="img" aria-label="五層公寓的結構剖面示意圖，標出一樓挑空、柱、上下對齊的牆、增建四個位置">
+        <defs>
+          <pattern id="hatch" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="7" stroke="#E9F1F6" stroke-opacity=".22" stroke-width="1"/>
+          </pattern>
+        </defs>
+
+        <!-- 地面與地層剖面線 -->
+        <line x1="60" y1="316" x2="560" y2="316" stroke="#E9F1F6" stroke-opacity=".55" stroke-width="1.5"/>
+        <rect x="60" y="317" width="500" height="22" fill="url(#hatch)"/>
+        <text x="60" y="356" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7B97AB">GL ±0.00</text>
+
+        <!-- 建築外框 -->
+        <rect x="160" y="84" width="300" height="232" fill="none" stroke="#E9F1F6" stroke-opacity=".75" stroke-width="1.5"/>
+        <!-- 樓板線（5 層） -->
+        <g stroke="#E9F1F6" stroke-opacity=".5" stroke-width="1">
+          <line x1="160" y1="270" x2="460" y2="270"/>
+          <line x1="160" y1="224" x2="460" y2="224"/>
+          <line x1="160" y1="178" x2="460" y2="178"/>
+          <line x1="160" y1="131" x2="460" y2="131"/>
+        </g>
+        <!-- 柱（貫穿各層） -->
+        <g stroke="#E9F1F6" stroke-opacity=".82" stroke-width="3">
+          <line x1="212" y1="84" x2="212" y2="316"/>
+          <line x1="310" y1="84" x2="310" y2="316"/>
+          <line x1="408" y1="84" x2="408" y2="316"/>
+        </g>
+        <!-- 2F 以上的隔間牆：上下對齊 -->
+        <g stroke="#E9F1F6" stroke-opacity=".34" stroke-width="1.5">
+          <line x1="261" y1="131" x2="261" y2="270"/>
+          <line x1="359" y1="131" x2="359" y2="270"/>
+        </g>
+        <!-- 一樓挑空：只有柱，沒有牆 -->
+        <text x="232" y="300" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5C84B">1F 店面／停車 開放空間</text>
+        <!-- 屋頂增建（虛線） -->
+        <path d="M250 84v-30h130v30" fill="none" stroke="#F5C84B" stroke-width="1.3" stroke-dasharray="5 4"/>
+
+        <!-- 左側尺標：5 層 -->
+        <g stroke="#E9F1F6" stroke-opacity=".42">
+          <line x1="122" y1="84" x2="122" y2="316"/>
+          <line x1="117" y1="84" x2="127" y2="84"/>
+          <line x1="117" y1="316" x2="127" y2="316"/>
+        </g>
+        <text x="106" y="205" font-family="IBM Plex Mono, monospace" font-size="11" fill="#7B97AB" text-anchor="end">5F</text>
+
+        <!-- 剖面標記 A–D 與引線 -->
+        <g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#F5C84B">
+          <!-- A 一樓挑空 -->
+          <line x1="310" y1="293" x2="528" y2="293" stroke="#F5C84B" stroke-width="1"/>
+          <circle cx="540" cy="293" r="13" fill="none" stroke="#F5C84B"/><text x="540" y="297" text-anchor="middle">A</text>
+          <!-- B 柱 -->
+          <line x1="408" y1="247" x2="528" y2="247" stroke="#F5C84B" stroke-width="1"/>
+          <circle cx="540" cy="247" r="13" fill="none" stroke="#F5C84B"/><text x="540" y="251" text-anchor="middle">B</text>
+          <!-- C 牆的對齊 -->
+          <line x1="359" y1="155" x2="528" y2="155" stroke="#F5C84B" stroke-width="1"/>
+          <circle cx="540" cy="155" r="13" fill="none" stroke="#F5C84B"/><text x="540" y="159" text-anchor="middle">C</text>
+          <!-- D 增建 -->
+          <line x1="380" y1="62" x2="528" y2="62" stroke="#F5C84B" stroke-width="1"/>
+          <circle cx="540" cy="62" r="13" fill="none" stroke="#F5C84B"/><text x="540" y="66" text-anchor="middle">D</text>
+        </g>
+      </svg>
+      <div class="dwg-cap">
+        <span class="fine">示意圖，不按比例。實際評估項目由結構技師依「鋼筋混凝土建築物耐震能力初步評估表」判斷。</span>
+        <span class="tag-fic">品牌說法</span>
+      </div>
+    </div>
+
+    <div class="notes">
+      <div class="note-row">
+        <span class="secmark">A</span>
+        <div>
+          <h3>一樓特別空的那一層</h3>
+          <p>一樓做店面或停車場時，牆比樓上少很多。整棟樓的水平力要靠這一層的柱子撐，是評估時會特別看的地方。</p>
+        </div>
+      </div>
+      <div class="note-row">
+        <span class="secmark">B</span>
+        <div>
+          <h3>柱的數量、尺寸與位置</h3>
+          <p>有幾根、多粗、配筋怎麼配，決定這棟樓能分攤多少地震力。初步評估表就是在量這些。</p>
+        </div>
+      </div>
+      <div class="note-row">
+        <span class="secmark">C</span>
+        <div>
+          <h3>牆是不是上下對齊</h3>
+          <p>樓上有牆、樓下沒牆，力就會卡在中間那一層。對齊與否比牆的總量更關鍵。</p>
+        </div>
+      </div>
+      <div class="note-row">
+        <span class="secmark">D</span>
+        <div>
+          <h3>後來加上去或打掉的部分</h3>
+          <p>屋頂加蓋、陽台外推、打掉隔間牆，都讓實際結構和當年的設計圖不一樣。技師會對照原始圖說。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 評估流程 ============ -->
+<section class="sec" id="process">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="label">圖號 D-01 ／ 評估與處理流程</div>
+      <h2>三個階段，不是一次做完</h2>
+      <p class="lead">初步評估是全面性的；只有初評出現疑慮，才需要往下走。每一階段都可以停在那裡。</p>
+    </div>
+    <div class="grid steps">
+      <article class="step panel">
+        <div class="step-no">STEP 01</div>
+        <h3>初步評估</h3>
+        <p>結構技師到現場，依建研所民國 103 年研究成果的「鋼筋混凝土建築物耐震能力初步評估表」逐項填寫；該表已納入住宅性能評估實施辦法。評估結果只有屋主會拿到報告。</p>
+        <div class="step-dwg">
+          <svg viewBox="0 0 240 104" role="img" aria-label="平面圖示意，標出柱位與量測尺標">
+            <rect x="26" y="16" width="188" height="58" fill="none" stroke="#E9F1F6" stroke-opacity=".6"/>
+            <g fill="#F5C84B">
+              <rect x="42" y="31" width="9" height="9"/><rect x="100" y="31" width="9" height="9"/><rect x="158" y="31" width="9" height="9"/>
+              <rect x="42" y="52" width="9" height="9"/><rect x="100" y="52" width="9" height="9"/><rect x="158" y="52" width="9" height="9"/>
+            </g>
+            <g stroke="#E9F1F6" stroke-opacity=".42">
+              <line x1="46" y1="88" x2="162" y2="88"/>
+              <line x1="46" y1="83" x2="46" y2="93"/><line x1="104" y1="83" x2="104" y2="93"/><line x1="162" y1="83" x2="162" y2="93"/>
+            </g>
+          </svg>
+        </div>
+      </article>
+      <article class="step panel">
+        <div class="step-no">STEP 02</div>
+        <h3>詳細評估</h3>
+        <p>初步評估有安全疑慮的老舊公寓大廈，才需要再做詳細評估。這一階段會用結構分析算出整棟樓的耐震能力。</p>
+        <div class="step-dwg">
+          <svg viewBox="0 0 240 104" role="img" aria-label="立面圖示意，標出需要進一步分析的樓層">
+            <rect x="60" y="12" width="120" height="76" fill="none" stroke="#E9F1F6" stroke-opacity=".6"/>
+            <g stroke="#E9F1F6" stroke-opacity=".4"><line x1="60" y1="31" x2="180" y2="31"/><line x1="60" y1="50" x2="180" y2="50"/><line x1="60" y1="69" x2="180" y2="69"/></g>
+            <rect x="60" y="69" width="120" height="19" fill="#F5C84B" fill-opacity=".2"/>
+            <line x1="180" y1="78" x2="214" y2="78" stroke="#F5C84B"/>
+            <circle cx="222" cy="78" r="8" fill="none" stroke="#F5C84B"/>
+          </svg>
+        </div>
+      </article>
+      <article class="step panel">
+        <div class="step-no">STEP 03</div>
+        <h3>補強或重建</h3>
+        <p>詳細評估後認為需要處理的，會建議地方政府依都市更新程序輔導整建維護或拆除重建。走到這裡才會談錢和工程。</p>
+        <div class="step-dwg">
+          <svg viewBox="0 0 240 104" role="img" aria-label="剖面圖示意，標出斜撐補強">
+            <rect x="60" y="12" width="120" height="76" fill="none" stroke="#E9F1F6" stroke-opacity=".6"/>
+            <g stroke="#E9F1F6" stroke-opacity=".4"><line x1="60" y1="50" x2="180" y2="50"/></g>
+            <g stroke="#F5C84B" stroke-width="1.6"><line x1="60" y1="12" x2="180" y2="50"/><line x1="180" y1="12" x2="60" y2="50"/><line x1="60" y1="50" x2="180" y2="88"/><line x1="180" y1="50" x2="60" y2="88"/></g>
+          </svg>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 政府補助 ============ -->
+<section class="sec" id="grant">
+  <div class="wrap grid">
+    <div class="grant">
+      <div class="label">圖號 E-01 ／ 既有住宅耐震安檢補助</div>
+      <h2>初步評估，政府曾經全額補助</h2>
+      <p class="lead">民國 105 年的「安家固園計畫」公告過一組明確的補助條件。下面照原文列出，當作你去問地方政府時的對照表。</p>
+      <div class="grant-rows">
+        <div class="grant-row">
+          <div class="grant-key">補助對象</div>
+          <div class="grant-val">民國 88 年 12 月 31 日以前取得建造執照的私有住宅。初步評估採全面性，詳細評估僅限公寓大廈。</div>
+        </div>
+        <div class="grant-row">
+          <div class="grant-key">初步評估</div>
+          <div class="grant-val">全額補助。總樓地板面積未滿 3,000 平方公尺每件 <b>6,000 元</b>；3,000 平方公尺以上（含）每件 <b>8,000 元</b>。</div>
+        </div>
+        <div class="grant-row">
+          <div class="grant-key">詳細評估</div>
+          <div class="grant-val">初步評估有安全疑慮的老舊公寓大廈，補助評估總費用 <b>45%</b>，至多不超過 <b>30 萬元</b>。</div>
+        </div>
+        <div class="grant-row">
+          <div class="grant-key">誰可以申請</div>
+          <div class="grant-val">已成立管理委員會的社區，由管委會代表申請；未成立管委會者，須有 1/2 以上區分所有人同意並推派一人代表。</div>
+        </div>
+        <div class="grant-row">
+          <div class="grant-key">結果會公開嗎</div>
+          <div class="grant-val">不會。營建署說明，除評估者會有評估報告外，評估結果並不會對外公開。</div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:16px">資料來源：內政部營建署 105 年 9 月 8 日新聞稿、105 年 3 月 18 日新聞稿。</p>
+    </div>
+    <aside class="grant-side panel caution">
+      <div class="label label-mark">注意</div>
+      <h3 style="margin:12px 0 10px">這組數字是 105 年公告的</h3>
+      <p class="small">安家固園是 6 年期計畫，後續另有「全國建築物耐震安檢暨輔導重建補強計畫」。現在的受理狀況、金額與資格，要向住宅所在地的縣市政府或國土管理署確認。</p>
+      <a class="btn btn-line" href="#cta" style="margin-top:20px">請我們幫你問</a>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 常見問題 ============ -->
+<section class="sec" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="label">圖號 F-01 ／ 常見問題</div>
+      <h2>問之前會先想到的四件事</h2>
+    </div>
+    <div class="grid faq">
+      <article class="faq-item panel">
+        <div class="label">Q01</div>
+        <h3>老屋就等於危樓嗎？</h3>
+        <p>不是。年份只決定它當年適用哪一版規範。監察院文件載明 88 年以前的建築物耐震規定可耐之地震力較低，但一棟房子實際的耐震能力，要由技師評估。</p>
+      </article>
+      <article class="faq-item panel">
+        <div class="label">Q02</div>
+        <h3>評估完會被貼標籤嗎？</h3>
+        <p>不會。營建署明確說過，除評估者會有評估報告外，評估結果不會對外公開。這是當初用補助鼓勵大家檢查的前提。</p>
+      </article>
+      <article class="faq-item panel">
+        <div class="label">Q03</div>
+        <h3>一定要全體住戶同意嗎？</h3>
+        <p>有管委會的話由管委會代表申請。沒有管委會的，依 105 年公告要 1/2 以上區分所有人同意並推派一人代表，不需要全體。</p>
+      </article>
+      <article class="faq-item panel">
+        <div class="label">Q04</div>
+        <h3>查到的版本可以當買房依據嗎？</h3>
+        <p>只能當起點。規範修正日期在年中的那幾年，同一年會跨兩個版本，要看建照上的實際核發日；而且設計標準不等於現場狀況。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 最後 CTA ============ -->
+<section class="sec" id="cta">
+  <div class="wrap grid">
+    <div class="cta panel">
+      <div>
+        <div class="label label-mark">圖號 G-01</div>
+        <h2 style="margin-top:12px">先知道它照哪一版蓋的，再決定要不要往下走</h2>
+      </div>
+      <a class="btn btn-mark" href="#top">預約初步評估 <span>→</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer：圖標題欄 ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="tblock">
+      <div><span class="label">圖面名稱</span><b>HOMEPAGE</b></div>
+      <div><span class="label">圖號</span><b>DAY06 / A–G</b></div>
+      <div><span class="label">風格</span><b>BLUEPRINT DRAFT</b></div>
+      <div><span class="label">繪製</span><b>LUCY KUAN</b></div>
+      <div><span class="label">日期</span><b>2026.11.15</b></div>
+    </div>
+    <div class="grid foot-cols">
+      <div class="foot-brand">
+        <div class="logo">
+          <span class="logo-name">厝骨</span><span class="logo-en">Goodbones</span>
+        </div>
+        <p class="small" style="margin-top:12px;max-width:380px">把看不懂的結構技師報告，變成一張你看得懂的房子剖面圖。</p>
+      </div>
+      <div class="foot-col">
+        <span class="label">服務</span>
+        <ul>
+          <li><a href="#process">初步評估</a></li>
+          <li><a href="#process">詳細評估</a></li>
+          <li><a href="#grant">補助申請協助</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <span class="label">查詢</span>
+        <ul>
+          <li><a href="#code">規範沿革</a></li>
+          <li><a href="#what">評估項目</a></li>
+          <li><a href="#faq">常見問題</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <span class="label">關於</span>
+        <ul>
+          <li><a href="#top">技師團隊</a></li>
+          <li><a href="#top">收費方式</a></li>
+          <li><a href="#top">聯絡我們</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <span class="fine">© 2026 厝骨 Goodbones <span class="tag-fic">品牌設定</span></span>
+      <span class="fine">本頁的規範沿革與補助條件引自政府公開文件，實際適用請洽主管機關；查詢結果不構成結構安全鑑定。</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線檢查工具：正式上線時移除 -->
+<button class="gridbtn" id="gridBtn" aria-pressed="false">格線 <b>G</b></button>
+<div class="gridover" id="gridOver" aria-hidden="true"><div class="wrap"><div class="grid">
+<div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div>
+</div></div></div>
+
+<script>
+/* ==========================================================
+   耐震設計規定的修正沿革
+   每一筆都照監察院調查意見引述的內政部資料整理
+   ========================================================== */
+const CODES = [
+  { roc: "63 年以前", ad: "1974 以前", name: "尚無地震力規定", zone: "—",
+    desc: "建築技術規則建築構造編要到民國 63 年修正發布後，才開始有地震力的規定。",
+    tl: "還沒有地震力規定" },
+  { roc: "民國 63 年", ad: "1974", name: "首次訂入地震力", zone: "3 區",
+    desc: "地震力的計算除了建築物載重，開始納入震區分級（強震區、中震區、弱震區）與結構系統韌性參數，並依建築物高度採不同的地震力。",
+    tl: "首次有地震力規定，分 3 個震區" },
+  { roc: "民國 71 年 6 月 15 日", ad: "1982", name: "增列用途係數 I", zone: "3 區",
+    desc: "參考 1976 年版美國 UBC 耐震規範精神，因應地震力係數提升而調降各震區的加速度係數，並針對不同用途的建築物增列用途係數 I，使設計地震力加大。",
+    tl: "參考美國 UBC，增列用途係數" },
+  { roc: "民國 86 年 5 月 1 日", ad: "1997", name: "震區由 3 區分為 4 區", zone: "4 區",
+    desc: "對地震力規定做了大幅修正：震區由 3 區分為 4 區，地震力計算增加垂直地震力，要求動力分析與檢核極限層剪力強度，考量基地土壤液化的影響與隔減震系統的原則，並訂定「建築物耐震設計規範及解說」。",
+    tl: "大幅修正，訂定耐震設計規範及解說" },
+  { roc: "民國 88 年 12 月 29 日", ad: "1999", name: "921 之後，震區改為 2 區", zone: "2 區",
+    desc: "修正震區水平加速度係數、各類地盤水平向正規化加速度反應譜係數與週期的關係、垂直地震力等規定；臺灣地區的震區劃分由 4 區修正為 2 區（地震甲區、地震乙區）。",
+    tl: "921 之後修正，震區改為 2 區" },
+  { roc: "民國 94 年 7 月 1 日生效", ad: "2005", name: "改用微分區，考量近斷層效應", zone: "微分區",
+    desc: "民國 93 年 12 月 14 日修正建築技術規則建築構造編與耐震設計規範及解說，依地震危害度分析決定加速度係數，震區改為現行的微分區，並考量近斷層效應、大地震下建築物不得崩塌的設計，以及隔減震與被動消能系統的應用。",
+    tl: "改用微分區，加入近斷層效應" },
+  { roc: "民國 100 年 7 月 1 日", ad: "2011", name: "臺北盆地微分區 4 區改 3 區", zone: "微分區",
+    desc: "酌予調整臺北盆地的微分區，原 4 分區調整為 3 分區，並修正隔震設計的相關規定。",
+    tl: "調整臺北盆地微分區與隔震設計" }
+];
+
+/* 年份對到版本。修正日期在年中的那幾年會跨兩版，要看建照實際核發日 */
+function lookup(y) {
+  if (y <= 62)  return { i: [0] };
+  if (y <= 70)  return { i: [1] };
+  if (y === 71) return { i: [1, 2], at: "71 年 6 月 15 日" };
+  if (y <= 85)  return { i: [2] };
+  if (y === 86) return { i: [2, 3], at: "86 年 5 月 1 日" };
+  if (y <= 87)  return { i: [3] };
+  if (y === 88) return { i: [3, 4], at: "88 年 12 月 29 日" };
+  if (y <= 93)  return { i: [4] };
+  if (y === 94) return { i: [4, 5], at: "94 年 7 月 1 日" };
+  if (y <= 99)  return { i: [5] };
+  if (y === 100) return { i: [5, 6], at: "100 年 7 月 1 日" };
+  return { i: [6] };
+}
+
+/* ---------- 建時間軸 ---------- */
+const tl = document.getElementById("timeline");
+tl.innerHTML = CODES.map((c, n) => `
+  <div class="tl-item" data-i="${n}">
+    <span class="tl-here">你在這裡</span>
+    <div class="tl-roc">${c.roc.replace("民國 ", "")}</div>
+    <div class="tl-ad">${c.ad}</div>
+    <div class="tl-txt">${c.tl}</div>
+  </div>`).join("");
+
+/* ---------- 查詢 ---------- */
+const input = document.getElementById("yearInput");
+const range = document.getElementById("yearRange");
+const THIS_ROC = 115; /* 2026 年 */
+
+function render(y) {
+  const r = lookup(y);
+  const last = r.i[r.i.length - 1];
+  const c = CODES[last];
+
+  document.getElementById("yearAd").textContent = y + 1911;
+  document.getElementById("yearAge").textContent = Math.max(0, THIS_ROC - y);
+
+  document.getElementById("resIndex").textContent =
+    String(last + 1).padStart(2, "0") + " / 07";
+  document.getElementById("resVer").textContent = c.roc;
+  document.getElementById("resName").textContent = c.name;
+  document.getElementById("resDesc").textContent = c.desc;
+  document.getElementById("resZone").textContent = c.zone;
+  document.getElementById("resAfter").textContent = CODES.length - 1 - last;
+
+  /* 跨版本提醒 */
+  const split = document.getElementById("resSplit");
+  if (r.at) {
+    split.hidden = false;
+    document.getElementById("resSplitTxt").textContent =
+      "這一年跨兩個版本：" + r.at + "之後核發的建照才適用新版，要看建照上的實際日期。";
+  } else {
+    split.hidden = true;
+  }
+
+  /* 和 88 年那條線的關係 */
+  const stock = document.getElementById("resStockWrap");
+  stock.style.display = y <= 88 ? "" : "none";
+
+  /* 時間軸上標出你在這裡 */
+  tl.querySelectorAll(".tl-item").forEach(el => {
+    el.classList.toggle("on", r.i.includes(+el.dataset.i));
+  });
+}
+
+function setYear(v, from) {
+  let y = parseInt(v, 10);
+  if (isNaN(y)) return;
+  y = Math.min(115, Math.max(50, y));
+  if (from !== "input") input.value = y;
+  if (from !== "range") range.value = y;
+  render(y);
+}
+input.addEventListener("input", e => setYear(e.target.value, "input"));
+input.addEventListener("blur", e => setYear(e.target.value));
+range.addEventListener("input", e => setYear(e.target.value, "range"));
+render(72);
+
+/* ---------- 手機選單 ---------- */
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+navToggle.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  navToggle.setAttribute("aria-expanded", open);
+});
+navLinks.addEventListener("click", e => {
+  if (e.target.tagName === "A") {
+    navLinks.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+  }
+});
+
+/* ---------- 格線檢查工具 ---------- */
+const gridBtn = document.getElementById("gridBtn");
+const gridOver = document.getElementById("gridOver");
+function toggleGrid() {
+  const on = gridOver.classList.toggle("on");
+  gridBtn.setAttribute("aria-pressed", on);
+}
+gridBtn.addEventListener("click", toggleGrid);
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "g" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>

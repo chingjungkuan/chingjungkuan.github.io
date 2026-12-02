@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>厝骨 Goodbones｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   厝骨 Goodbones 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --ground: #0D2235;
+  --panel: #102B42;
+  --panel-2: #16374F;
+  --grid-fine: rgba(149, 197, 226, .085);
+  --grid-bold: rgba(149, 197, 226, .16);
+  --paper: #E9F1F6;
+  --paper-2: #A6BDCD;
+  --paper-3: #5E6568;
+  --hair: rgba(233, 241, 246, .20);
+  --hair-2: rgba(233, 241, 246, .42);
+  --mark: #F5C84B;
+  --mark-deep: #DFB22E;
+  --font: "IBM Plex Sans", "Noto Sans TC", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --r: 2px;
+
+  /* 套進共用的規範頁骨架：深色藍圖底，面板靠 1px 線分開 */
+  --g-bg: var(--ground);
+  --g-surface: var(--panel);
+  --g-ink: var(--paper);
+  --g-mute: #8FA8B8;
+  --g-line: 1px solid var(--hair-2);
+  --g-line-soft: 1px solid var(--hair);
+  --g-font: var(--font);
+  --g-font-label: var(--mono);
+  --g-card-border: 1px solid var(--hair);
+  --g-card-radius: var(--r);
+  --g-card-shadow: none;
+}
+
+/* 規範頁也鋪同一張格紙，風格才連得起來 */
+body {
+  line-height: 1.75;
+  background-image:
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(var(--grid-bold) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-bold) 1px, transparent 1px);
+  background-size: 12px 12px, 12px 12px, 96px 96px, 96px 96px;
+}
+h1, h2 { font-weight: 900; letter-spacing: -.01em; }
+h3 { font-weight: 700; }
+.num { font-family: var(--mono); font-feature-settings: "tnum"; }
+.nw { white-space: nowrap; }
+.label { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--paper-2); }
+.g-head h1 mark, .s-display mark { background: none; color: var(--mark); }
+.g-card { padding: 24px; position: relative; }
+/* 面板角標：圖框的裁切記號 */
+.g-card::before, .g-card::after { content: ""; position: absolute; width: 10px; height: 10px; border: 1px solid var(--hair-2); }
+.g-card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.g-card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+.g-swatch-chip { border-bottom: 1px solid var(--hair); }
+.g-swatch-info code { color: var(--mark); }
+.g-cols div { background: rgba(245, 200, 75, .10); border-inline: 1px solid rgba(245, 200, 75, .34); }
+.g-shape-box { background: var(--panel); color: var(--paper-2); font-family: var(--mono); }
+.g-x { flex: none; width: 26px; height: 26px; display: grid; place-content: center; border: 1px solid var(--mark); border-radius: 50%; color: var(--mark); font-family: var(--mono); font-size: 12px; line-height: 1; }
+.g-donts b { display: block; font-weight: 700; }
+.g-donts span { font-size: 15px; color: var(--g-mute); }
+.g-principles h3 { margin-top: 10px; }
+.g-sec-head .label::before { content: "▸ "; color: var(--mark); }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-size: clamp(28px, 3.9vw, 56px); font-weight: 900; line-height: 1.18; letter-spacing: -.01em; }
+.s-h2 { font-size: clamp(24px, 2.8vw, 40px); font-weight: 900; line-height: 1.28; letter-spacing: -.01em; }
+.s-year { font-family: var(--mono); font-size: clamp(28px, 2.8vw, 40px); font-weight: 600; letter-spacing: -.02em; }
+.s-ver { font-family: var(--mono); font-size: clamp(22px, 2.1vw, 30px); font-weight: 600; color: var(--mark); }
+.s-h3 { font-size: 19px; font-weight: 700; line-height: 1.5; }
+.s-lead { font-size: 17px; color: var(--g-mute); }
+.s-data { font-family: var(--mono); font-size: 18px; font-weight: 600; }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.dim { position: relative; height: 1px; background: var(--hair-2); margin: 22px 0 0; }
+.dim::before, .dim::after { content: ""; position: absolute; top: -4px; width: 1px; height: 9px; background: var(--hair-2); }
+.dim::before { left: 0; }
+.dim::after { right: 0; }
+.dim-val { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); padding: 0 8px; background: var(--panel); font-family: var(--mono); font-size: 11px; color: var(--paper-2); white-space: nowrap; }
+.note { position: relative; padding-left: 24px; font-family: var(--mono); font-size: 12px; line-height: 1.7; color: var(--mark); }
+.note::before { content: ""; position: absolute; left: 0; top: .72em; width: 17px; height: 1px; background: var(--mark); }
+.secmark { flex-shrink: 0; display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--mark); border-radius: 50%; font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--mark); }
+.tag-fic { display: inline-block; padding: 1px 7px; border: 1px dashed var(--hair-2); border-radius: var(--r); font-family: var(--mono); font-size: 11px; color: var(--paper-2); }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; border: 0; border-radius: var(--r); font: inherit; font-family: var(--mono); font-size: 14px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; cursor: pointer; }
+.btn-mark { background: var(--mark); color: #0D2235; }
+.btn-line { border: 1px solid var(--hair-2); background: none; color: var(--paper); }
+
+/* 時間軸縮圖 */
+.b-tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 8px; }
+.b-tl > div { position: relative; padding: 22px 10px 0 0; border-top: 1px solid var(--hair); }
+.b-tl > div::before { content: ""; position: absolute; top: -1px; left: 0; width: 1px; height: 13px; background: var(--hair-2); }
+.b-tl .on { border-top-color: var(--mark); }
+.b-tl .on::before { background: var(--mark); height: 19px; }
+.b-tl b { display: block; font-family: var(--mono); font-size: 14px; font-weight: 600; }
+.b-tl .on b { color: var(--mark); }
+.b-tl span { display: block; font-family: var(--mono); font-size: 10px; color: var(--paper-2); }
+.b-here { position: absolute; top: -26px; left: 0; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; color: var(--mark); white-space: nowrap; }
+
+/* 純度點以外的小圖：雜質點不適用，這裡放剖面縮圖 */
+.b-dwg { margin-top: 8px; }
+.b-dwg svg { width: 100%; height: auto; }
+.b-stack { display: grid; gap: 16px; }
+.b-row { display: flex; gap: 14px; align-items: flex-start; }
+.b-row p { font-size: 14.5px; color: var(--g-mute); }
+.b-row b { display: block; color: var(--paper); font-size: 15px; }
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="label">Style Guide</span></div>
+    <h1>厝骨 Goodbones<br><mark>設計規範</mark></h1>
+    <p class="g-head-intro">藍圖製圖風：墨藍格紙、細白線、等寬字。尺標、引線、剖面標記都在傳遞資訊，不是裝飾。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>藍圖製圖風 Blueprint Draft</span><span><b>產業｜</b>老屋耐震健檢</span><span><b>字型｜</b>IBM Plex Sans・Mono・Noto Sans TC</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">01 Principles</span>
+      <h2>設計原則</h2>
+      <p>講結構安全最容易掉進恐嚇。這三件事是為了避開它。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="label">01</span>
+          <h3>底色就是訊息</h3>
+          <p>墨藍加 12px／96px 兩層格紙，本身就說明「這是一張施工圖」。不用再畫插圖解釋這是建築產業。</p>
+        </article>
+        <article class="g-card">
+          <span class="label">02</span>
+          <h3>製圖語言要在傳遞資訊</h3>
+          <p>尺標標的是真的區間、引線指的是真的位置、剖面標記 A–D 對得上右側註解表。純裝飾的線不畫。</p>
+        </article>
+        <article class="g-card">
+          <span class="label">03</span>
+          <h3>一個強調色，不帶好壞</h3>
+          <p>黃色代表「你在這裡」和「要注意的標註」，不代表安全或危險。整頁沒有紅綠燈配色。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">02 Color</span>
+      <h2>色彩</h2>
+      <p>深淺只有三階：頁面底、面板、面板內。層級交給線寬，不交給顏色。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#0D2235"></div><div class="g-swatch-info"><b>墨藍</b><code>#0D2235</code><span>頁面底色・藍圖的紙</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#102B42"></div><div class="g-swatch-info"><b>面板藍</b><code>#102B42</code><span>面板底色</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#16374F"></div><div class="g-swatch-info"><b>淺一階</b><code>#16374F</code><span>跨版本提醒框</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#E9F1F6"></div><div class="g-swatch-info"><b>冷白</b><code>#E9F1F6</code><span>主文字</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#F5C84B"></div><div class="g-swatch-info"><b>筆記黃</b><code>#F5C84B</code><span>唯一強調色・你在這裡</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">輔助色與線</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#A6BDCD"></div><div class="g-swatch-info"><b>次要文字</b><code>#A6BDCD</code><span>內文、說明</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#DFB22E"></div><div class="g-swatch-info"><b>深筆記黃</b><code>#DFB22E</code><span>主按鈕滑過</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(233,241,246,.20)"></div><div class="g-swatch-info"><b>細線</b><code>#E9F1F6 20%</code><span>面板外框、分隔線</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(233,241,246,.42)"></div><div class="g-swatch-info"><b>明顯的線</b><code>#E9F1F6 42%</code><span>尺標、角標、輸入底線</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(149,197,226,.16)"></div><div class="g-swatch-info"><b>格紙粗線</b><code>#95C5E2 16%</code><span>96px 一格</span></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="g-card">
+          <span class="label">對比度</span>
+          <p class="g-note" style="margin-top:10px">全部通過 WCAG AA。主文字 14.17、內文 8.31、黃字 10.21。最低的是 12px 圖號在面板上的 4.74——再調暗就掉到 AA 以下，這個值是下限。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">03 Type</span>
+      <h2>字型</h2>
+      <p>所有數字、圖號、按鈕和標籤都用等寬字，排起來會自動對齊，像圖面上的數據欄。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">IBM Plex Mono</p>
+          <p class="g-font-sample num" style="font-weight:600;letter-spacing:-.02em">72</p>
+          <p class="g-font-use">數字、圖號、按鈕、標籤・400／500／600</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Noto Sans TC</p>
+          <p class="g-font-sample" style="font-weight:900">厝骨</p>
+          <p class="g-font-use">中文・400／500／700／900</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>900・56px・行高 1.18</span><span>Hero 主標</span></div>
+          <p class="g-type-sample s-display">你家的房子，是照哪一版<span class="nw"><mark>耐震規範</mark>蓋的？</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>900・40px・行高 1.28</span><span>區塊標題</span></div>
+          <p class="g-type-sample s-h2">技師到現場，看的不是裂縫</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Year Input</b><span>Mono 600・40px・字距 -0.02em</span><span>年份輸入</span></div>
+          <p class="g-type-sample s-year">72 <span style="font-size:16px;color:#A6BDCD">年</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Version</b><span>Mono 600・30px</span><span>查詢結果的版本日期</span></div>
+          <p class="g-type-sample s-ver">民國 71 年 6 月 15 日</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>700・19px・行高 1.5</span><span>卡片標題</span></div>
+          <p class="g-type-sample s-h3">牆是不是上下對齊</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Lead</b><span>400・17px・行高 1.75</span><span>區塊前言</span></div>
+          <p class="g-type-sample s-lead">台灣的建築物耐震設計規定，從民國 63 年到現在改了六次。輸入建造執照的民國年份，就看得到當年要求什麼。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Data</b><span>Mono 600・18px</span><span>戶數、金額、百分比</span></div>
+          <p class="g-type-sample s-data">621 萬 7,260 戶・72.8%</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Label</b><span>Mono 500・11px・字距 0.14em</span><span>圖號，依序 A 到 G</span></div>
+          <p class="g-type-sample label" style="text-transform:none">圖號 C-01 ／ 結構剖面示意</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Note</b><span>Mono 400・12px</span><span>引線註解</span></div>
+          <p class="g-type-sample"><span class="note">所以第一步是評估，不是補強，也不是搬家。</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">04 Grid &amp; Shape</span>
+      <h2>格線與形狀</h2>
+      <p>格紙 8 個細格等於 1 個粗格。圓角只留 2px，因為製圖的線是直角。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">12 欄與尺標</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="dim" style="margin-top:28px"><span class="dim-val">尺標：標示真的區間長度</span></div>
+          <dl class="g-specs" style="margin-top:34px">
+            <div><dt>欄數</dt><dd>12 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・16px</dd></div>
+            <div><dt>欄間距</dt><dd>16px・手機 10px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>112・88・64px</dd></div>
+            <div><dt>格紙</dt><dd>細線 12px・粗線 96px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">形狀</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:1px solid rgba(233,241,246,.20);border-radius:2px">2</div><p class="g-shape-cap"><b>Radius</b>全站唯一的圓角：面板、按鈕、標籤</p></div>
+          <div><div class="g-shape-box" style="border:1px solid #F5C84B;border-radius:50%">A</div><p class="g-shape-cap"><b>剖面標記</b>26px 圓形，圖上與註解表共用同一組字母</p></div>
+          <div><div class="g-shape-box" style="border:1px dashed rgba(233,241,246,.42);border-radius:2px">虛線</div><p class="g-shape-cap"><b>虛線框</b>「品牌說法」「品牌設定」標籤</p></div>
+          <div><div class="g-shape-box" style="border-radius:2px">無</div><p class="g-shape-cap"><b>陰影</b>不使用。藍圖是平的</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">線寬分三級傳遞層級</p>
+        <div class="g-card">
+          <svg viewBox="0 0 560 96" aria-label="三種線寬：柱 3px、外框 1.5px、樓板與隔間 1px">
+            <g stroke="#E9F1F6">
+              <line x1="30" y1="24" x2="200" y2="24" stroke-width="3" stroke-opacity=".82"/>
+              <line x1="30" y1="52" x2="200" y2="52" stroke-width="1.5" stroke-opacity=".75"/>
+              <line x1="30" y1="80" x2="200" y2="80" stroke-width="1" stroke-opacity=".5"/>
+            </g>
+            <g font-family="IBM Plex Mono, monospace" font-size="13" fill="#A6BDCD">
+              <text x="224" y="29">3px　柱</text>
+              <text x="224" y="57">1.5px　建築外框</text>
+              <text x="224" y="85">1px　樓板、隔間牆</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">05 Components</span>
+      <h2>元件</h2>
+      <p>製圖的四個記號加上查詢工具，整頁就是這些組起來的。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">製圖語言</p>
+        <div class="g-demo-2">
+          <div class="g-card">
+            <span class="label">尺標 Dimension Line</span>
+            <div class="dim" style="margin-top:30px"><span class="dim-val">民國 63 年到 100 年，共 37 年</span></div>
+            <p class="g-note">1px 線兩端加短豎線，數值把線蓋掉一段。</p>
+          </div>
+          <div class="g-card">
+            <span class="label">引線註解 Leader Note</span>
+            <p class="note" style="margin-top:18px">這條線之前蓋的住宅，占全國房屋稅籍住宅類 72.8%。</p>
+            <p class="g-note">從圖面或數據拉出一句結論時用。</p>
+          </div>
+          <div class="g-card">
+            <span class="label">剖面標記 Section Mark</span>
+            <div class="b-stack" style="margin-top:18px">
+              <div class="b-row"><span class="secmark">A</span><p><b>一樓特別空的那一層</b>牆比樓上少很多，水平力要靠這層的柱子撐。</p></div>
+              <div class="b-row"><span class="secmark">B</span><p><b>柱的數量、尺寸與位置</b>決定這棟樓能分攤多少地震力。</p></div>
+            </div>
+          </div>
+          <div class="g-card">
+            <span class="label">按鈕</span>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px">
+              <span class="btn btn-mark">預約初步評估 →</span>
+              <span class="btn btn-line">請我們幫你問</span>
+            </div>
+            <p class="g-note">直角加等寬字，跟圖面上的文字欄一致，不用圓角膠囊。</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">時間軸：你在這裡</p>
+        <div class="g-card">
+          <div class="b-tl" aria-hidden="true">
+            <div><b>63 年</b><span>1974</span></div>
+            <div class="on"><span class="b-here">你在這裡 ↓</span><b>71 年 6 月 15 日</b><span>1982</span></div>
+            <div><b>86 年 5 月 1 日</b><span>1997</span></div>
+            <div><b>88 年 12 月 29 日</b><span>1999</span></div>
+          </div>
+          <p class="g-note">命中的那一格把上緣線換成黃色、刻度從 13px 拉長到 19px。跨版本的年份會同時命中兩格。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">剖面圖：圖上不寫長句</p>
+        <div class="g-card b-dwg">
+          <svg viewBox="0 0 560 300" aria-label="五層公寓結構剖面示意，標出一樓挑空與柱">
+            <defs>
+              <pattern id="h2" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="7" stroke="#E9F1F6" stroke-opacity=".22" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <line x1="40" y1="250" x2="470" y2="250" stroke="#E9F1F6" stroke-opacity=".55" stroke-width="1.5"/>
+            <rect x="40" y="251" width="430" height="20" fill="url(#h2)"/>
+            <text x="40" y="288" font-family="IBM Plex Mono, monospace" font-size="11" fill="#A6BDCD">GL ±0.00</text>
+            <rect x="140" y="56" width="260" height="194" fill="none" stroke="#E9F1F6" stroke-opacity=".75" stroke-width="1.5"/>
+            <g stroke="#E9F1F6" stroke-opacity=".5" stroke-width="1">
+              <line x1="140" y1="212" x2="400" y2="212"/><line x1="140" y1="173" x2="400" y2="173"/>
+              <line x1="140" y1="134" x2="400" y2="134"/><line x1="140" y1="95" x2="400" y2="95"/>
+            </g>
+            <g stroke="#E9F1F6" stroke-opacity=".82" stroke-width="3">
+              <line x1="185" y1="56" x2="185" y2="250"/><line x1="270" y1="56" x2="270" y2="250"/><line x1="355" y1="56" x2="355" y2="250"/>
+            </g>
+            <g stroke="#E9F1F6" stroke-opacity=".34" stroke-width="1.5">
+              <line x1="227" y1="95" x2="227" y2="212"/><line x1="312" y1="95" x2="312" y2="212"/>
+            </g>
+            <text x="200" y="236" font-family="IBM Plex Mono, monospace" font-size="11" fill="#F5C84B">1F 開放空間</text>
+            <path d="M225 56v-26h110v26" fill="none" stroke="#F5C84B" stroke-width="1.3" stroke-dasharray="5 4"/>
+            <g stroke="#E9F1F6" stroke-opacity=".42">
+              <line x1="108" y1="56" x2="108" y2="250"/><line x1="103" y1="56" x2="113" y2="56"/><line x1="103" y1="250" x2="113" y2="250"/>
+            </g>
+            <text x="94" y="157" font-family="IBM Plex Mono, monospace" font-size="11" fill="#A6BDCD" text-anchor="end">5F</text>
+            <g stroke="#F5C84B" stroke-width="1">
+              <line x1="270" y1="232" x2="438" y2="232"/><line x1="355" y1="192" x2="438" y2="192"/>
+            </g>
+            <g fill="none" stroke="#F5C84B"><circle cx="452" cy="232" r="13"/><circle cx="452" cy="192" r="13"/></g>
+            <g font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#F5C84B" text-anchor="middle">
+              <text x="452" y="236">A</text><text x="452" y="196">B</text>
+            </g>
+          </svg>
+          <p class="g-note">圖上只有圖號、單位和剖面標記，說明放旁邊的註解表。圖縮小到手機寬度後還讀得懂。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">06 Don'ts</span>
+      <h2>不做的事</h2>
+      <p>這一頁在講結構安全。不嚇人，是最重要的那條線。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用恐懼圖像</b><span>裂縫、警示三角、紅色標語、倒塌示意都不放。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用紅綠燈配色</b><span>黃色只代表「你在這裡」，不代表安全或危險。差異用文字和圖講。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>圖上不寫長句</b><span>圖只放圖號、單位和標記，說明一律放旁邊的註解表。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不放照片</b><span>全部用 CSS 和內嵌 SVG 畫成製圖語言。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不做進場動畫</b><span>施工圖是靜態的，資訊一次攤開，捲動時不該有東西還在長出來。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不把查詢結果說成鑑定</b><span>法規與補助只寫查證過的內容並附來源，舊標準要明講是哪一年公告的。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 9 章，還記錄了 16 個元件的尺寸、互動狀態、手機版規則，以及動態和文案規則。</div>
+</footer>
+
+</body>
+</html>

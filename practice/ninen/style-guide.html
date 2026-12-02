@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九純 NineN｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   九純 NineN 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --paper: #F3F1EB;
+  --paper-2: #E9E6DD;
+  --ink: #15181A;
+  --ink-2: #4C5356;
+  --ink-3: #5E6568;
+  --rule: rgba(21, 24, 26, .15);
+  --rule-2: rgba(21, 24, 26, .32);
+  --brand: #1F4A45;
+  --brand-2: #2E6B63;
+  --brand-pale: rgba(31, 74, 69, .10);
+  --serif: "Noto Serif TC", serif;
+  --font: "Figtree", "Noto Sans TC", system-ui, sans-serif;
+
+  /* 套進共用的規範頁骨架：沒有邊框、沒有陰影、圓角 0，只靠線和留白 */
+  --g-bg: var(--paper);
+  --g-surface: transparent;
+  --g-ink: var(--ink);
+  --g-mute: var(--ink-2);
+  --g-line: 1px solid var(--rule-2);
+  --g-line-soft: 1px solid var(--rule);
+  --g-font: var(--font);
+  --g-font-label: var(--font);
+  --g-card-border: 0 solid transparent;
+  --g-card-radius: 0;
+  --g-card-shadow: none;
+}
+
+body { line-height: 1.85; }
+h1, h2, h3 { font-family: var(--serif); letter-spacing: .01em; }
+h1 { font-weight: 900; line-height: 1.32; }
+h2 { font-weight: 700; line-height: 1.42; }
+h3 { font-weight: 700; }
+.num { font-feature-settings: "tnum"; }
+.nw { white-space: nowrap; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--ink-3); }
+.label-brand { color: var(--brand); }
+.g-head h1 mark, .s-display mark { background: none; color: var(--brand); }
+/* 卡片改成「上緣一條線」，跟網頁的有線雙欄一致 */
+.g-card { padding: 22px 0 0; border-top: 1px solid var(--rule); }
+.g-swatch { padding: 0; border-top: 0; }
+.g-swatch-chip { border: 1px solid var(--rule); border-bottom: 0; }
+.g-swatch-info { padding: 12px 0 0; }
+.g-cols div { background: rgba(31, 74, 69, .08); border-inline: 1px solid rgba(31, 74, 69, .26); }
+.g-shape-box { background: transparent; color: var(--ink-3); }
+.g-x { flex: none; width: 26px; height: 26px; display: grid; place-content: center; border: 1px solid var(--brand); border-radius: 50%; color: var(--brand); font-size: 13px; line-height: 1; }
+.g-donts b { display: block; font-family: var(--serif); font-weight: 700; }
+.g-donts span { font-size: 15px; color: var(--ink-2); }
+.g-principles h3 { margin-top: 12px; }
+.g-sec-head .label::before { content: "— "; color: var(--brand); }
+
+/* ---------- 字級樣本 ---------- */
+.s-display { font-family: var(--serif); font-size: clamp(30px, 4.6vw, 68px); font-weight: 900; line-height: 1.32; }
+.s-h2 { font-family: var(--serif); font-size: clamp(24px, 3vw, 44px); font-weight: 700; line-height: 1.42; }
+.s-big { font-size: clamp(40px, 5.4vw, 82px); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; color: var(--brand); }
+.s-big .u { font-size: .38em; font-weight: 600; letter-spacing: 0; margin-left: .18em; color: var(--ink); }
+.s-h3 { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.6; }
+.s-lead { font-size: 17px; line-height: 1.95; color: var(--ink-2); }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.link { position: relative; display: inline-flex; align-items: center; gap: 12px; padding-bottom: 6px; font-size: 15px; font-weight: 600; text-decoration: none; color: var(--brand); }
+.link::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--rule-2); }
+.tag-fic { display: inline-block; padding: 1px 8px; border: 1px dashed var(--rule-2); font-size: 11.5px; color: var(--ink-3); }
+
+/* 有線雙欄的縮圖 */
+.n-row { display: grid; grid-template-columns: 1fr; gap: 10px; padding-top: 16px; border-top: 1px solid var(--rule-2); }
+.n-row .n-l { font-size: 13px; color: var(--ink-3); }
+.n-row .n-r { font-size: 14px; }
+@media (min-width: 761px) { .n-row { grid-template-columns: 3fr 1fr 8fr; gap: 24px; } .n-row .n-gap { } }
+
+/* 純度階梯 */
+.n-grades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
+.n-grade { border-top: 2px solid var(--rule); }
+.n-grade.on { border-top-color: var(--brand); }
+.n-dots { height: 108px; padding: 12px 8px 0 0; }
+.n-dots svg { width: 100%; height: 100%; }
+.n-gname { font-size: 14px; font-weight: 700; color: var(--ink-3); }
+.n-grade.on .n-gname { color: var(--brand); }
+.n-gppb { padding-bottom: 12px; font-size: 11px; color: var(--ink-3); }
+@media (min-width: 761px) { .n-dots { height: 132px; } .n-gname { font-size: 15px; } .n-gppb { font-size: 12px; } }
+
+/* 線寬三級 */
+.n-rules { display: grid; gap: 18px; }
+.n-rules div { display: grid; gap: 8px; }
+.n-rules i { display: block; background: var(--ink); }
+.n-rules p { font-size: 14px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="label">Style Guide</span></div>
+    <h1>九純 NineN<br><mark>設計規範</mark></h1>
+    <p class="g-head-intro">紀念碑式極簡：暖紙白、明體標題、超大數字。沒有卡片、沒有陰影、圓角 0，重量全部來自留白。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>Monumental Minimal</span><span><b>產業｜</b>半導體製程用高純度化學品</span><span><b>字型｜</b>Noto Serif TC・Figtree</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">01 Principles</span>
+      <h2>設計原則</h2>
+      <p>B2B 企業形象網站最容易變成一堆形容詞。這三件事是為了避開它。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="label">01</span>
+          <h3>重量來自留白</h3>
+          <p>區塊間距 160px、標題與內容之間 56px。這個風格的分量不是靠大字，是靠大字旁邊的空。</p>
+        </article>
+        <article class="g-card">
+          <span class="label">02</span>
+          <h3>只用線，不用框</h3>
+          <p>沒有卡片、沒有陰影、圓角 0。分區只靠 1px 線和底色的一階差異。</p>
+        </article>
+        <article class="g-card">
+          <span class="label">03</span>
+          <h3>每句主張接一個具體的東西</h3>
+          <p>地點、年份、等級、時數、ppb。形容詞不算，「領先業界」「致力於」不寫。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">02 Color</span>
+      <h2>色彩</h2>
+      <p>一個品牌色，用在標題強調、大數字、連結和被選中的狀態。其餘全是紙白與墨黑。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#F3F1EB"></div><div class="g-swatch-info"><b>暖紙白</b><code>#F3F1EB</code><span>頁面背景</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#E9E6DD"></div><div class="g-swatch-info"><b>淺一階</b><code>#E9E6DD</code><span>永續區塊・全頁唯一的底色變化</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#15181A"></div><div class="g-swatch-info"><b>墨黑</b><code>#15181A</code><span>標題・大數字的單位</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#1F4A45"></div><div class="g-swatch-info"><b>深青綠</b><code>#1F4A45</code><span>品牌色・大數字・連結</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#2E6B63"></div><div class="g-swatch-info"><b>淺青綠</b><code>#2E6B63</code><span>連結滑過</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">文字與線</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#4C5356"></div><div class="g-swatch-info"><b>內文灰</b><code>#4C5356</code><span>內文、說明</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#5E6568"></div><div class="g-swatch-info"><b>註記灰</b><code>#5E6568</code><span>章節編號、單位、資料來源</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(21,24,26,.15)"></div><div class="g-swatch-info"><b>細線</b><code>#15181A 15%</code><span>列與列之間</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(21,24,26,.32)"></div><div class="g-swatch-info"><b>明顯的線</b><code>#15181A 32%</code><span>區塊上緣、連結底線</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(31,74,69,.10)"></div><div class="g-swatch-info"><b>品牌淡色</b><code>#1F4A45 10%</code><span>事業領域列滑過</span></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="g-card">
+          <span class="label">對比度：一個被改掉的設計決定</span>
+          <p class="g-note" style="margin-top:10px">註記灰原本想用更淡的 <code>#8A9094</code>，在紙白上只有 2.86，11.5–12.5px 的小字完全撐不起來。壓到 <code>#5E6568</code> 才過 AA（5.26／4.76），視覺上會比一般日系企業網站的灰再深一階——這是為了可讀性付的代價。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">03 Type</span>
+      <h2>字型</h2>
+      <p>中文標題用明體。明體要到大字級才會出現那種「刻上去」的重量，所以 Hero 主標給到 68px。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Noto Serif TC</p>
+          <p class="g-font-sample" style="font-family:var(--serif);font-weight:900">九純</p>
+          <p class="g-font-use">中文標題・500／700／900</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Figtree</p>
+          <p class="g-font-sample num" style="font-weight:700;letter-spacing:-.035em;color:#1F4A45">1998</p>
+          <p class="g-font-use">英文與數字・400／500／600／700</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Display</b><span>明體 900・68px・行高 1.32</span><span>Hero 主標</span></div>
+          <p class="g-type-sample s-display">晶片上看不見的那一層<span class="nw"><mark>乾淨</mark>，是我們做的。</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>明體 700・44px・行高 1.42</span><span>區塊標題</span></div>
+          <p class="g-type-sample s-h2">用得少，比回收得多更重要</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Big Number</b><span>700・82px・字距 -0.035em</span><span>數字牆</span></div>
+          <p class="g-type-sample s-big num">420<span class="u">人</span></p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>明體 700・21px・行高 1.6</span><span>卡片與列標題</span></div>
+          <p class="g-type-sample s-h3">蝕刻與清洗用化學品</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Lead</b><span>400・17px・行高 1.95</span><span>區塊前言</span></div>
+          <p class="g-type-sample s-lead">高純度化學品怕的是運輸。每一次轉運、每一公尺管線都是污染的機會，所以廠蓋在客戶旁邊，不是為了方便，是為了規格。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Index</b><span>600・12px・字距 0.22em</span><span>章節編號 01–06</span></div>
+          <p class="g-type-sample label" style="text-transform:none">03</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Eyebrow</b><span>600・12px・字距 0.22em・全大寫</span><span>英文小標</span></div>
+          <p class="g-type-sample label label-brand">Ultra-High Purity Process Chemicals</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Link</b><span>600・15px</span><span>連結，全站沒有實心按鈕</span></div>
+          <p class="g-type-sample"><span class="link">事業領域 <span>→</span></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">04 Grid &amp; Shape</span>
+      <h2>格線與形狀</h2>
+      <p>「有線雙欄」是整頁的骨架：上緣一條線，左邊只放編號和標題，右邊放全部內容。六個區塊都一樣。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">12 欄與有線雙欄</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <div class="n-row" style="margin-top:28px" aria-hidden="true">
+            <div class="n-l"><b style="display:block;font-size:12px;letter-spacing:.22em;color:#5E6568">03</b>區塊標題<br>1–3 欄</div>
+            <div class="n-gap"></div>
+            <div class="n-r">前言、內容、資料來源<br>5–12 欄</div>
+          </div>
+          <dl class="g-specs" style="margin-top:34px">
+            <div><dt>欄數</dt><dd>12 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>56・32・20px</dd></div>
+            <div><dt>欄間距</dt><dd>24・20・14px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>160・104・76px</dd></div>
+            <div><dt>導覽列高度</dt><dd>76px</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">形狀</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border:1px solid rgba(21,24,26,.32)">0</div><p class="g-shape-cap"><b>圓角</b>全站沒有圓角</p></div>
+          <div><div class="g-shape-box" style="border:1px solid rgba(21,24,26,.32)">無</div><p class="g-shape-cap"><b>陰影</b>不使用</p></div>
+          <div><div class="g-shape-box" style="border:1px solid rgba(21,24,26,.32)">無</div><p class="g-shape-cap"><b>卡片</b>不使用。內容靠線和留白分開</p></div>
+          <div><div class="g-shape-box" style="border:1px dashed rgba(21,24,26,.32)">虛線</div><p class="g-shape-cap"><b>虛線框</b>「虛構設定」「品牌說法」標籤</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">線寬分三級，就是全部的層級語言</p>
+        <div class="g-card">
+          <div class="n-rules">
+            <div><i style="height:1px;opacity:.15"></i><p>1px 細線｜列與列之間、數字牆每格上緣</p></div>
+            <div><i style="height:1px;opacity:.32"></i><p>1px 明顯的線｜區塊上緣、表頭下緣、連結底線</p></div>
+            <div><i style="height:2px"></i><p>2px 墨黑｜三個入口的上緣，全站最粗，因為那是真正要被點的地方</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">05 Components</span>
+      <h2>元件</h2>
+      <p>沒有照片，所以抽象圖形和資料視覺要負責撐住版面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">純度階梯：整頁的核心互動</p>
+        <div class="g-card">
+          <div class="n-grades" aria-hidden="true">
+            <div class="n-grade"><div class="n-dots"><svg viewBox="0 0 100 134"><circle cx="18" cy="16" r="3.4" fill="#1F4A45" fill-opacity=".85"/><circle cx="52" cy="28" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="80" cy="12" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="30" cy="48" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="64" cy="54" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="12" cy="72" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="46" cy="80" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="78" cy="68" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="24" cy="100" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="58" cy="104" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="86" cy="92" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="10" cy="36" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="70" cy="36" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="38" cy="66" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="88" cy="48" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="16" cy="88" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="62" cy="18" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="34" cy="30" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="82" cy="110" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="50" cy="120" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="20" cy="122" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="74" cy="124" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="44" cy="12" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="90" cy="74" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="28" cy="64" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="66" cy="88" r="2.6" fill="#1F4A45" fill-opacity=".42"/></svg></div><div class="n-gname">G1</div><div class="n-gppb">1000 ppb</div></div>
+            <div class="n-grade"><div class="n-dots"><svg viewBox="0 0 100 134"><circle cx="18" cy="16" r="3.4" fill="#1F4A45" fill-opacity=".85"/><circle cx="52" cy="28" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="80" cy="12" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="30" cy="48" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="64" cy="54" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="12" cy="72" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="46" cy="80" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="78" cy="68" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="24" cy="100" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="58" cy="104" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="86" cy="92" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="10" cy="36" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="70" cy="36" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="38" cy="66" r="2.6" fill="#1F4A45" fill-opacity=".42"/></svg></div><div class="n-gname">G2</div><div class="n-gppb">10 ppb</div></div>
+            <div class="n-grade"><div class="n-dots"><svg viewBox="0 0 100 134"><circle cx="18" cy="16" r="3.4" fill="#1F4A45" fill-opacity=".85"/><circle cx="52" cy="28" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="80" cy="12" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="30" cy="48" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="64" cy="54" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="12" cy="72" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="46" cy="80" r="2.6" fill="#1F4A45" fill-opacity=".42"/></svg></div><div class="n-gname">G3</div><div class="n-gppb">1 ppb</div></div>
+            <div class="n-grade on"><div class="n-dots"><svg viewBox="0 0 100 134"><circle cx="18" cy="16" r="3.4" fill="#1F4A45" fill-opacity=".85"/><circle cx="52" cy="28" r="2.6" fill="#1F4A45" fill-opacity=".42"/><circle cx="80" cy="12" r="2.6" fill="#1F4A45" fill-opacity=".42"/></svg></div><div class="n-gname">G4</div><div class="n-gppb">0.1 ppb</div></div>
+            <div class="n-grade"><div class="n-dots"><svg viewBox="0 0 100 134"><circle cx="18" cy="16" r="3.4" fill="#1F4A45" fill-opacity=".85"/></svg></div><div class="n-gname">G5</div><div class="n-gppb">0.01 ppb</div></div>
+          </div>
+          <p class="g-note">26 個點的座標是固定的，切換等級只是「取前幾個」——所以點的位置不會跳，看得出是同一批東西變少了。被選中的那一格把上緣線換成品牌色。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">抽象圖形代替攝影</p>
+        <div class="g-demo-2">
+          <div class="g-card">
+            <svg viewBox="0 0 320 320" style="width:100%;max-width:240px;height:auto;margin-top:16px" aria-label="同心圓層層過濾的抽象圖形">
+              <g fill="none" stroke="#1F4A45">
+                <circle cx="160" cy="160" r="152" stroke-opacity=".16"/><circle cx="160" cy="160" r="118" stroke-opacity=".24"/>
+                <circle cx="160" cy="160" r="84" stroke-opacity=".34"/><circle cx="160" cy="160" r="50" stroke-opacity=".5"/>
+              </g>
+              <g fill="#1F4A45">
+                <g fill-opacity=".42"><circle cx="46" cy="112" r="3"/><circle cx="92" cy="46" r="2.4"/><circle cx="214" cy="36" r="3"/><circle cx="286" cy="124" r="2.6"/><circle cx="268" cy="232" r="3"/><circle cx="176" cy="300" r="2.4"/><circle cx="70" cy="252" r="2.8"/><circle cx="30" cy="186" r="2.4"/><circle cx="246" cy="78" r="2.4"/><circle cx="118" cy="288" r="2.6"/></g>
+                <g fill-opacity=".55"><circle cx="104" cy="108" r="2.6"/><circle cx="224" cy="128" r="2.4"/><circle cx="148" cy="236" r="2.6"/><circle cx="236" cy="196" r="2.2"/></g>
+                <circle cx="132" cy="178" r="2" fill-opacity=".7"/><circle cx="160" cy="160" r="7"/>
+              </g>
+            </svg>
+            <p class="g-note">外圈散滿雜質、愈往中心愈少，中心只剩一個實心點。畫的是這家公司在做的事，不是氣氛。</p>
+          </div>
+          <div class="g-card">
+            <span class="label">數字牆</span>
+            <p class="s-big num" style="margin-top:14px">24<span class="u">小時</span></p>
+            <p class="g-note" style="margin-top:8px">批次放行前的全項分析時間上限</p>
+            <p class="g-note">數字用品牌色、字距收到 -0.035em；單位是 0.38em 的墨黑字貼在右邊。數字牆最後有一條橫跨 12 欄的註腳，把可查證的產業數字和企業自己的數字分開。</p>
+            <p style="margin-top:14px"><span class="tag-fic">虛構設定</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="label">06 Don'ts</span>
+      <h2>不做的事</h2>
+      <p>企業形象網站的內容有九成來自企業自己，外部查不到。所以能守的只有具體。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用形容詞空話</b><span>「領先業界」「致力於」「全方位」都不寫，每句主張後面接一個具體的東西。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不放照片</b><span>用抽象圖形與資料視覺代替，看版面本身撐不撐得住。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用卡片、陰影、圓角</b><span>分區只靠 1px 線和底色的一階差異。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不引入第二個顏色</b><span>所有圖形只用品牌色加透明度。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>永續不寫承諾</b><span>寫做法與順序，包括做不到的部分，不把無法再生的品項併進總回收率稀釋。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>查不到原文的不裝作確認過</b><span>SEMI 標準沒取得全文就明講，不要寫得像已經核對。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。完整版共 9 章，還記錄了 12 個元件的尺寸、響應式規則，以及進場動畫的三層保險寫法——初稿曾因為 observer 沒觸發，讓整頁內容停在 opacity 0。</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九純 NineN｜半導體製程用高純度化學品</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>
+/* 進場動畫的開關：支援 IntersectionObserver、且沒開減少動態效果才啟用 */
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("anim");
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   設計變數：想調整風格，先改這一區就好
+   風格＝紀念碑式極簡 Monumental Minimal（日系大企業品牌網站）
+   ========================================================== */
+:root {
+  --paper: #F3F1EB;              /* 頁面底色：暖紙白 */
+  --paper-2: #E9E6DD;            /* 交錯區塊的淺一階 */
+  --ink: #15181A;                /* 主文字：墨黑 */
+  --ink-2: #4C5356;              /* 內文 */
+  --ink-3: #5E6568;              /* 編號、註記、單位（要壓到這個深度才過 WCAG AA） */
+  --rule: rgba(21, 24, 26, .15);  /* 1px 分隔線 */
+  --rule-2: rgba(21, 24, 26, .32);/* 較明顯的線 */
+  --brand: #1F4A45;              /* 品牌色：深青綠 */
+  --brand-2: #2E6B63;            /* hover */
+  --brand-pale: rgba(31, 74, 69, .10);
+
+  --serif: "Noto Serif TC", "Songti TC", serif;   /* 中文標題用明體，取它的重量 */
+  --font: "Figtree", "Noto Sans TC", system-ui, sans-serif;
+
+  --margin: 56px;                /* 頁面左右邊界 */
+  --gutter: 24px;                /* 12 欄的欄間距 */
+  --max: 1440px;                 /* 內容最大寬度 */
+  --section-space: 160px;        /* 區塊上下留白：這個風格靠留白撐重量 */
+}
+
+/* ---------- 基礎 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.85; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
+svg { display: block; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--margin); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.num { font-feature-settings: "tnum"; }
+
+/* ---------- 文字樣式 ---------- */
+h1 { font-family: var(--serif); font-size: clamp(32px, 4.6vw, 58px); font-weight: 900; line-height: 1.32; letter-spacing: .01em; }
+h2 { font-family: var(--serif); font-size: clamp(26px, 3vw, 44px); font-weight: 700; line-height: 1.42; letter-spacing: .01em; }
+h3 { font-family: var(--serif); font-size: 21px; font-weight: 700; line-height: 1.6; }
+.lead { font-size: 17px; line-height: 1.95; color: var(--ink-2); }
+.body { color: var(--ink-2); }
+.small { font-size: 14.5px; line-height: 1.85; color: var(--ink-2); }
+.fine { font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+
+/* 區塊編號：企業網站的章節感 */
+.idx { display: block; font-size: 12px; font-weight: 600; letter-spacing: .22em; color: var(--ink-3); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--brand); }
+
+/* ---------- 連結：底線從左長出來 ---------- */
+.link { position: relative; display: inline-flex; align-items: center; gap: 12px; padding-bottom: 6px; font-size: 15px; font-weight: 600; }
+.link::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--rule-2); transition: background .25s; }
+.link:hover::after { background: var(--brand); }
+.link .arw { transition: transform .25s; }
+.link:hover .arw { transform: translateX(5px); }
+.link-brand { color: var(--brand); }
+
+/* ---------- 導覽列 ---------- */
+.nav { position: sticky; top: 0; z-index: 40; background: rgba(243, 241, 235, .9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+.nav-in { display: flex; align-items: center; gap: 36px; height: 76px; }
+.logo { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+.logo-cn { font-family: var(--serif); font-size: 22px; font-weight: 900; letter-spacing: .06em; }
+.logo-en { font-size: 12px; font-weight: 600; letter-spacing: .2em; color: var(--ink-3); }
+.nav-links { display: flex; gap: 30px; margin-left: auto; }
+.nav-links a { font-size: 14px; font-weight: 500; color: var(--ink-2); transition: color .2s; }
+.nav-links a:hover { color: var(--brand); }
+.nav-lang { display: flex; align-items: center; gap: 10px; padding-left: 26px; border-left: 1px solid var(--rule); font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--ink-3); }
+.nav-lang b { color: var(--ink); }
+.nav-toggle { display: none; margin-left: auto; font-size: 13px; font-weight: 600; letter-spacing: .1em; }
+
+/* ---------- Hero ---------- */
+.hero { padding: 104px 0 var(--section-space); }
+.hero-t { grid-column: 1 / 9; }
+.hero h1 { margin: 26px 0 30px; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 44px; }
+.hero-fig { grid-column: 9 / 13; align-self: center; }
+.hero-fig svg { width: 100%; height: auto; }
+.hero-cap { margin-top: 18px; text-align: right; }
+
+/* ---------- 有線的雙欄：標題左、內容右 ---------- */
+.rowsec { padding-top: 38px; border-top: 1px solid var(--rule-2); }
+.row-h { grid-column: 1 / 4; }
+.row-h h2 { margin-top: 18px; }
+.row-c { grid-column: 5 / 13; }
+
+/* ---------- 數字牆 ---------- */
+.figs { margin-top: 8px; }
+.fig-item { grid-column: span 3; padding-top: 22px; border-top: 1px solid var(--rule); }
+.bignum { font-size: clamp(44px, 5.4vw, 82px); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; color: var(--brand); }
+.bignum .u { font-size: .38em; font-weight: 600; letter-spacing: 0; margin-left: .18em; color: var(--ink); }
+.fig-item p { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.fig-note { grid-column: 1 / 13; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--rule); }
+
+/* ---------- 事業領域 ---------- */
+.biz { margin-top: 8px; }
+.biz-item { display: grid; grid-template-columns: 56px 1fr 300px; gap: var(--gutter); align-items: start; padding: 36px 0; border-bottom: 1px solid var(--rule); transition: background .25s; }
+.biz-item:first-child { border-top: 1px solid var(--rule); }
+.biz-item:hover { background: var(--brand-pale); }
+.biz-item .idx { padding-top: 7px; }
+.biz-item h3 { margin-bottom: 8px; }
+.biz-spec { font-size: 13.5px; line-height: 1.9; color: var(--ink-3); }
+.biz-spec b { display: block; color: var(--ink); font-weight: 600; }
+
+/* ---------- 純度階梯 ---------- */
+.gradeblk { margin-top: 8px; }
+.grades { grid-column: 1 / 8; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.grade { padding: 0; text-align: left; border-top: 2px solid var(--rule); transition: border-color .25s; }
+.grade:hover { border-top-color: var(--rule-2); }
+.grade[aria-selected="true"] { border-top-color: var(--brand); }
+.grade-dots { height: 128px; padding: 14px 10px 0 0; }
+.grade-dots svg { width: 100%; height: 100%; }
+.grade-name { padding: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--ink-3); transition: color .25s; }
+.grade[aria-selected="true"] .grade-name { color: var(--brand); }
+.grade-ppb { padding-bottom: 16px; font-size: 12px; color: var(--ink-3); }
+.grade-info { grid-column: 9 / 13; align-self: end; padding-top: 24px; border-top: 1px solid var(--rule-2); }
+.grade-info h3 { color: var(--brand); }
+.grade-info p { margin-top: 10px; }
+.grade-info dl { margin-top: 22px; }
+.grade-info dt { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--ink-3); }
+.grade-info dd { margin-bottom: 14px; font-size: 15px; }
+
+/* ---------- 據點 ---------- */
+.sites { margin-top: 8px; }
+.site { display: grid; grid-template-columns: 56px 1.1fr 1fr 1fr 120px; gap: var(--gutter); align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--rule); }
+.site:first-child { border-top: 1px solid var(--rule); }
+.site-head { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--ink-3); padding-bottom: 14px; border-bottom: 1px solid var(--rule-2); }
+.site-name { font-family: var(--serif); font-size: 19px; font-weight: 700; }
+.site-sub { font-size: 13.5px; color: var(--ink-3); }
+.site-year { font-size: 14px; color: var(--ink-2); }
+
+/* ---------- 永續 ---------- */
+.esg { background: var(--paper-2); padding: var(--section-space) 0; margin-top: var(--section-space); }
+.esg-t { grid-column: 1 / 6; }
+.esg-list { grid-column: 7 / 13; }
+.esg-row { padding: 26px 0; border-bottom: 1px solid var(--rule); }
+.esg-row:first-child { border-top: 1px solid var(--rule); }
+.esg-row h3 { font-size: 19px; }
+.esg-row p { margin-top: 6px; }
+
+/* ---------- 三個入口 ---------- */
+.doors { margin-top: 8px; }
+.door { grid-column: span 4; display: flex; flex-direction: column; min-height: 260px; padding: 30px 0 0; border-top: 2px solid var(--ink); }
+.door h3 { margin: 14px 0 10px; }
+.door p { flex: 1; font-size: 14.5px; color: var(--ink-2); }
+.door .link { align-self: flex-start; margin-top: 22px; }
+
+/* ---------- Footer ---------- */
+.foot { margin-top: var(--section-space); padding: 56px 0 44px; border-top: 1px solid var(--rule-2); }
+.foot-brand { grid-column: 1 / 5; }
+.foot-col { grid-column: span 2; }
+.foot-col ul { list-style: none; margin-top: 14px; display: grid; gap: 9px; }
+.foot-col a { font-size: 14px; color: var(--ink-2); transition: color .2s; }
+.foot-col a:hover { color: var(--brand); }
+.foot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--rule); }
+.foot-langs { display: flex; gap: 18px; margin-left: auto; font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.foot-langs b { color: var(--ink); }
+.foot-langs span { color: var(--ink-3); }
+.tag-fic { display: inline-block; padding: 1px 8px; border: 1px dashed var(--rule-2); font-size: 11.5px; color: var(--ink-3); vertical-align: middle; }
+
+/* ---------- 進場：往上淡入 ----------
+   預設不藏內容。只有 <head> 的那段 script 確認瀏覽器支援、
+   而且沒開減少動態效果時，才會在 html 掛上 .anim 把內容藏起來。
+   這樣就算 JS 壞掉或 observer 沒觸發，頁面也讀得到。 */
+.anim .rise { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
+.anim .rise.in { opacity: 1; transform: none; }
+
+/* ---------- 格線檢查工具（正式上線時移除） ---------- */
+.gridbtn { position: fixed; right: 18px; bottom: 18px; z-index: 60; height: 36px; padding: 0 14px; border: 1px solid var(--rule-2); background: var(--paper); font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.gridbtn:hover { border-color: var(--brand); color: var(--brand); }
+.gridover { position: fixed; inset: 0; z-index: 50; display: none; pointer-events: none; }
+.gridover.on { display: block; }
+.gridover .wrap, .gridover .grid { height: 100%; }
+.gridover .col { background: rgba(31, 74, 69, .08); border-left: 1px solid rgba(31, 74, 69, .26); border-right: 1px solid rgba(31, 74, 69, .26); }
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 1080px) {
+  :root { --margin: 32px; --gutter: 20px; --section-space: 104px; }
+  .hero { padding-top: 72px; }
+  .hero-t { grid-column: 1 / 13; }
+  .hero-fig { grid-column: 1 / 13; max-width: 360px; margin-top: 56px; }
+  .hero-cap { text-align: left; }
+  .row-h, .row-c { grid-column: 1 / 13; }
+  .row-c { margin-top: 36px; }
+  .fig-item { grid-column: span 6; }
+  .biz-item { grid-template-columns: 44px 1fr; }
+  .biz-spec { grid-column: 2; }
+  .grades, .grade-info { grid-column: 1 / 13; }
+  .grade-info { margin-top: 40px; }
+  .site { grid-template-columns: 44px 1fr 1fr; }
+  .site-year, .site > :nth-child(4) { display: none; }
+  .esg-t, .esg-list { grid-column: 1 / 13; }
+  .esg-list { margin-top: 36px; }
+  .door { grid-column: span 6; min-height: 0; padding-bottom: 32px; }
+  .foot-brand { grid-column: 1 / 13; }
+  .foot-col { grid-column: span 4; }
+}
+@media (max-width: 860px) {
+  .nav-links { display: none; }
+  .nav-links.open { display: flex; position: absolute; top: 76px; left: 0; right: 0; flex-direction: column; gap: 0; padding: 6px var(--margin) 20px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .nav-links.open a { padding: 13px 0; border-bottom: 1px solid var(--rule); }
+  .nav-toggle { display: inline-flex; }
+  .nav-lang { display: none; }
+}
+@media (max-width: 760px) {
+  :root { --margin: 20px; --gutter: 14px; --section-space: 76px; }
+  body { font-size: 15.5px; }
+  h1 { font-size: clamp(27px, 7.4vw, 34px); line-height: 1.45; }
+  .hero-links { gap: 20px; }
+  .fig-item { grid-column: 1 / 13; }
+  .grades { grid-template-columns: repeat(5, 1fr); gap: 1px; }
+  .grade-dots { height: 86px; }
+  .grade-name { font-size: 13px; }
+  .grade-ppb { font-size: 10.5px; }
+  .biz-item { grid-template-columns: 1fr; gap: 10px; padding: 26px 0; }
+  .biz-item .idx { padding-top: 0; }
+  .site { grid-template-columns: 1fr; gap: 4px; padding: 20px 0; }
+  .site-head { display: none; }
+  .door { grid-column: 1 / 13; }
+  .foot-col { grid-column: span 6; }
+  .gridbtn { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; }
+  .rise { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 導覽列 ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top">
+      <span class="logo-cn">九純</span><span class="logo-en">NINEN</span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">關於九純</a>
+      <a href="#business">事業領域</a>
+      <a href="#quality">技術與品質</a>
+      <a href="#sites">全球據點</a>
+      <a href="#esg">永續</a>
+      <a href="#doors">投資人・人才</a>
+    </nav>
+    <div class="nav-lang"><b>繁中</b><span>EN</span><span>日本語</span></div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">MENU</button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ Hero ============ -->
+<section class="hero">
+  <div class="wrap grid">
+    <div class="hero-t">
+      <span class="eyebrow">Ultra-High Purity Process Chemicals</span>
+      <h1>晶片上看不見的那一層乾淨，<br>是我們做的。</h1>
+      <p class="lead">九純供應半導體前段濕製程使用的高純度酸、鹼與溶劑。客戶的規格以 ppb 與 ppt 計，我們的工作，是讓雜質少到量不出來。</p>
+      <div class="hero-links">
+        <a class="link link-brand" href="#business">事業領域 <span class="arw">→</span></a>
+        <a class="link" href="#quality">技術與品質 <span class="arw">→</span></a>
+      </div>
+    </div>
+    <div class="hero-fig">
+      <!-- 抽象圖形：一層一層濾掉雜質，中心只剩乾淨 -->
+      <svg viewBox="0 0 320 320" role="img" aria-label="同心圓層層過濾的抽象圖形，外圈散布雜質點，愈往中心愈少">
+        <g fill="none" stroke="#1F4A45">
+          <circle cx="160" cy="160" r="152" stroke-opacity=".16"/>
+          <circle cx="160" cy="160" r="118" stroke-opacity=".24"/>
+          <circle cx="160" cy="160" r="84"  stroke-opacity=".34"/>
+          <circle cx="160" cy="160" r="50"  stroke-opacity=".5"/>
+        </g>
+        <g fill="#1F4A45">
+          <!-- 外圈：雜質多 -->
+          <g fill-opacity=".42">
+            <circle cx="46"  cy="112" r="3"/><circle cx="92"  cy="46"  r="2.4"/><circle cx="214" cy="36"  r="3"/>
+            <circle cx="286" cy="124" r="2.6"/><circle cx="268" cy="232" r="3"/><circle cx="176" cy="300" r="2.4"/>
+            <circle cx="70"  cy="252" r="2.8"/><circle cx="30"  cy="186" r="2.4"/><circle cx="246" cy="78"  r="2.4"/>
+            <circle cx="118" cy="288" r="2.6"/>
+          </g>
+          <!-- 中圈：變少 -->
+          <g fill-opacity=".55">
+            <circle cx="104" cy="108" r="2.6"/><circle cx="224" cy="128" r="2.4"/><circle cx="148" cy="236" r="2.6"/>
+            <circle cx="236" cy="196" r="2.2"/>
+          </g>
+          <!-- 內圈：剩一點 -->
+          <circle cx="132" cy="178" r="2" fill-opacity=".7"/>
+          <!-- 中心：乾淨 -->
+          <circle cx="160" cy="160" r="7"/>
+        </g>
+        <g stroke="#15181A" stroke-opacity=".3" stroke-width="1">
+          <line x1="160" y1="160" x2="300" y2="160"/>
+        </g>
+        <text x="236" y="152" font-family="Figtree, sans-serif" font-size="11" font-weight="600" letter-spacing="1.6" fill="#5E6568">9N</text>
+      </svg>
+      <p class="fine hero-cap">9N ＝ 99.9999999%</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 關於九純：數字 ============ -->
+<section class="wrap" id="about">
+  <div class="grid rowsec rise">
+    <div class="row-h">
+      <span class="idx">01</span>
+      <h2>做一件事，<br>做到量不出來</h2>
+    </div>
+    <div class="row-c">
+      <p class="lead">九純不做終端產品。我們做的東西會在晶圓廠的管線裡流過，把前一道製程留下的東西帶走，然後自己什麼都不留下。這件事從 1998 年做到現在。</p>
+      <div class="grid figs" style="margin-top:56px">
+        <div class="fig-item">
+          <div class="bignum num">1998</div>
+          <p>於新竹成立，第一條產線供應蝕刻用酸液</p>
+        </div>
+        <div class="fig-item">
+          <div class="bignum num">3<span class="u">座廠區</span></div>
+          <p>新竹、臺南、日本九州，就近供應客戶廠區</p>
+        </div>
+        <div class="fig-item">
+          <div class="bignum num">420<span class="u">人</span></div>
+          <p>其中 112 人在分析實驗室與品保</p>
+        </div>
+        <div class="fig-item">
+          <div class="bignum num">24<span class="u">小時</span></div>
+          <p>批次放行前的全項分析時間上限</p>
+        </div>
+        <div class="fig-note">
+          <p class="small">我們所在的產業有多大：工研院產科國際所預估，2025 年臺灣半導體產業產值為新臺幣 6.5 兆元、年成長 22%，2026 年上看 7 兆元。前段製程每多一道，用到的化學品就多一批。</p>
+          <p class="fine" style="margin-top:12px">產業數據引自工研院《工業技術與資訊》月刊。上方四項企業數字為 <span class="tag-fic">虛構設定</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 事業領域 ============ -->
+<section class="wrap" id="business" style="margin-top:var(--section-space)">
+  <div class="grid rowsec rise">
+    <div class="row-h">
+      <span class="idx">02</span>
+      <h2>三個事業領域</h2>
+    </div>
+    <div class="row-c">
+      <div class="biz">
+        <div class="biz-item">
+          <span class="idx">01</span>
+          <div>
+            <h3>蝕刻與清洗用化學品</h3>
+            <p class="small">前段濕製程的主力。把上一道製程留下的光阻、氧化層與微粒帶走，同時不能在晶圓上留下任何金屬離子。產品線涵蓋酸類、鹼類與混合液。</p>
+          </div>
+          <div class="biz-spec">
+            <b>供應型態</b>桶裝、ISO Tank、廠區管線直供
+            <b>等級</b>G3 ／ G4 ／ G5
+          </div>
+        </div>
+        <div class="biz-item">
+          <span class="idx">02</span>
+          <div>
+            <h3>光阻製程用溶劑</h3>
+            <p class="small">塗佈、顯影與邊緣去除會用到的溶劑。顆粒數與水分含量的規格比金屬雜質更吃緊，包裝與輸送管路要跟著一起設計。</p>
+          </div>
+          <div class="biz-spec">
+            <b>供應型態</b>桶裝、ISO Tank
+            <b>等級</b>G4 ／ G5
+          </div>
+        </div>
+        <div class="biz-item">
+          <span class="idx">03</span>
+          <div>
+            <h3>回收與再生</h3>
+            <p class="small">把客戶用過的溶劑收回來，純化到可以重新上線的規格。對客戶是成本，對我們是另一條產線，對兩邊都是少挖一次原料。</p>
+          </div>
+          <div class="biz-spec">
+            <b>供應型態</b>廠內再生、委外再生
+            <b>等級</b>依客戶製程認定
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:24px">以上產品線與供應型態為 <span class="tag-fic">虛構設定</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 技術與品質：純度階梯 ============ -->
+<section class="wrap" id="quality" style="margin-top:var(--section-space)">
+  <div class="grid rowsec rise">
+    <div class="row-h">
+      <span class="idx">03</span>
+      <h2>純度不是形容詞，<br>是一個數字</h2>
+    </div>
+    <div class="row-c">
+      <p class="lead">濕式電子化學品業界常用 G1 到 G5 分級，等級愈高，允許的金屬雜質上限愈低。製程線寬愈細，能用的等級就愈少。點一格看它用在哪裡。</p>
+    </div>
+  </div>
+
+  <div class="grid gradeblk" style="margin-top:64px">
+    <div class="grades" id="grades" role="tablist" aria-label="純度等級"></div>
+    <div class="grade-info" id="gradeInfo" role="tabpanel"></div>
+    <div style="grid-column:1 / 13; margin-top:40px">
+      <p class="fine">G1–G5 的金屬雜質上限為業界通用的對照整理（約 1000／10／1／0.1／0.01 ppb），實際限值、顆粒數與量測方法以 SEMI 標準原文與客戶規格為準；本頁未取得 SEMI C 系列標準全文核對。各等級的適用製程說明為 <span class="tag-fic">品牌說法</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 全球據點 ============ -->
+<section class="wrap" id="sites" style="margin-top:var(--section-space)">
+  <div class="grid rowsec rise">
+    <div class="row-h">
+      <span class="idx">04</span>
+      <h2>離客戶愈近，<br>管線愈短</h2>
+    </div>
+    <div class="row-c">
+      <p class="lead">高純度化學品怕的是運輸。每一次轉運、每一公尺管線都是污染的機會，所以廠蓋在客戶旁邊，不是為了方便，是為了規格。</p>
+      <div class="sites">
+        <div class="site site-head"><span></span><span>據點</span><span>機能</span><span>地址</span><span>啟用</span></div>
+        <div class="site">
+          <span class="idx">01</span>
+          <div><div class="site-name">新竹廠</div><div class="site-sub">Hsinchu</div></div>
+          <div class="site-sub">總部・蝕刻清洗產線・分析實驗室</div>
+          <div class="site-sub">新竹縣湖口鄉</div>
+          <div class="site-year num">1998</div>
+        </div>
+        <div class="site">
+          <span class="idx">02</span>
+          <div><div class="site-name">臺南廠</div><div class="site-sub">Tainan</div></div>
+          <div class="site-sub">溶劑產線・再生產線</div>
+          <div class="site-sub">臺南市善化區</div>
+          <div class="site-year num">2014</div>
+        </div>
+        <div class="site">
+          <span class="idx">03</span>
+          <div><div class="site-name">九州廠</div><div class="site-sub">Kyushu</div></div>
+          <div class="site-sub">溶劑產線・日本區業務</div>
+          <div class="site-sub">日本熊本縣</div>
+          <div class="site-year num">2023</div>
+        </div>
+        <div class="site">
+          <span class="idx">04</span>
+          <div><div class="site-name">新加坡辦公室</div><div class="site-sub">Singapore</div></div>
+          <div class="site-sub">東南亞業務・技術支援</div>
+          <div class="site-sub">Jurong</div>
+          <div class="site-year num">2021</div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:24px">據點、地址與啟用年為 <span class="tag-fic">虛構設定</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 永續 ============ -->
+<section class="esg" id="esg">
+  <div class="wrap grid rise">
+    <div class="esg-t">
+      <span class="idx">05</span>
+      <h2 style="margin-top:18px">用得少，<br>比回收得多更重要</h2>
+      <p class="lead" style="margin-top:24px">化學品業談永續，最容易停在「我們有回收」。但真正有效的順序是：先讓客戶用得更少，再把用過的收回來，最後才談處理。</p>
+    </div>
+    <div class="esg-list">
+      <div class="esg-row">
+        <h3>一、幫客戶把用量降下來</h3>
+        <p class="small">和客戶的製程工程師一起調配方與流量。用量少一成，對雙方的意義都比回收率多一成大。</p>
+      </div>
+      <div class="esg-row">
+        <h3>二、把用過的收回來再生</h3>
+        <p class="small">溶劑再生產線設在臺南廠，收回、純化、重新驗規格後回到客戶產線。</p>
+      </div>
+      <div class="esg-row">
+        <h3>三、處理不掉的，說清楚</h3>
+        <p class="small">有些品項目前技術上無法再生。我們在年度報告裡逐項列出，不併進總回收率裡稀釋掉。</p>
+      </div>
+      <div class="esg-row">
+        <h3>四、用水</h3>
+        <p class="small">超純水是這個產業最大的用量。製程用水的回收率與取水來源，每季揭露一次。</p>
+      </div>
+      <p class="fine" style="margin-top:22px">永續做法與揭露頻率為 <span class="tag-fic">虛構設定</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 三個入口 ============ -->
+<section class="wrap" id="doors" style="margin-top:var(--section-space)">
+  <div class="grid rowsec rise">
+    <div class="row-h">
+      <span class="idx">06</span>
+      <h2>接下來</h2>
+    </div>
+    <div class="row-c">
+      <p class="lead">依你的身分，從這三個地方進去。</p>
+    </div>
+  </div>
+  <div class="grid doors" style="margin-top:56px">
+    <div class="door">
+      <span class="eyebrow">Investors</span>
+      <h3>投資人關係</h3>
+      <p>季報、年報、重大訊息與法說會資料。英文版同步更新。</p>
+      <a class="link link-brand" href="#top">前往投資人專區 <span class="arw">→</span></a>
+    </div>
+    <div class="door">
+      <span class="eyebrow">Careers</span>
+      <h3>人才招募</h3>
+      <p>製程、分析化學、品保、設備工程。三個廠區同時招募，也收主動應徵。</p>
+      <a class="link link-brand" href="#top">查看職缺 <span class="arw">→</span></a>
+    </div>
+    <div class="door">
+      <span class="eyebrow">Contact</span>
+      <h3>業務與技術諮詢</h3>
+      <p>請附上製程節點、品項與需求等級，我們會由負責該區的技術業務回覆。</p>
+      <a class="link link-brand" href="#top">聯絡我們 <span class="arw">→</span></a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="grid">
+      <div class="foot-brand">
+        <div class="logo"><span class="logo-cn">九純</span><span class="logo-en">NINEN</span></div>
+        <p class="small" style="margin-top:16px;max-width:360px">九純半導體材料股份有限公司<br>晶片上看不見的那一層乾淨，是我們做的。</p>
+      </div>
+      <div class="foot-col">
+        <span class="idx">公司</span>
+        <ul>
+          <li><a href="#about">關於九純</a></li>
+          <li><a href="#sites">全球據點</a></li>
+          <li><a href="#esg">永續</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <span class="idx">事業</span>
+        <ul>
+          <li><a href="#business">蝕刻與清洗</a></li>
+          <li><a href="#business">光阻用溶劑</a></li>
+          <li><a href="#business">回收與再生</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <span class="idx">資訊</span>
+        <ul>
+          <li><a href="#doors">投資人關係</a></li>
+          <li><a href="#doors">人才招募</a></li>
+          <li><a href="#quality">技術資料索取</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <span class="idx">法務</span>
+        <ul>
+          <li><a href="#top">隱私權政策</a></li>
+          <li><a href="#top">網站使用條款</a></li>
+          <li><a href="#top">供應商行為準則</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <span class="fine">© 2026 九純 NineN <span class="tag-fic">品牌設定</span></span>
+      <span class="fine">本頁為設計練習。公司、產品、據點與數字皆為虛構；產業數據與分級說明已標示來源。</span>
+      <div class="foot-langs"><b>繁體中文</b><span>English</span><span>日本語</span></div>
+    </div>
+  </div>
+</footer>
+
+<!-- 格線檢查工具：正式上線時移除 -->
+<button class="gridbtn" id="gridBtn" aria-pressed="false">格線 G</button>
+<div class="gridover" id="gridOver" aria-hidden="true"><div class="wrap"><div class="grid">
+<div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div><div class="col"></div>
+</div></div></div>
+
+<script>
+/* ==========================================================
+   純度等級
+   G1–G5 的金屬雜質上限是業界通用的對照整理，不是 SEMI 原文
+   適用製程的說明是品牌說法
+   ========================================================== */
+const GRADES = [
+  { id: "G1", ppb: "1000 ppb", dots: 26, title: "G1｜一般工業級",
+    desc: "金屬雜質上限約 1000 ppb。這個等級不進前段製程，用在設備清洗、廠務與研發試作。",
+    use: "廠務・設備清洗", node: "不適用於前段" },
+  { id: "G2", ppb: "10 ppb", dots: 14, title: "G2｜電子級",
+    desc: "金屬雜質上限約 10 ppb。適合後段封裝測試，以及對金屬離子較不敏感的製程。",
+    use: "後段封裝測試", node: "線寬不敏感製程" },
+  { id: "G3", ppb: "1 ppb", dots: 7, title: "G3｜前段入門",
+    desc: "金屬雜質上限約 1 ppb。進得了前段的起點，用在成熟製程的蝕刻與清洗。",
+    use: "成熟製程蝕刻清洗", node: "成熟節點" },
+  { id: "G4", ppb: "0.1 ppb", dots: 3, title: "G4｜先進製程",
+    desc: "金屬雜質上限約 0.1 ppb。到這一級，包裝材質、管線與輸送方式本身都會變成污染源，得一起管。",
+    use: "先進節點蝕刻清洗・光阻溶劑", node: "先進節點" },
+  { id: "G5", ppb: "0.01 ppb", dots: 1, title: "G5｜最前沿",
+    desc: "金屬雜質上限約 0.01 ppb，已經接近 ppt 的量測極限。難的不只是做出來，是每一批都證明得了。",
+    use: "最先進節點關鍵清洗", node: "最先進節點" }
+];
+
+/* 雜質點的圖：等級愈高，點愈少 */
+function dotsSvg(n) {
+  /* 固定座標，讓每一格的點位置穩定，只改數量 */
+  const pts = [
+    [18,16],[52,28],[80,12],[30,48],[64,54],[12,72],[46,80],[78,68],
+    [24,100],[58,104],[86,92],[10,36],[70,36],[38,66],[88,48],[16,88],
+    [62,18],[34,30],[82,110],[50,120],[20,122],[74,124],[44,12],[90,74],
+    [28,64],[66,88]
+  ];
+  const d = pts.slice(0, n).map(([x, y], i) =>
+    `<circle cx="${x}" cy="${y}" r="${i === 0 ? 3.4 : 2.6}" fill="#1F4A45" fill-opacity="${i === 0 ? .85 : .42}"/>`
+  ).join("");
+  return `<svg viewBox="0 0 100 134" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${d}</svg>`;
+}
+
+const gradesEl = document.getElementById("grades");
+const infoEl = document.getElementById("gradeInfo");
+
+gradesEl.innerHTML = GRADES.map((g, i) => `
+  <button class="grade" role="tab" data-i="${i}" aria-selected="${i === 3}" id="gtab${i}">
+    <div class="grade-dots">${dotsSvg(g.dots)}</div>
+    <div class="grade-name">${g.id}</div>
+    <div class="grade-ppb">${g.ppb}</div>
+  </button>`).join("");
+
+function showGrade(i) {
+  const g = GRADES[i];
+  infoEl.innerHTML = `
+    <h3>${g.title}</h3>
+    <p class="body">${g.desc}</p>
+    <dl>
+      <dt>金屬雜質上限</dt><dd class="num">${g.ppb}</dd>
+      <dt>典型用途</dt><dd>${g.use}</dd>
+      <dt>製程節點</dt><dd>${g.node}</dd>
+    </dl>`;
+  gradesEl.querySelectorAll(".grade").forEach(b =>
+    b.setAttribute("aria-selected", +b.dataset.i === i));
+}
+gradesEl.addEventListener("click", e => {
+  const b = e.target.closest(".grade");
+  if (b) showGrade(+b.dataset.i);
+});
+gradesEl.addEventListener("keydown", e => {
+  const cur = [...gradesEl.querySelectorAll(".grade")].findIndex(b => b.getAttribute("aria-selected") === "true");
+  if (e.key === "ArrowRight") { showGrade(Math.min(4, cur + 1)); gradesEl.querySelector(`#gtab${Math.min(4, cur + 1)}`).focus(); }
+  if (e.key === "ArrowLeft")  { showGrade(Math.max(0, cur - 1)); gradesEl.querySelector(`#gtab${Math.max(0, cur - 1)}`).focus(); }
+});
+showGrade(3);
+
+/* ---------- 往上淡入 ---------- */
+const rises = document.querySelectorAll(".rise");
+const showAll = () => rises.forEach(el => el.classList.add("in"));
+if (!document.documentElement.classList.contains("anim")) {
+  showAll();
+} else {
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -12% 0px" });
+  rises.forEach(el => io.observe(el));
+  /* 保險：observer 沒動靜就全部顯示，內容不能因為動畫壞掉而讀不到 */
+  setTimeout(showAll, 2000);
+}
+
+/* ---------- 手機選單 ---------- */
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+navToggle.addEventListener("click", () => {
+  const open = navLinks.classList.toggle("open");
+  navToggle.setAttribute("aria-expanded", open);
+});
+navLinks.addEventListener("click", e => {
+  if (e.target.tagName === "A") { navLinks.classList.remove("open"); navToggle.setAttribute("aria-expanded", "false"); }
+});
+
+/* ---------- 格線檢查工具 ---------- */
+const gridBtn = document.getElementById("gridBtn");
+const gridOver = document.getElementById("gridOver");
+function toggleGrid() { gridBtn.setAttribute("aria-pressed", gridOver.classList.toggle("on")); }
+gridBtn.addEventListener("click", toggleGrid);
+document.addEventListener("keydown", e => {
+  if (e.key.toLowerCase() === "g" && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) toggleGrid();
+});
+</script>
+</body>
+</html>
