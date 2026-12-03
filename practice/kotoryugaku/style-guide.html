@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>古留學雜誌 KotoRyugaku｜設計規範</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&family=Noto+Serif+TC:wght@400;500;600;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style-guide.css">
+<style>
+/* ==========================================================
+   古留學雜誌 KotoRyugaku 的設計變數（跟網頁 index.html 同一組）
+   ========================================================== */
+:root {
+  --blue: #1E4693;
+  --blue-deep: #16366F;
+  --gold: #C9A066;
+  --gold-soft: #DCC39C;
+  --parchment: #FAF7F0;
+  --paper: #F4EFE5;
+  --rose: #B98880;
+  --footer: #24201D;
+  --seal: #B5452F;
+  --ink: #2A2623;
+  --mute: #77716A;
+  --line: rgba(42, 38, 35, .18);
+
+  --serif-en: "Cormorant Garamond", "Noto Serif TC", serif;
+  --serif-zh: "Noto Serif TC", serif;
+  --sans: "Manrope", "Noto Serif TC", sans-serif;
+  --script: "Pinyon Script", cursive;
+
+  /* 套進共用的規範頁骨架：舊紙底、羊皮紙卡片、1px 墨色框、直角、沒有陰影 */
+  --g-bg: var(--paper);
+  --g-surface: var(--parchment);
+  --g-ink: var(--ink);
+  --g-mute: var(--mute);
+  --g-line: 1px solid var(--line);
+  --g-line-soft: 1px solid var(--line);
+  --g-font: var(--sans);
+  --g-font-label: var(--sans);
+  --g-card-border: 1px solid var(--ink);
+  --g-card-radius: 0;
+  --g-card-shadow: none;
+}
+
+h1, h2, h3 { font-family: var(--serif-zh); font-weight: 600; letter-spacing: .04em; }
+.num { font-feature-settings: "lnum", "tnum"; }
+.eyebrow { font-family: var(--serif-en); font-size: 13px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+
+/* 頁首：手寫字疊在標題左上，跟 Hero 的「Premium」同一種做法 */
+.g-head { position: relative; }
+.g-head h1 { font-weight: 600; letter-spacing: .06em; }
+.k-script { display: block; width: fit-content; font-family: var(--script); font-weight: 400; font-size: clamp(40px, 4.4vw, 64px); line-height: 1; letter-spacing: 0; color: var(--blue); transform: rotate(-4deg); transform-origin: left bottom; margin: 0 0 -.12em -.04em; }
+/* 頁首底線尾端的藍色色塊，跟網頁品牌理念區的底線一樣 */
+.g-head::after { content: ""; position: absolute; right: 0; bottom: 0; width: clamp(64px, 8.3vw, 119px); height: clamp(24px, 3vw, 43px); background: var(--blue); }
+
+.g-no { display: block; font-family: var(--serif-en); font-size: 40px; font-weight: 500; line-height: 1; color: var(--blue); }
+.g-swatch-info code { font-feature-settings: "tnum"; }
+.g-cols div { background: rgba(30, 70, 147, .07); border-inline: 1px solid rgba(30, 70, 147, .25); }
+.g-x { flex: none; width: 24px; height: 24px; display: grid; place-content: center; color: var(--seal); font-size: 13px; line-height: 1; border: 1px solid var(--seal); }
+.g-donts b { display: block; font-family: var(--serif-zh); font-weight: 600; }
+.g-donts span { font-size: 15px; color: #4A4540; }
+
+/* 故事卡錯落排版示意：三欄，中間那張往下錯開 */
+.k-stagger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; max-width: 360px; margin-top: 28px; }
+.k-stagger span { aspect-ratio: 1 / 1; display: grid; place-content: center; background: rgba(30, 70, 147, .1); border: 1px solid rgba(30, 70, 147, .3); font-size: 12px; color: var(--blue); }
+.k-stagger span:nth-child(2) { margin-top: 28px; }
+
+/* 形狀樣本 */
+.k-ruleblock { position: relative; background: none; border-bottom: 1px solid var(--line); }
+.k-ruleblock::after { content: ""; position: absolute; right: 0; bottom: 0; width: 64px; height: 24px; background: var(--blue); }
+.k-seal { width: 46px; height: 46px; background: var(--seal); }
+
+/* ---------- 字級樣本 ---------- */
+.s-script { font-family: var(--script); font-size: clamp(44px, 6.6vw, 95px); line-height: 1.1; }
+.s-hero { font-family: var(--serif-en); font-weight: 500; font-size: clamp(46px, 9.4vw, 135px); line-height: 1; letter-spacing: -.005em; }
+.s-wm { font-family: var(--serif-en); font-weight: 500; font-size: clamp(30px, 6.6vw, 95px); line-height: 1; letter-spacing: .03em; text-transform: uppercase; color: var(--gold-soft); }
+.s-quote { font-family: var(--serif-en); font-style: italic; font-size: clamp(22px, 2.2vw, 31px); line-height: 1.4; color: var(--blue); }
+.s-h3 { font-family: var(--serif-zh); font-size: 18px; font-weight: 600; line-height: 1.5; }
+.s-body { font-family: var(--serif-zh); font-size: 16px; line-height: 2.05; color: #4A4540; }
+.s-small { font-family: var(--serif-zh); font-size: 13px; line-height: 1.9; color: var(--mute); }
+
+/* ---------- 以下元件樣式跟網頁 index.html 相同 ---------- */
+.h2-zh { font-family: var(--serif-zh); font-size: clamp(26px, 2.6vw, 37px); font-weight: 600; line-height: 1.35; letter-spacing: .04em; }
+.sec-note { font-family: var(--serif-en); font-style: italic; font-size: 16px; color: var(--mute); }
+.watermark { position: absolute; z-index: 0; pointer-events: none; font-family: var(--serif-en); font-weight: 500; text-transform: uppercase; letter-spacing: .03em; line-height: 1; white-space: nowrap; color: var(--gold-soft); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 46px; padding: 0 24px; cursor: pointer;
+  font-family: var(--serif-zh); font-size: 15px; font-weight: 500; letter-spacing: .08em;
+  border: 1px solid var(--blue);
+  transition: background .25s, color .25s, border-color .25s;
+}
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+.btn-sm { height: 38px; padding: 0 18px; font-size: 14px; }
+.btn-block { width: 100%; }
+.k-block { width: 100%; max-width: 300px; }
+
+/* 區塊標題：英文大字浮水印墊在中文標題後面 */
+.k-sechead { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 24px; padding-top: clamp(28px, 4vw, 52px); overflow: hidden; }
+.k-sechead > :not(.watermark) { position: relative; z-index: 1; }
+.k-sechead .watermark { top: 0; right: 0; font-size: clamp(30px, 5.6vw, 80px); }
+
+.photo { position: relative; overflow: hidden; background: linear-gradient(150deg, #CDBEA5, #9C8768); }
+.photo img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+
+.story .photo { aspect-ratio: 1 / 1; margin-bottom: 20px; }
+.story:hover .photo img { transform: scale(1.04); }
+.story .eyebrow { color: var(--blue); font-size: 12px; margin-bottom: 6px; }
+.story h3 { font-size: 18px; line-height: 1.5; letter-spacing: 0; margin-bottom: 8px; }
+.story p.desc { font-family: var(--serif-zh); font-size: 13px; line-height: 1.9; color: var(--mute); }
+
+.k-blue { background: var(--blue); padding: 20px; }
+.dest-card { position: relative; display: block; aspect-ratio: 10 / 7; overflow: hidden; color: #fff; text-decoration: none; }
+.dest-card .photo { position: absolute; inset: 0; background: linear-gradient(160deg, #5C6F93 0%, #2C3F66 60%, #1B2C4F 100%); }
+.dest-card::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(180deg, rgba(20, 45, 100, .05) 30%, rgba(16, 36, 82, .78) 100%); transition: opacity .4s; }
+.dest-card:hover .photo img { transform: scale(1.05); }
+.dest-card:hover::after { opacity: .85; }
+.dest-text { position: absolute; left: 22px; right: 22px; bottom: 18px; z-index: 3; }
+.dest-text h3 { font-size: clamp(22px, 1.9vw, 27px); letter-spacing: .08em; line-height: 1.3; }
+.dest-en { font-family: var(--serif-en); font-size: 11px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; opacity: .75; margin-bottom: 2px; }
+.dest-desc { font-family: var(--serif-zh); font-size: 12px; opacity: .9; }
+
+.k-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--g-gutter); }
+.stat { text-align: center; }
+.stat-num { font-family: var(--serif-en); font-size: clamp(32px, 3vw, 43px); font-weight: 500; line-height: 1.1; margin-bottom: 12px; }
+.stat-num small { font-family: var(--serif-zh); font-size: .66em; font-weight: 500; margin-left: .18em; }
+.stat-en { font-family: var(--serif-en); font-size: 11px; font-weight: 600; letter-spacing: .24em; text-transform: uppercase; line-height: 1.6; }
+.stat-zh { font-family: var(--serif-zh); font-size: 12px; color: var(--gold); letter-spacing: .06em; }
+
+.faq-card { border: 1px solid var(--ink); background: var(--parchment); padding: 28px 24px 24px; }
+.faq-card h3 { font-size: 18px; line-height: 1.6; letter-spacing: 0; margin-bottom: 14px; }
+.faq-card p { font-family: var(--serif-zh); font-size: 13px; line-height: 1.9; color: var(--mute); margin-bottom: 22px; }
+
+.faq-list { border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr 24px; align-items: center; gap: 2px 16px; padding: 22px 0; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-cat { grid-column: 1 / -1; font-family: var(--serif-en); font-size: 11px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--rose); }
+.faq-q { font-family: var(--serif-zh); font-size: 16px; font-weight: 500; line-height: 1.6; transition: color .2s; }
+.faq-item summary:hover .faq-q { color: var(--blue); }
+.faq-icon { width: 22px; height: 22px; border: 1px solid var(--gold); border-radius: 50%; position: relative; color: var(--gold); transition: border-color .2s, color .2s; }
+.faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1px; background: currentColor; transform: translate(-50%, -50%); }
+.faq-icon::after { transform: translate(-50%, -50%) rotate(90deg); transition: transform .25s; }
+.faq-item[open] .faq-icon { border-color: var(--blue); color: var(--blue); }
+.faq-item[open] .faq-icon::after { transform: translate(-50%, -50%) rotate(0deg); }
+.faq-a { padding: 0 0 22px; font-family: var(--serif-zh); font-size: 13px; line-height: 2; color: var(--mute); }
+
+/* 桌機：FAQ 分類放左欄，跟網頁一樣 */
+@media (min-width: 1081px) {
+  .faq-item summary { grid-template-columns: 116px 1fr 24px; }
+  .faq-cat { grid-column: auto; }
+  .faq-a { padding: 0 40px 24px 132px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="g-head">
+  <div class="g-wrap g-grid">
+    <div><span class="eyebrow">KotoRyugaku Magazine</span></div>
+    <h1><span class="k-script">Style Guide</span>古留學雜誌<br>設計規範</h1>
+    <p class="g-head-intro">復古雜誌 × 高端留學：舊紙色的底、典雅的襯線字、字距拉開的金色英文小標。版面像翻一本經典雜誌，照片是主角，裝飾只用細線和小色塊。</p>
+    <p class="g-head-meta"><span><b>風格｜</b>復古雜誌 Vintage Editorial</span><span><b>產業｜</b>高端留學顧問</span><span><b>字型｜</b>Cormorant Garamond・Noto Serif TC・Manrope・Pinyon Script</span></p>
+  </div>
+</header>
+
+<main>
+
+<!-- ========== 01 設計原則 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">01 — Principles</span>
+      <h2>設計原則</h2>
+      <p>這個風格靠這三件事撐起來。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-principles">
+        <article class="g-card">
+          <span class="g-no num">01</span>
+          <h3>像在翻一本經典雜誌</h3>
+          <p>襯線字、字距拉開的英文小標、斜體引言，再墊一層英文大字浮水印，排版節奏像雜誌內頁。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">02</span>
+          <h3>照片撐場，裝飾克制</h3>
+          <p>Hero、故事卡、國家卡都讓照片當主角。裝飾只有細線、線尾的藍色色塊和 Hero 角落的封蠟紅方塊。</p>
+        </article>
+        <article class="g-card">
+          <span class="g-no num">03</span>
+          <h3>藍色撐場，金色點綴</h3>
+          <p>Hero Blue 用在按鈕和「全球學校介紹」整塊底色；古金色只出現在小標、浮水印和引言。</p>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 02 色彩 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">02 — Color</span>
+      <h2>色彩</h2>
+      <p>色票來自 moodboard：Hero Blue、Antique Gold、Aged Parchment、Dusty Rose。底色是帶黃的舊紙，不用純白。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">主色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#1E4693"></div><div class="g-swatch-info"><b>Hero Blue</b><code>#1E4693</code><span>按鈕、學校介紹區底色、引言、線尾色塊</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#16366F"></div><div class="g-swatch-info"><b>深藍</b><code>#16366F</code><span>主按鈕滑過</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#C9A066"></div><div class="g-swatch-info"><b>Antique Gold</b><code>#C9A066</code><span>英文小標、FAQ 引言與圖示、數字的中文說明</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#DCC39C"></div><div class="g-swatch-info"><b>淡金</b><code>#DCC39C</code><span>背景大字浮水印</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">紙色與中性色</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#F4EFE5"></div><div class="g-swatch-info"><b>舊紙</b><code>#F4EFE5</code><span>頁面底色</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#FAF7F0"></div><div class="g-swatch-info"><b>Aged Parchment</b><code>#FAF7F0</code><span>諮詢卡底</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#2A2623"></div><div class="g-swatch-info"><b>墨色</b><code>#2A2623</code><span>主文字、卡片外框</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#77716A"></div><div class="g-swatch-info"><b>次要灰</b><code>#77716A</code><span>卡片說明、FAQ 答案、英文副標</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:rgba(42,38,35,.18)"></div><div class="g-swatch-info"><b>細線</b><code>#2A2623 18%</code><span>導覽列、區塊與 FAQ 分隔</span></div></div>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">點綴與深底</p>
+        <div class="g-swatches">
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#B98880"></div><div class="g-swatch-info"><b>Dusty Rose</b><code>#B98880</code><span>品牌理念小標、FAQ 分類</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#B5452F"></div><div class="g-swatch-info"><b>封蠟紅</b><code>#B5452F</code><span>Hero 左下角的方塊，全頁只用一次</span></div></div>
+          <div class="g-card g-swatch"><div class="g-swatch-chip" style="background:#24201D"></div><div class="g-swatch-info"><b>Footer 深底</b><code>#24201D</code><span>Footer 背景</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 03 字型 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">03 — Type</span>
+      <h2>字型</h2>
+      <p>中英文標題全用襯線字，手寫字只出現在 Hero。會隨螢幕縮放的大字，上限對齊 1440px 寬的畫面。</p>
+    </div>
+    <div class="g-sec-body">
+      <div class="g-fonts">
+        <div class="g-card">
+          <p class="g-font-name">Cormorant Garamond</p>
+          <p class="g-font-sample" style="font-family:var(--serif-en);font-weight:500">Education</p>
+          <p class="g-font-use">英文標題、小標、浮水印、數字・400／500／600・斜體</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Noto Serif TC</p>
+          <p class="g-font-sample" style="font-family:var(--serif-zh);font-weight:600">留學</p>
+          <p class="g-font-use">中文標題與內文・400／500／600／700</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Manrope</p>
+          <p class="g-font-sample" style="font-family:var(--sans);font-weight:500">Aa 98%</p>
+          <p class="g-font-use">英文內文・400／500／600</p>
+        </div>
+        <div class="g-card">
+          <p class="g-font-name">Pinyon Script</p>
+          <p class="g-font-sample" style="font-family:var(--script)">Premium</p>
+          <p class="g-font-use">Hero 手寫字，全站只用一次</p>
+        </div>
+      </div>
+      <div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Script</b><span>Pinyon Script・95px・旋轉 -4°</span><span>Hero 手寫字，疊在主標左上</span></div>
+          <p class="g-type-sample s-script">Premium</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Hero Title</b><span>Cormorant 500・135px・行高 1</span><span>Hero 主標</span></div>
+          <p class="g-type-sample s-hero">Global<br>Education</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Watermark</b><span>Cormorant 500・95px・全大寫・淡金</span><span>區塊背景的英文大字</span></div>
+          <p class="g-type-sample s-wm">Cover Story</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H2</b><span>Noto Serif TC 600・37px・行高 1.35・字距 0.04em</span><span>區塊標題</span></div>
+          <p class="g-type-sample h2-zh">特選留學故事</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Quote</b><span>Cormorant 斜體・31px・藍</span><span>品牌理念引言</span></div>
+          <p class="g-type-sample s-quote">“A voyage of self-discovery, culture, and future visions.”</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Stat</b><span>Cormorant 500・43px・中文單位 0.66 倍</span><span>品牌數據</span></div>
+          <div class="g-type-sample"><p class="stat-num num">15+<small>年</small></p></div>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>H3</b><span>Noto Serif TC 600・18px・行高 1.5</span><span>故事卡、諮詢卡標題</span></div>
+          <p class="g-type-sample s-h3">在倫敦霧中找到自己的聲音</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Body</b><span>Noto Serif TC 400・16px・行高 2.05</span><span>品牌理念段落</span></div>
+          <p class="g-type-sample s-body">留學不只是一張機票與一紙入學許可，而是一場關於自我、文化與未來的深度對話。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Small</b><span>Noto Serif TC 400・13px・行高 1.9・次要灰</span><span>故事卡說明、FAQ 答案</span></div>
+          <p class="g-type-sample s-small">從喧囂的大英博物館，到蘇活區的獨立藝廊，探索空間與自我創作的全新邊界。</p>
+        </div>
+        <div class="g-type-row">
+          <div class="g-type-meta"><b>Eyebrow</b><span>Cormorant 600・13px・字距 0.28em・全大寫・金</span><span>英文小標</span></div>
+          <p class="g-type-sample eyebrow">Philosophy</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 04 格線與形狀 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">04 — Grid &amp; Line</span>
+      <h2>格線與線條</h2>
+      <p>全部直角、沒有陰影，分區靠細線和留白。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">格線</p>
+        <div class="g-card">
+          <div class="g-cols" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+          <dl class="g-specs">
+            <div><dt>欄數</dt><dd>桌機 12 欄・手機 4 欄</dd></div>
+            <div><dt>頁面最大寬度</dt><dd>1440px</dd></div>
+            <div><dt>左右邊界</dt><dd>40・28・16px</dd></div>
+            <div><dt>欄間距</dt><dd>24px・手機 12px</dd></div>
+            <div><dt>區塊上下留白</dt><dd>120・96・72px</dd></div>
+            <div><dt>斷點</dt><dd>1080・960・760px</dd></div>
+          </dl>
+          <div class="k-stagger" aria-hidden="true"><span>故事 1</span><span>故事 2</span><span>故事 3</span></div>
+          <p class="g-note">故事卡各佔 4 欄，中間那張往下錯開 84px（平板 56px），像雜誌的跳版；手機改成一欄、不錯開。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">線條與點綴</p>
+        <div class="g-shapes">
+          <div><div class="g-shape-box" style="border-top:1px solid rgba(42,38,35,.18)">1px 18%</div><p class="g-shape-cap"><b>細線</b>導覽列、區塊與 FAQ 分隔</p></div>
+          <div><div class="g-shape-box" style="border:1px solid #2A2623">1px</div><p class="g-shape-cap"><b>墨色框</b>諮詢卡外框</p></div>
+          <div><div class="g-shape-box k-ruleblock"></div><p class="g-shape-cap"><b>線尾色塊</b>細線尾端接藍色長方形，品牌理念區底線（119 × 43px）</p></div>
+          <div><div class="g-shape-box"><span class="k-seal"></span></div><p class="g-shape-cap"><b>封蠟方塊</b>46px 封蠟紅，貼在 Hero 照片左下角外側</p></div>
+        </div>
+        <p class="g-note">全站沒有圓角，唯一的圓是 FAQ 的展開圖示（22px 金色細框）。FAQ 底部的 3px 藍色短線，跟線尾色塊是同一種點綴。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 05 元件 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">05 — Components</span>
+      <h2>元件</h2>
+      <p>挑出最能代表這個風格的幾個。按鈕、卡片和常見問題都可以點點看。</p>
+    </div>
+    <div class="g-sec-body">
+      <div>
+        <p class="g-sub">按鈕</p>
+        <div class="g-demo">
+          <button class="btn btn-blue" type="button">一對一專屬諮詢</button>
+          <button class="btn btn-blue btn-sm" type="button">預約諮詢</button>
+          <div class="k-block"><button class="btn btn-blue btn-block" type="button">一對一專屬諮詢</button></div>
+        </div>
+        <p class="g-note">直角、1px 藍框、中文字距 0.08em，滑過時加深成深藍。導覽列用 38px 高的小按鈕，諮詢卡用滿版按鈕。</p>
+      </div>
+      <div>
+        <p class="g-sub">區塊標題</p>
+        <div class="k-sechead">
+          <p class="watermark" aria-hidden="true">Cover Story</p>
+          <h2 class="h2-zh">特選留學故事</h2>
+          <p class="sec-note">Selected Narratives of Global Seekers</p>
+        </div>
+        <p class="g-note">英文大字浮水印墊在中文標題後面，右側配一行斜體英文副標。浮水印的位置每區不同：靠右、靠左或置中。</p>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">故事卡</p>
+          <article class="story">
+            <div class="photo"><img src="images/story-london.jpg" alt="留學生走在歐洲石板老街上"></div>
+            <p class="eyebrow">London, UK</p>
+            <h3>在倫敦霧中找到自己的聲音</h3>
+            <p class="desc">從喧囂的大英博物館，到蘇活區的獨立藝廊，探索空間與自我創作的全新邊界。</p>
+          </article>
+          <p class="g-note">照片 1:1，滑過時慢慢放大 1.04 倍。城市名用藍色英文小標。</p>
+        </div>
+        <div>
+          <p class="g-sub">國家卡</p>
+          <div class="k-blue">
+            <a class="dest-card" href="#" onclick="return false">
+              <div class="photo"><img src="images/dest-uk.jpg" alt="英國的古典石造拱門"></div>
+              <div class="dest-text"><h3>英國</h3><p class="dest-en">United Kingdom</p><p class="dest-desc">古典人文與百年學術傳統</p></div>
+            </a>
+          </div>
+          <p class="g-note">放在藍底區塊上。照片 10:7，底部疊深藍漸層讓白字看得清楚；手機改成 4:5，並隱藏短句。</p>
+        </div>
+      </div>
+      <div class="g-demo-2">
+        <div>
+          <p class="g-sub">諮詢卡</p>
+          <aside class="faq-card">
+            <h3>落筆前，我們先為您解讀世界這本經典。</h3>
+            <p>每個人想出國的理由都不一樣。如果您還在猶豫方向，或不確定從哪裡開始，歡迎預約一對一諮詢。</p>
+            <button class="btn btn-blue btn-block" type="button">一對一專屬諮詢</button>
+          </aside>
+          <p class="g-note">羊皮紙底加 1px 墨色框，是全頁唯一有外框的卡片。</p>
+        </div>
+        <div>
+          <p class="g-sub">品牌數據</p>
+          <div class="k-stats">
+            <div class="stat"><p class="stat-num num">15+<small>年</small></p><p class="stat-en">Brand Heritage</p><p class="stat-zh">專業留學輔導經驗</p></div>
+            <div class="stat"><p class="stat-num num">2,000+</p><p class="stat-en">Success Cases</p><p class="stat-zh">陪伴學生進入理想學府</p></div>
+            <div class="stat"><p class="stat-num num">98%</p><p class="stat-en">Admission Rate</p><p class="stat-zh">申請錄取率</p></div>
+            <div class="stat"><p class="stat-num num">50+<small>所</small></p><p class="stat-en">Cooperative Academies</p><p class="stat-zh">全球合作學院</p></div>
+          </div>
+          <p class="g-note">數字、英文、中文三層，置中排列；中文說明用金色。</p>
+        </div>
+      </div>
+      <div>
+        <p class="g-sub">常見問題</p>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary><span class="faq-cat">Timeline</span><span class="faq-q">理想的留學申請時程應該如何規劃？</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p class="faq-a">建議在預計入學前 12 至 18 個月開始準備。前半段先完成語言與學術考試和選校規劃，接著準備個人陳述與推薦信並送出申請，最後是面試、簽證與住宿安排。</p>
+          </details>
+          <details class="faq-item">
+            <summary><span class="faq-cat">Services</span><span class="faq-q">「高端訂製服務」與一般的留學代辦有何不同？</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p class="faq-a">一般代辦多以送件為主；訂製服務從自我探索開始，陪您釐清方向、打磨文書與作品，一路到入學後的生活適應。</p>
+          </details>
+        </div>
+        <p class="g-note">分類用 Dusty Rose 英文小字，桌機放在左欄，平板以下移到題目上方。展開時圓形圖示從金色變藍，「＋」變成「－」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 06 不做的事 ========== -->
+<section class="g-sec">
+  <div class="g-wrap g-grid">
+    <div class="g-sec-head">
+      <span class="eyebrow">06 — Don'ts</span>
+      <h2>不做的事</h2>
+      <p>風格最容易跑掉的地方，先講清楚不做什麼。</p>
+    </div>
+    <div class="g-sec-body">
+      <ul class="g-donts">
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>不用圓角和陰影</b><span>分區只靠細線與留白，唯一的圓是 FAQ 的展開圖示。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>標題不用無襯線字</b><span>中英文標題、小標都用襯線字，Manrope 只負責內文裡的英文。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>金色不當內文色</b><span>金色在舊紙底上太淡，只用在小標、浮水印和引言，內文一律用墨色或次要灰。</span></p></li>
+        <li><span class="g-x" aria-hidden="true">✕</span><p><b>裝飾不重複堆疊</b><span>手寫字只有 Hero 的「Premium」，封蠟方塊和藍色線尾也各只出現一次。</span></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="g-foot">
+  <div class="g-wrap">這頁是設計規範的摘要。設計稿是我在 Figma 畫的桌機版，平板與手機的排版規則是轉成網頁時補上的。</div>
+</footer>
+
+</body>
+</html>

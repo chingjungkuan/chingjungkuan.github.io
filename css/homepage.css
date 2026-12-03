@@ -1149,8 +1149,10 @@ Component (通用組件與塗鴉線條)
     color: #185ADB;
 }
 
-/* 網頁／設計規範切換：在同一個預覽框裡來回對照，不再多開一層 Modal */
-.practice-preview-switch {
+/* 網頁／設計規範切換：在同一個預覽框裡來回對照，不再多開一層 Modal
+   桌機／手機切換用同一種樣式，手機上本來就是手機寬度，所以 768px 以上才顯示 */
+.practice-preview-switch,
+.practice-preview-device {
     display: flex;
     margin-right: auto;
     padding: 2px;
@@ -1159,7 +1161,12 @@ Component (通用組件與塗鴉線條)
     background-color: #F5F5F5;
 }
 
-.practice-preview-switch button {
+.practice-preview-device {
+    display: none;
+}
+
+.practice-preview-switch button,
+.practice-preview-device button {
     padding: 7px 12px;
     border: 0;
     border-radius: 4px;
@@ -1171,11 +1178,13 @@ Component (通用組件與塗鴉線條)
     cursor: pointer;
 }
 
-.practice-preview-switch button:hover {
+.practice-preview-switch button:hover,
+.practice-preview-device button:hover {
     color: #191919;
 }
 
-.practice-preview-switch button[aria-pressed="true"] {
+.practice-preview-switch button[aria-pressed="true"],
+.practice-preview-device button[aria-pressed="true"] {
     background-color: #fff;
     color: #191919;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
@@ -1185,6 +1194,15 @@ Component (通用組件與塗鴉線條)
     width: 40px;
     height: 40px;
     padding: 0;
+}
+
+/* 放兩個 iframe 的灰底舞台；切到手機寬度時，iframe 縮成 375px 置中 */
+.practice-preview-stage {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    min-height: 0;
+    background-color: #F5F5F5;
 }
 
 .practice-preview-frame {
@@ -1227,12 +1245,28 @@ Component (通用組件與塗鴉線條)
         padding: 4px 12px;
     }
 
-    .practice-preview-switch {
+    .practice-preview-switch,
+    .practice-preview-device {
         margin-right: 8px;
     }
 
-    .practice-preview-switch button {
+    .practice-preview-device {
+        display: flex;
+    }
+
+    .practice-preview-switch button,
+    .practice-preview-device button {
         padding: 2px 12px;
+    }
+
+    /* 手機寬度：375px，跟 iPhone 一樣寬，裡面的網頁會換成手機版排版 */
+    .practice-preview-box.is-mobile .practice-preview-frame {
+        flex: none;
+        width: 375px;
+        margin: 16px 0;
+        border-radius: 16px;
+        background-color: #fff;
+        box-shadow: 0 0 0 1px #DDD, 0 8px 24px rgba(0, 0, 0, 0.08);
     }
 
     .practice-preview .practice-preview-close {

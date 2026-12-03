@@ -1,6 +1,6 @@
 // 風格練習大預覽
 // 在首頁 AI 工作流 Modal 的「風格練習」分頁點卡片，疊一層預覽在上面：
-// 768px 以上是四周留白的大框（看得到桌機版），手機是滿版（真正的手機寬度）
+// 768px 以上是四周留白的大框（看得到桌機版，也能切成 375px 看手機版），手機是滿版（真正的手機寬度）
 // 手機按返回鍵或往回滑，會關掉預覽、回到 AI 工作流 Modal
 document.addEventListener('DOMContentLoaded', () => {
   // 鎖住背景捲動。捲軸消失會讓可用寬度變寬，畫面往右跳，
@@ -18,24 +18,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const preview = document.getElementById('practice-preview');
   if (!preview) return;
 
+  const box = preview.querySelector('.practice-preview-box');
   const frame = document.getElementById('practice-preview-frame');
   const guideFrame = document.getElementById('practice-preview-guide');
   const title = document.getElementById('practice-preview-title');
   const openLink = document.getElementById('practice-preview-open');
   const switcher = preview.querySelector('.practice-preview-switch');
   const switchBtns = switcher.querySelectorAll('button');
+  const deviceBtns = preview.querySelectorAll('.practice-preview-device button');
   let pageSrc = '';
   let guideSrc = '';
   let guideLoaded = '';
+  // 桌機或手機寬度；換看別的練習時維持上次選的，方便連續比較手機版
+  let device = 'desktop';
 
   // GA：practice_name 用網址裡的資料夾名稱（例：/practice/firmstep/ → firmstep），view 是 page 或 guide
-  function track(eventName, view) {
+  function track(eventName, extra) {
     if (typeof gtag !== 'function') return;
     const practiceName = pageSrc.split('/').filter(Boolean).pop() || '';
-    gtag('event', eventName, { practice_name: practiceName, view });
+    gtag('event', eventName, Object.assign({ practice_name: practiceName, view: currentView() }, extra));
   }
   function currentView() {
     return guideFrame.hidden ? 'page' : 'guide';
+  }
+
+  // 切換桌機／手機寬度：手機是 375px，iframe 裡的網頁會照手機版排版
+  function setDevice(d) {
+    device = d;
+    box.classList.toggle('is-mobile', d === 'mobile');
+    deviceBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.device === d)));
   }
 
   // 重新整理時如果停在預覽留下的那一筆瀏覽紀錄，先清掉，避免之後按返回跳錯頁
@@ -72,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 還沒做設計規範的練習，不顯示切換
     switcher.hidden = !guideSrc;
     showView(view === 'guide' && guideSrc ? 'guide' : 'page');
-    track('practice_preview_open', currentView());
+    track('practice_preview_open');
     preview.classList.add('active');
     preview.setAttribute('aria-hidden', 'false');
     lockScroll();
@@ -122,13 +133,21 @@ document.addEventListener('DOMContentLoaded', () => {
       // 點目前已經在看的那一邊不算切換
       if (switchBtn.dataset.view !== currentView()) {
         showView(switchBtn.dataset.view);
-        track('practice_preview_switch', switchBtn.dataset.view);
+        track('practice_preview_switch');
+      }
+      return;
+    }
+    const deviceBtn = e.target.closest('.practice-preview-device button');
+    if (deviceBtn) {
+      if (deviceBtn.dataset.device !== device) {
+        setDevice(deviceBtn.dataset.device);
+        track('practice_preview_device', { preview_device: device });
       }
       return;
     }
     // 「開新分頁」照常開連結，只多記一筆事件
     if (e.target.closest('#practice-preview-open')) {
-      track('practice_open_new_tab', currentView());
+      track('practice_open_new_tab');
       return;
     }
     if (e.target === preview || e.target.closest('.practice-preview-close')) requestClose();
