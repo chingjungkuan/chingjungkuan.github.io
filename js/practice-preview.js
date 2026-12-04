@@ -122,6 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     const card = e.target.closest('.practice-card');
+    // 截圖卡片（連到圖片檔）不開網頁預覽，照連結在新分頁開原圖
+    if (card && /\.(jpe?g|png|webp)$/i.test(card.getAttribute('href') || '')) return;
     if (card) {
       e.preventDefault();
       openPreview(card, 'page');
