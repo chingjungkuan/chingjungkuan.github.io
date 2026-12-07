@@ -1726,6 +1726,18 @@ img {
     color: #191919;
 }
 
+/* AI 工作流 Modal 的分頁插圖 */
+.ai-workflow-figure {
+    margin: 0;
+}
+
+.ai-workflow-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
 .html-modal-grid {
     display: grid;
     grid-template-columns: 1fr;
