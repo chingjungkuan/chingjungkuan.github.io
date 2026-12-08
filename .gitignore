@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# 本機開發用，不影響 GitHub Pages
+.claude/
+serve.json
