@@ -756,6 +756,12 @@ p {
     transition: all 0.3s;
 }
 
+/* .btn 原本只用在 <a> 上。用在 <button> 時字型不會繼承、游標也不是手型，補上。 */
+button.btn {
+    font-family: inherit;
+    cursor: pointer;
+}
+
 /* Default 按鈕 */
 .btn.btn-primary {
     background-color: #185ADB;
