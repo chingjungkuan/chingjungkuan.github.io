@@ -40,7 +40,7 @@ setTimeout(() => {
     // 3. 點擊導航連結後關閉選單 (限行動版)
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
-            if (window.innerWidth <= 768) {
+            if (window.innerWidth < 768) {
                 toggleMenu(false);
             }
         });

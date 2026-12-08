@@ -190,7 +190,7 @@
   letter-spacing: 0.5px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1024px) {
   .flow-diagram {
     display: grid;
     grid-template-columns: 28px 1fr auto 1fr auto 1fr;

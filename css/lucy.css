@@ -120,7 +120,7 @@
 
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .lucy-stepper {
     flex-direction: row;
     /* 水平排列 */

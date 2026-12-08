@@ -102,7 +102,7 @@
 
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .editor2-stepper {
     flex-direction: row;
     /* 水平排列 */
@@ -495,7 +495,7 @@
   }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1024px) {
   .hero-banner-wrapper.editor2-banner-wrapper {
     padding-top: 75px;
   }

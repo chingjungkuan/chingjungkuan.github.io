@@ -982,10 +982,10 @@ p {
 }
 
 /* ==========================
-   Large Desktop（≥992px）
+   Desktop（≥1024px）
 ========================== */
 
-@media (min-width: 992px) {
+@media (min-width: 1024px) {
     .navbar .container {
         padding: 0 24px;
     }
@@ -1300,7 +1300,7 @@ p {
     }
 }
 
-@media (min-width: 992px) {
+@media (min-width: 1024px) {
     .hero-banner-wrapper {
         border-radius: 0 0 80px 80px;
     }
@@ -1360,13 +1360,13 @@ img {
     width: 100%;
     background: #F1EEEC;
     border-color: #E4DEDA;
-    padding: 24px;
+    padding: 20px;
     border-radius: 12px;
 }
 
-/* --- 桌機版 Tab 樣式 --- */
+/* --- 桌機版 Tab 樣式（768px 以上才顯示）--- */
 .desktop-tab-labels {
-    display: flex;
+    display: none;
     flex-wrap: wrap;
     gap: 4px;
 }
@@ -1393,11 +1393,9 @@ img {
     font-weight: bold;
 }
 
-/* --- 手機版 Dropdown 樣式 --- */
+/* --- 手機版 Dropdown 樣式（768px 以上隱藏）--- */
 .mobile-selector-wrapper {
-    display: none;
-    /* 預設隱藏 */
-
+    display: block;
 }
 
 .mobile-selector-wrapper a,
@@ -1480,19 +1478,19 @@ img {
     }
 }
 
-@media (max-width: 768px) {
+@media (min-width: 768px) {
     .desktop-tab-labels {
-        display: none;
-        /* 手機隱藏標籤 */
+        display: flex;
+        /* 768px 以上顯示標籤 */
     }
 
     .mobile-selector-wrapper {
-        display: block;
-        /* 手機顯示下拉選單 */
+        display: none;
+        /* 768px 以上隱藏下拉選單 */
     }
 
     .project-sections-container {
-        padding: 20px;
+        padding: 24px;
     }
 }
 
@@ -1744,7 +1742,7 @@ img {
     gap: 16px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
     .html-modal-grid {
         grid-template-columns: 1fr 1fr;
     }
@@ -2122,7 +2120,7 @@ body.transparent-header.header-scrolled .navbar .menu-toggle span {
     color: #8B6A9C;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
     .flow-stepper {
         flex-direction: row;
         justify-content: space-between;
