@@ -384,6 +384,16 @@ Component (通用組件與塗鴉線條)
     gap: 16px;
 }
 
+/* 大標題「關靖蓉 | Product Designer」
+   平板左欄較窄，字級縮小讓標題維持一行；桌機恢復 28px */
+@media (min-width: 768px) {
+    .intro-title h2 { font-size: 24px; }
+}
+
+@media (min-width: 1024px) {
+    .intro-title h2 { font-size: 28px; }
+}
+
 .title-txt {
     display: flex;
     flex-direction: column;

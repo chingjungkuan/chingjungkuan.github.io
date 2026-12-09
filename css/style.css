@@ -809,7 +809,7 @@ button.btn {
 
 .btn-group-center {
     display: flex;
-    gap: 16px;
+    gap: 8px;
     text-align: left;
 }
 
