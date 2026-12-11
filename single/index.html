@@ -17,6 +17,8 @@
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
         gtag('js', new Date());
+        // 只有正式網址才送 GA，本機預覽（localhost）不送
+        if (location.hostname !== 'chingjungkuan.github.io') window['ga-disable-G-EGELH8NDC6'] = true;
         gtag('config', 'G-EGELH8NDC6');
     </script>
     <!-- Microsoft Clarity -->
